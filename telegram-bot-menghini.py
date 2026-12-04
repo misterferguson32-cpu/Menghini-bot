@@ -756,11 +756,27 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
             "max_tokens": max_tokens,
         }, timeout=90)
         res = data.get("result") or {}
-        testo = (res.get("response") or res.get("text") or "").strip()
+        # La risposta può essere una stringa, una lista di messaggi, o altro.
+        # Estraiamo il testo in modo robusto.
+        testo = ""
+        if isinstance(res, str):
+            testo = res
+        elif isinstance(res, list):
+            # Lista di messaggi/content blocks
+            for blocco in res:
+                if isinstance(blocco, str):
+                    testo += blocco
+                elif isinstance(blocco, dict):
+                    testo += str(blocco.get("text") or blocco.get("content") or "")
+        elif isinstance(res, dict):
+            testo = res.get("response") or res.get("text") or ""
+            if isinstance(testo, list):
+                testo = " ".join(str(b) if isinstance(b, str) else str(b.get("text") or b.get("content") or "") for b in testo)
+        testo = str(testo).strip()
         if testo:
             logger.info(f"[_cf_leggi_foto] risposta da {model}: {len(testo)} char")
             return testo
-        raise RuntimeError("risposta vuota")
+        raise RuntimeError(f"risposta vuota (result={str(res)[:200]})")
     except Exception as e:
         logger.warning(f"[_cf_leggi_foto] {model} fallito: {str(e)[:200]}")
         raise
