@@ -1064,10 +1064,28 @@ async def leggi_ordine_foto(update: Update):
         # Salta righe totalmente vuote
         if not cod and not desc:
             continue
+        # Se il codice è vuoto, prova a estrarlo dalla descrizione
+        # (es. ".VALIGETTA DWST83342-1" -> DWST83342-1)
+        if not cod and desc:
+            m = re.search(r'\b[A-Z]{2,}\d+[A-Z0-9\-]*\b', desc)
+            if m:
+                cod = m.group(0)
+        # Valida il codice contro il catalogo: corregge U/V, trattini, ecc.
+        # e usa la descrizione del catalogo se trovata.
+        cod_corretto = None
+        desc_catalogo = None
+        if cod:
+            cod_norm = normalizza_codice(cod)
+            if cod_norm in CATALOGO:
+                cod_corretto = cod_norm
+                desc_catalogo = CATALOGO[cod_norm]
+            elif cod_norm in NETTI:
+                cod_corretto = cod_norm
+                desc_catalogo = NETTI[cod_norm]["desc"]
         out.append({
             "riga": str(it.get("riga") or "").strip(),
-            "codice": cod,
-            "descrizione": desc,
+            "codice": cod_corretto or cod,
+            "descrizione": desc_catalogo or desc,
             "um": str(it.get("um") or "").strip(),
             "quantita": _parse_num(it.get("quantita")),
             "prezzo_unitario": _parse_num(it.get("prezzo_unitario")),
@@ -1109,12 +1127,18 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
         st["ordine_foto"] = righe_ordine
         # Anteprima compatta (prime 12 righe)
         righe_txt = []
+        trovati = 0
         for r in righe_ordine[:12]:
             cod = r["codice"] or "—"
+            # Controlla se il codice è nel catalogo
+            in_catalogo = cod in CATALOGO or cod in NETTI
+            if in_catalogo:
+                trovati += 1
+            marker = "✅" if in_catalogo else "❓"
             qta = r["quantita"]
             if float(qta).is_integer():
                 qta = int(qta)
-            riga = f"• `{r['riga']}` | `{cod}` | x{qta}"
+            riga = f"• `{r['riga']}` {marker} `{cod}` | x{qta}"
             if r["prezzo_unitario"]:
                 riga += f" | € {r['prezzo_unitario']}"
             if r["sconti"]:
@@ -1127,7 +1151,7 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
         if len(righe_ordine) > 12:
             righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
         txt = "📋 *Ho letto un ordine dalla foto:*\n" + "\n".join(righe_txt)
-        txt += f"\n\nTotale: {len(righe_ordine)} righe."
+        txt += f"\n\nTotale: {len(righe_ordine)} righe | ✅ {trovati} codici nel catalogo."
         txt += "\nRispondi *OK* per generare l'Excel ordine, oppure *ANNULLA*."
         await update.message.reply_text(txt, parse_mode="Markdown")
         return
