@@ -756,22 +756,35 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
             "max_tokens": max_tokens,
         }, timeout=90)
         res = data.get("result") or {}
-        # La risposta può essere una stringa, una lista di messaggi, o altro.
-        # Estraiamo il testo in modo robusto.
+        # La risposta può essere una stringa, una lista di messaggi, o una lista
+        # di dizionari dati (JSON già parsato da Cloudflare). Estraiamo il testo in modo robusto.
         testo = ""
         if isinstance(res, str):
             testo = res
         elif isinstance(res, list):
-            # Lista di messaggi/content blocks
             for blocco in res:
                 if isinstance(blocco, str):
                     testo += blocco
                 elif isinstance(blocco, dict):
                     testo += str(blocco.get("text") or blocco.get("content") or "")
         elif isinstance(res, dict):
-            testo = res.get("response") or res.get("text") or ""
-            if isinstance(testo, list):
-                testo = " ".join(str(b) if isinstance(b, str) else str(b.get("text") or b.get("content") or "") for b in testo)
+            inner = res.get("response") or res.get("text") or ""
+            if isinstance(inner, list):
+                # Capiamo se sono content blocks (con "text"/"content") o dizionari dati
+                blocchi = []
+                for b in inner:
+                    if isinstance(b, str):
+                        blocchi.append(b)
+                    elif isinstance(b, dict) and (b.get("text") or b.get("content")):
+                        blocchi.append(str(b.get("text") or b.get("content")))
+                if blocchi:
+                    testo = " ".join(blocchi)
+                else:
+                    # Sono dizionari dati (es. righe ordine già parsate) → riserializziamo a JSON
+                    import json as _j
+                    testo = _j.dumps(inner, ensure_ascii=False)
+            else:
+                testo = str(inner)
         testo = str(testo).strip()
         if testo:
             logger.info(f"[_cf_leggi_foto] risposta da {model}: {len(testo)} char")
@@ -1166,6 +1179,8 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
     except Exception as e:
         errore_ordine = str(e)[:300]
         logger.warning(f"leggi_ordine_foto fallito: {errore_ordine}")
+    # Filtra solo i dizionari validi (protezione da elementi non-dict)
+    righe_ordine = [r for r in righe_ordine if isinstance(r, dict)]
     # È un ordine se ci sono righe con descrizione/prezzo/consegna valorizzati
     is_ordine = bool(righe_ordine) and any(
         (r.get("descrizione") or r.get("prezzo_unitario") or r.get("consegna"))
