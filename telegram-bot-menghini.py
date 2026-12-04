@@ -945,6 +945,7 @@ async def leggi_foglio_foto(update: Update):
             r.raise_for_status()
             txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
     # rimuovi eventuali fence markdown ```json ... ```
+    raw_resp = txt
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[1] if "\n" in txt else txt
         txt = txt.rsplit("```", 1)[0].strip()
@@ -960,7 +961,7 @@ async def leggi_foglio_foto(update: Update):
             except Exception:
                 pass
     if dati is None:
-        raise RuntimeError("Risposta IA non leggibile (JSON non trovato)")
+        raise RuntimeError(f"Risposta IA non leggibile (JSON non trovato). Risposta: {raw_resp[:300]}")
     out = []
     for it in (dati if isinstance(dati, list) else []):
         if isinstance(it, dict) and it.get("codice"):
@@ -1022,6 +1023,7 @@ async def leggi_ordine_foto(update: Update):
             r.raise_for_status()
             txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
     logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
+    raw_resp = txt
     # Rimuovi eventuali fence markdown
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[1] if "\n" in txt else txt
@@ -1039,7 +1041,7 @@ async def leggi_ordine_foto(update: Update):
             except Exception:
                 pass
     if dati is None:
-        raise RuntimeError("Risposta IA non leggibile (JSON non trovato)")
+        raise RuntimeError(f"Risposta IA non leggibile (JSON non trovato). Risposta: {raw_resp[:300]}")
     out = []
     for it in (dati if isinstance(dati, list) else []):
         if not isinstance(it, dict):
