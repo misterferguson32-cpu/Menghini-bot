@@ -1072,7 +1072,7 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
                 {"type": "text", "text": prompt},
             ]}],
             "max_tokens": max_tokens,
-        }, timeout=120)
+        }, timeout=60)
         res = data.get("result") or {}
         # La risposta può essere una stringa, una lista di messaggi, o una lista
         # di dizionari dati (JSON già parsato da Cloudflare). Estraiamo il testo in modo robusto.
@@ -1145,7 +1145,7 @@ def _gemini_config():
         return None
     modelli = [m.strip() for m in os.getenv("GEMINI_MODEL", "").split(",") if m.strip()]
     if not modelli:
-        modelli = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash", "gemini-3.8-flash"]
+        modelli = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash-exp", "gemini-1.5-flash"]
     return key, modelli
 
 async def _gemini_genera(parts):
@@ -1220,10 +1220,10 @@ async def gestisci_vocale(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("Non ho riconosciuto un codice. Riprova o scrivimi il codice.")
 
-async def _get_image_b64(update: Update, max_dim=1280, quality=80):
+async def _get_image_b64(update: Update, max_dim=1024, quality=75):
     # Scarica la foto e la comprime (ridimensiona + JPEG quality) per stare
-    # entro i limiti di Cloudflare Workers AI. Usa Pillow se disponibile,
-    # altrimenti usa una risoluzione intermedia di Telegram.
+    # entro i limiti di Cloudflare Workers AI e velocizzare l'elaborazione.
+    # Usa Pillow se disponibile, altrimenti usa una risoluzione intermedia di Telegram.
     photos = update.message.photo
     photo = photos[-1]
     f = await photo.get_file()
