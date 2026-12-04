@@ -744,34 +744,26 @@ _CF_LICENSE_OK = False
 
 async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
     # Legge un'immagine con Llama 3.2 Vision su Cloudflare Workers AI.
-    # Prova prima il modello vision principale, poi fallback su modelli alternativi.
-    modelli = [
-        os.getenv("CF_VISION_MODEL", "@cf/meta/llama-3.2-11b-vision-instruct"),
-        "@cf/meta/llama-3.2-90b-vision-instruct",
-    ]
-    ultimo = None
-    for model in modelli:
-        logger.info(f"[_cf_leggi_foto] provo modello {model}")
-        try:
-            data = await _cf_run(model, json={
-                "messages": [{"role": "user", "content": [
-                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                    {"type": "text", "text": prompt},
-                ]}],
-                "max_tokens": max_tokens,
-            }, timeout=90)
-            res = data.get("result") or {}
-            testo = (res.get("response") or res.get("text") or "").strip()
-            if testo:
-                logger.info(f"[_cf_leggi_foto] risposta da {model}: {len(testo)} char")
-                return testo
-            ultimo = "risposta vuota"
-            logger.warning(f"[_cf_leggi_foto] {model}: risposta vuota")
-        except Exception as e:
-            ultimo = str(e)[:200]
-            logger.warning(f"[_cf_leggi_foto] {model} fallito: {ultimo}")
-            continue
-    raise RuntimeError(ultimo or "lettura foto fallita")
+    # Usa solo il modello 11b (il 90b non è più disponibile su Cloudflare).
+    model = os.getenv("CF_VISION_MODEL", "@cf/meta/llama-3.2-11b-vision-instruct")
+    logger.info(f"[_cf_leggi_foto] uso modello {model}")
+    try:
+        data = await _cf_run(model, json={
+            "messages": [{"role": "user", "content": [
+                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                {"type": "text", "text": prompt},
+            ]}],
+            "max_tokens": max_tokens,
+        }, timeout=90)
+        res = data.get("result") or {}
+        testo = (res.get("response") or res.get("text") or "").strip()
+        if testo:
+            logger.info(f"[_cf_leggi_foto] risposta da {model}: {len(testo)} char")
+            return testo
+        raise RuntimeError("risposta vuota")
+    except Exception as e:
+        logger.warning(f"[_cf_leggi_foto] {model} fallito: {str(e)[:200]}")
+        raise
 
 def _ai_config():
     # Sceglie il provider AI compatibile OpenAI: Groq (gratis) se GROQ_API_KEY è impostata,
@@ -911,6 +903,49 @@ async def _get_image_b64(update: Update, max_dim=1280, quality=80):
             raw = bytes(await f.download_as_bytearray())
     return base64.b64encode(raw).decode()
 
+def _estrai_json_array(txt):
+    # Estrae un array JSON da una risposta testuale, gestendo:
+    # - fence markdown ```json ... ```
+    # - testo extra prima/dopo il JSON (es. "**Risposta:** [...]")
+    # - JSON troncato (prova a chiudere le parentesi)
+    import json as _json
+    raw = txt.strip()
+    # Rimuovi fence markdown
+    if raw.startswith("```"):
+        raw = raw.split("\n", 1)[1] if "\n" in raw else raw
+        raw = raw.rsplit("```", 1)[0].strip()
+    # Rimuovi testo extra tipo "**Risposta:**" o "Ecco il JSON:"
+    # Cerca il primo [
+    inizio = raw.find("[")
+    if inizio == -1:
+        return None
+    raw = raw[inizio:]
+    # Prova diretto
+    try:
+        return _json.loads(raw)
+    except Exception:
+        pass
+    # Cerca l'ultimo ]
+    fine = raw.rfind("]")
+    if fine > 0:
+        try:
+            return _json.loads(raw[:fine + 1])
+        except Exception:
+            pass
+    # JSON troncato: prova a chiudere eventuali oggetti aperti
+    # Conta { e } aperti
+    aperte = raw.count("{") - raw.count("}")
+    tentativo = raw
+    if aperte > 0:
+        tentativo = raw.rstrip(",") + "}" * aperte + "]"
+    else:
+        tentativo = raw.rstrip(",") + "]"
+    try:
+        return _json.loads(tentativo)
+    except Exception:
+        pass
+    return None
+
 async def leggi_foglio_foto(update: Update):
     # Legge una foto di un foglio scritto a mano (codice + quantità) con un modello vision.
     # Restituisce una lista di dict: {"codice": str, "quantita": int}.
@@ -929,7 +964,7 @@ async def leggi_foglio_foto(update: Update):
     )
     import json as _json
     if _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt)
+        txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
     elif _gemini_config():
         txt = await _gemini_genera([
             {"text": prompt},
@@ -956,22 +991,8 @@ async def leggi_foglio_foto(update: Update):
             )
             r.raise_for_status()
             txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
-    # rimuovi eventuali fence markdown ```json ... ```
     raw_resp = txt
-    if txt.startswith("```"):
-        txt = txt.split("\n", 1)[1] if "\n" in txt else txt
-        txt = txt.rsplit("```", 1)[0].strip()
-    # Prova a estrarre il JSON anche se c'è testo extra
-    dati = None
-    try:
-        dati = _json.loads(txt)
-    except Exception:
-        m = re.search(r'\[.*\]', txt, re.DOTALL)
-        if m:
-            try:
-                dati = _json.loads(m.group(0))
-            except Exception:
-                pass
+    dati = _estrai_json_array(txt)
     if dati is None:
         raise RuntimeError(f"Risposta IA non leggibile (JSON non trovato). Risposta: {raw_resp[:300]}")
     out = []
@@ -1045,22 +1066,7 @@ async def leggi_ordine_foto(update: Update):
             txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
     logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
     raw_resp = txt
-    # Rimuovi eventuali fence markdown
-    if txt.startswith("```"):
-        txt = txt.split("\n", 1)[1] if "\n" in txt else txt
-        txt = txt.rsplit("```", 1)[0].strip()
-    # Prova a estrarre il JSON anche se c'è testo extra
-    dati = None
-    try:
-        dati = _json.loads(txt)
-    except Exception:
-        # Cerca il primo [ e l'ultimo ]
-        m = re.search(r'\[.*\]', txt, re.DOTALL)
-        if m:
-            try:
-                dati = _json.loads(m.group(0))
-            except Exception:
-                pass
+    dati = _estrai_json_array(txt)
     if dati is None:
         raise RuntimeError(f"Risposta IA non leggibile (JSON non trovato). Risposta: {raw_resp[:300]}")
     out = []
