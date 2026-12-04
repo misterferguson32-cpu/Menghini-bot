@@ -948,10 +948,19 @@ async def leggi_foglio_foto(update: Update):
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[1] if "\n" in txt else txt
         txt = txt.rsplit("```", 1)[0].strip()
+    # Prova a estrarre il JSON anche se c'è testo extra
+    dati = None
     try:
         dati = _json.loads(txt)
     except Exception:
-        raise RuntimeError("Risposta IA non leggibile")
+        m = re.search(r'\[.*\]', txt, re.DOTALL)
+        if m:
+            try:
+                dati = _json.loads(m.group(0))
+            except Exception:
+                pass
+    if dati is None:
+        raise RuntimeError("Risposta IA non leggibile (JSON non trovato)")
     out = []
     for it in (dati if isinstance(dati, list) else []):
         if isinstance(it, dict) and it.get("codice"):
@@ -985,7 +994,7 @@ async def leggi_ordine_foto(update: Update):
     )
     import json as _json
     if _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
+        txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
     elif _gemini_config():
         txt = await _gemini_genera([
             {"text": prompt},
@@ -1012,13 +1021,25 @@ async def leggi_ordine_foto(update: Update):
             )
             r.raise_for_status()
             txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+    logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
+    # Rimuovi eventuali fence markdown
     if txt.startswith("```"):
         txt = txt.split("\n", 1)[1] if "\n" in txt else txt
         txt = txt.rsplit("```", 1)[0].strip()
+    # Prova a estrarre il JSON anche se c'è testo extra
+    dati = None
     try:
         dati = _json.loads(txt)
     except Exception:
-        raise RuntimeError("Risposta IA non leggibile")
+        # Cerca il primo [ e l'ultimo ]
+        m = re.search(r'\[.*\]', txt, re.DOTALL)
+        if m:
+            try:
+                dati = _json.loads(m.group(0))
+            except Exception:
+                pass
+    if dati is None:
+        raise RuntimeError("Risposta IA non leggibile (JSON non trovato)")
     out = []
     for it in (dati if isinstance(dati, list) else []):
         if not isinstance(it, dict):
