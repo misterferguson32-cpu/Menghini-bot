@@ -1096,8 +1096,14 @@ async def leggi_ordine_foto(update: Update):
     for it in (dati if isinstance(dati, list) else []):
         if not isinstance(it, dict):
             continue
-        cod = str(it.get("codice") or "").strip().upper()
-        desc = str(it.get("descrizione") or "").strip()
+        # Parsing flessibile delle chiavi (Gemini potrebbe usare nomi leggermente diversi)
+        def _prendi(*chiavi):
+            for k in chiavi:
+                if k in it and it[k]:
+                    return it[k]
+            return ""
+        cod = str(_prendi("codice", "codice_articolo", "codice articolo", "sku", "cod") or "").strip().upper()
+        desc = str(_prendi("descrizione", "descrizione_articolo", "descrizione articolo", "desc", "nome") or "").strip()
         # Salta righe totalmente vuote
         if not cod and not desc:
             continue
@@ -1115,14 +1121,14 @@ async def leggi_ordine_foto(update: Update):
             if cod_norm in CATALOGO or cod_norm in NETTI:
                 cod_corretto = cod_norm
         out.append({
-            "riga": str(it.get("riga") or "").strip(),
+            "riga": str(_prendi("riga", "numero_riga", "r", "num") or "").strip(),
             "codice": cod_corretto or cod,
             "descrizione": desc,
-            "um": str(it.get("um") or "").strip(),
-            "quantita": _parse_num(it.get("quantita")),
-            "prezzo_unitario": _parse_num(it.get("prezzo_unitario")),
-            "sconti": str(it.get("sconti") or "").strip(),
-            "consegna": str(it.get("consegna") or "").strip(),
+            "um": str(_prendi("um", "u_m", "unita_misura", "unità di misura") or "").strip(),
+            "quantita": _parse_num(_prendi("quantita", "quantità", "qta", "quantita'")),
+            "prezzo_unitario": _parse_num(_prendi("prezzo_unitario", "prezzo", "prezzo unitario", "pu", "costo")),
+            "sconti": str(_prendi("sconti", "sconto", "scon") or "").strip(),
+            "consegna": str(_prendi("consegna", "data_consegna", "consegna") or "").strip(),
         })
     return out
 
@@ -1188,7 +1194,11 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
         await update.message.reply_text(txt, parse_mode="Markdown")
         return
     # 2) Fallback: foglio scritto a mano (codice + quantità)
-    await update.message.reply_text("📝 Non sembra una tabella ordine. Provo a leggerla come foglio scritto a mano (codice + quantità)...")
+    msg_fallback = "📝 Non sembra una tabella ordine."
+    if errore_ordine:
+        msg_fallback += f"\n(Errore lettura ordine: {errore_ordine[:200]})"
+    msg_fallback += "\nProvo a leggerla come foglio scritto a mano (codice + quantità)..."
+    await update.message.reply_text(msg_fallback)
     try:
         righe = await leggi_foglio_foto(update)
     except Exception as e:
