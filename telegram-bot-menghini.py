@@ -127,13 +127,15 @@ TASTIERA = ReplyKeyboardMarkup([
 
 def normalizza_codice(q):
     q = q.strip().upper().replace(" ", "")
+    # Rimuovi anche i trattini dalla query per confronto uniforme
+    q_no_dash = q.replace("-", "")
     # Prima cerca corrispondenza esatta (senza trattini)
     for k in list(CATALOGO.keys()) + list(NETTI.keys()):
-        if k.replace("-", "") == q:
+        if k.replace("-", "") == q_no_dash:
             return k
     # Fallback: prova a scambiare U↔V (errore comune di trascrizione vocale/OCR)
-    q_uv = q.replace("U", "\x00").replace("V", "U").replace("\x00", "V")
-    if q_uv != q:
+    q_uv = q_no_dash.replace("U", "\x00").replace("V", "U").replace("\x00", "V")
+    if q_uv != q_no_dash:
         for k in list(CATALOGO.keys()) + list(NETTI.keys()):
             if k.replace("-", "") == q_uv:
                 return k
