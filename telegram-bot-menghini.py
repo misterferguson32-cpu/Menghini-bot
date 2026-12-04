@@ -689,7 +689,8 @@ async def _cf_run(model, *, json=None, content=None, content_type=None, timeout=
         else:
             headers["Content-Type"] = content_type or "application/octet-stream"
             r = await client.post(url, headers=headers, content=content)
-        r.raise_for_status()
+        if r.status_code >= 400:
+            raise RuntimeError(f"HTTP {r.status_code}: {r.text[:500]}")
         data = r.json()
     if not data.get("success", True) and data.get("errors"):
         raise RuntimeError(str(data["errors"])[:200])
@@ -870,13 +871,39 @@ async def gestisci_vocale(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         await update.message.reply_text("Non ho riconosciuto un codice. Riprova o scrivimi il codice.")
 
+async def _get_image_b64(update: Update, max_dim=1280, quality=80):
+    # Scarica la foto e la comprime (ridimensiona + JPEG quality) per stare
+    # entro i limiti di Cloudflare Workers AI. Usa Pillow se disponibile,
+    # altrimenti usa una risoluzione intermedia di Telegram.
+    photos = update.message.photo
+    # Usa la foto più grande disponibile
+    photo = photos[-1]
+    f = await photo.get_file()
+    raw = bytes(await f.download_as_bytearray())
+    try:
+        from PIL import Image
+        import io as _io
+        img = Image.open(_io.BytesIO(raw))
+        img = img.convert("RGB")
+        w, h = img.size
+        if max(w, h) > max_dim:
+            scale = max_dim / max(w, h)
+            img = img.resize((int(w * scale), int(h * scale)), Image.LANCZOS)
+        buf = _io.BytesIO()
+        img.save(buf, format="JPEG", quality=quality)
+        raw = buf.getvalue()
+    except ImportError:
+        # Pillow non disponibile: usa una risoluzione più piccola di Telegram
+        if len(photos) >= 2:
+            photo = photos[-2]
+            f = await photo.get_file()
+            raw = bytes(await f.download_as_bytearray())
+    return base64.b64encode(raw).decode()
+
 async def leggi_foglio_foto(update: Update):
     # Legge una foto di un foglio scritto a mano (codice + quantità) con un modello vision.
     # Restituisce una lista di dict: {"codice": str, "quantita": int}.
-    photo = update.message.photo[-1]  # file di risoluzione più alta
-    f = await photo.get_file()
-    data = await f.download_as_bytearray()
-    b64 = base64.b64encode(bytes(data)).decode()
+    b64 = await _get_image_b64(update)
     prompt = (
         "Questa è una foto di un foglio scritto a mano che contiene una lista di acquisto. "
         "Ogni riga ha un CODICE PRODOTTO (alfanumerico, tipo DCG418T2-QW, DCD996P3-QW, D25133K-QS, "
@@ -939,10 +966,7 @@ async def leggi_ordine_foto(update: Update):
     # Legge una foto di una TABELLA STAMPATA di ordine/bolletta e restituisce
     # una lista di dict con tutte le colonne: riga, codice, descrizione, um,
     # quantita, prezzo_unitario, sconti, consegna.
-    photo = update.message.photo[-1]
-    f = await photo.get_file()
-    data = await f.download_as_bytearray()
-    b64 = base64.b64encode(bytes(data)).decode()
+    b64 = await _get_image_b64(update)
     prompt = (
         "Questa è una foto di una tabella STAMPATA di un ordine/bolletta di articoli. "
         "La tabella ha queste colonne nell'ordine: "
@@ -961,7 +985,7 @@ async def leggi_ordine_foto(update: Update):
     )
     import json as _json
     if _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt, max_tokens=4096)
+        txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
     elif _gemini_config():
         txt = await _gemini_genera([
             {"text": prompt},
