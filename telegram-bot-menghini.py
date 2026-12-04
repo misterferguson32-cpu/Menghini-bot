@@ -160,7 +160,10 @@ def normalizza_codice(q, fuzzy=True):
     # la corrispondenza esatta della combinazione.
     if fuzzy and len(q_no_dash) >= 7:
         candidati = [kn for kn, _ in tutte]
-        vicini = difflib.get_close_matches(q_no_dash, candidati, n=1, cutoff=0.86)
+        # Cutoff alto (0.92) per catturare solo typo di trasposizione/inserimento
+        # (es. "SFMCBLC730BXJ" -> "SFMCBL730BXJ", ratio 0.96) ed evitare falsi positivi
+        # su codici con cifre diverse (es. "DCS386P2QW" vs "DCS367P2QW", ratio 0.90).
+        vicini = difflib.get_close_matches(q_no_dash, candidati, n=1, cutoff=0.92)
         if vicini:
             for kn, k in tutte:
                 if kn == vicini[0]:
@@ -372,10 +375,12 @@ def _cerca_codice_tra_token(tokens, max_lun=5):
             cn = normalizza_codice(combo, fuzzy=False)
             if cn in CATALOGO or cn in NETTI:
                 return cn, i, lun
-        # 2) Corrispondenza fuzzy a questa posizione (solo se il primo token non è un numero)
+        # 2) Corrispondenza fuzzy a questa posizione (solo se il primo token non è un numero).
+        # Include lun=1 per gestire typo in codici scritti come singolo token
+        # (es. "DT70518-QZ" -> "DT70518T-QZ", "SFMCBLC730B-XJ" -> "SFMCBL730B-XJ").
         if tokens[i].lstrip('-').isdigit():
             continue
-        for lun in range(min(max_lun, n - i), 1, -1):
+        for lun in range(min(max_lun, n - i), 0, -1):
             # Salta se l'ultimo token è un numero puro (sarebbe la quantità)
             if tokens[i+lun-1].lstrip('-').isdigit():
                 continue
@@ -420,6 +425,20 @@ def estrai_codice_quantita(testo):
         return None, qta
     return normalizza_codice(codice), qta
 
+# Pattern per riconoscere token che sembrano codici prodotto
+# (DEWALT, STANLEY, USAG, ecc.) anche se non presenti nel catalogo
+_PATTERN_CODICE = re.compile(
+    r'^(?:'
+    r'D[A-Z]{1,4}\d{2,5}[A-Z0-9]*\-?[A-Z0-9]*'           # DEWALT: DCD708, DCG418T2-QW
+    r'|U\d{6,8}[A-Z]?'                                    # USAG: U02760409
+    r'|(?:FM|ST|SFMC|SFME|SFMST|STA|STHT|STMT|STST|STZ)[A-Z0-9]*\-?[A-Z0-9]*'  # STANLEY
+    r')$'
+)
+
+def _sembra_codice(tok):
+    """Restituisce True se il token assomiglia a un codice prodotto."""
+    return bool(_PATTERN_CODICE.match(tok))
+
 def estrai_multipli_codici(testo):
     """Estrae una lista di (codice, quantita) da un messaggio con più codici.
     Esempio: 'DT9445-QZ 1 DCE530N-XJ 1 DCD708D2T-QW 1'
@@ -433,6 +452,19 @@ def estrai_multipli_codici(testo):
     # '3 PZ' / '3 PEZZI' -> ' 3 '
     t = re.sub(r'\b(\d{1,3})\s*(PZ|PEZZI|PEZ|QT|QTA|QUANTITA)\b', r' \1 ', t)
     tokens = [tok.strip() for tok in re.split(r'[\s,;:]+', t) if tok.strip()]
+    # Gestisci quantità attaccate al codice con trattino: es. "DCK207P2T-QW-1"
+    # -> "DCK207P2T-QW" + "1". Si separa solo se il token COMPLETO non è nel
+    # catalogo (cioè non è un codice legittimo come STHT20369-1) ma la base
+    # (senza il -numero finale) assomiglia a un codice prodotto.
+    espansi = []
+    for tok in tokens:
+        m = re.match(r'^(.+)-(\d{1,3})$', tok)
+        if m and tok not in CATALOGO and tok not in NETTI and _sembra_codice(m.group(1)):
+            espansi.append(m.group(1))
+            espansi.append(m.group(2))
+        else:
+            espansi.append(tok)
+    tokens = espansi
     risultato = []
     i = 0
     while i < len(tokens):
@@ -445,8 +477,26 @@ def estrai_multipli_codici(testo):
         # (gestisce codici spezzati da spazi, es. "STA 53018 XJ" -> "STA53018-XJ",
         #  o "SFMCBLC 730B-XJ" con typo -> "SFMCBL730B-XJ" via fuzzy)
         codice_trovato, start_off, lunghezza_usata = _cerca_codice_tra_token(tokens[i:], max_lun=5)
-        if codice_trovato is None:
-            # Nessun codice riconoscibile: salta questo token
+        # Accetta solo match che INIZIANO al token corrente (start_off == 0).
+        # Se start_off > 0, il codice trovato inizia più avanti: i token
+        # intermedi vanno gestiti come codici non riconosciuti (se sembrano
+        # codici prodotto) invece di essere saltati.
+        if codice_trovato is None or start_off > 0:
+            # Nessun codice nel catalogo a partire da questa posizione: se il
+            # token assomiglia a un codice prodotto, aggiungilo comunque alla
+            # lista (con quantità dal token successivo) così compare nell'Excel.
+            if _sembra_codice(tok):
+                qta = 1
+                j = i + 1
+                if j < len(tokens) and tokens[j].lstrip('-').isdigit():
+                    n = int(tokens[j])
+                    if 0 < n <= 999:
+                        qta = n
+                        j += 1
+                risultato.append((tok, qta))
+                i = j
+                continue
+            # Token non riconoscibile: salta
             i += 1
             continue
         # Controlla il token successivo per la quantità
@@ -1025,13 +1075,8 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif testo == "🔍 Cerca utente":
             await cerca_utente(update, context)
         return
-    # Prova a interpretare come domanda sul catalogo in linguaggio naturale
-    # (es. "ho bisogno di un trapano a percussione", "quali punte da 8mm avete?")
-    # Salta se il testo è chiaramente un codice prodotto
-    if not re.match(r'^[A-Z0-9\-]+(\s+\d+)?$', testo.upper().strip()):
-        if await gestisci_domanda_catalogo(update, context, testo):
-            return
-    # Se sembra un codice -> mostra info + netti e chiede conferma (NON aggiunge subito)
+    # PRIORITA' 1: se sembra contenere codici prodotto, cerca di estrarli
+    # prima di interpretare come domanda di catalogo.
     if re.search(r'[A-Z]', testo.upper()) and re.search(r'\d', testo):
         # se è un nome cliente noto, trattalo come cliente
         for c in CLIENTI:
@@ -1070,6 +1115,12 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         codice, qta = estrai_codice_quantita(testo)
         if codice:
             await mostra_info_codice(update, context, codice, qta)
+            return
+    # PRIORITA' 2: prova a interpretare come domanda sul catalogo in linguaggio naturale
+    # (es. "ho bisogno di un trapano a percussione", "quali punte da 8mm avete?")
+    # Salta se il testo è chiaramente un codice prodotto
+    if not re.match(r'^[A-Z0-9\-]+(\s+\d+)?$', testo.upper().strip()):
+        if await gestisci_domanda_catalogo(update, context, testo):
             return
     # Nessun codice riconosciuto: prima prova a cercare un cliente,
     # altrimenti rispondi come assistente AI generale (tipo ChatGPT)
