@@ -4347,18 +4347,24 @@ September 2026DWHT70350-0,"Graffatrice manuale uso intenso 2-in-1, con struGraff
 September 2026DWHT70510-0,"Graffatrice manuale uso intenso 5-in-1, con strutGraffatrice manuale uso intenso 5-in-1. 1 1",59.00
 U00010002,SOSTITUTIVO SOSTITUTIVO,
 U00010004,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U00010004Q,001 TRL,"0,00"
 U00010005,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U00010005Q,001 TRW,"0,00"
 U00010104,SOSTITUTIVO SOSTITUTIVO,
 U00010105,SOSTITUTIVO SOSTITUTIVO,
 U00010114,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U00010115,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U00010116,,
 U00010117,,
+U00020001Q,460x385x158  11  1,"0,00"
 U00020002,SOSTITUTIVO SOSTITUTIVO,
+U00020003Q,- Valigia trolley vuota,"0,00"
 U00020004,SOSTITUTIVO SOSTITUTIVO,
 U00020006,SOSTITUTIVO SOSTITUTIVO,
 U00020007,,
+U00020010Q,- Valigia vuota,"0,00"
 U00020011,SOSTITUTIVO SOSTITUTIVO,
+U00020013Q,- Valigia trolley vuota,"0,00"
 U00020015,SOSTITUTIVO SOSTITUTIVO,
 U00020016,SOSTITUTIVO SOSTITUTIVO,
 U00020017,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -4370,12 +4376,16 @@ U00020031,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U00020035,,
 U00020121,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U00070001,KgLxPxH mm Q.tà x conf.Cod. €,
+U00070001Q,- Possibiltà di essere utilizzata con tracolla (non inclusa),"0,00"
 U00070002,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U00070004,grLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U00070006,KgLxPxH mm Q.tà x conf.Cod. €,
 U00070007,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U00070008,,
 U00070010,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U00070011Q,- Esecuzione cromata e brunita,"0,00"
+U00070012Q,- Esecuzione zincocromatata,"0,00"
+U00070013Q,- Acciaio inox antiacido ed antimagnetico,"0,00"
 U00070030,grLxHmm Q.tà x conf.Cod. € grLxHmm Q.tà x conf.Cod. €,
 U00070031,grLxHmm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U00070032,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
@@ -4418,6 +4428,7 @@ U00220004,mm Lmm /c028 gr Q.tà x conf.Cod. € mm Lmm /c028 gr Q.tà x conf.Cod
 U00240002,mm Lmm /c028 gr Q.tà x conf.Cod. € mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U00300005,mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U00330001,mm Lmm /c028 gr Q.tà x conf.Cod. € mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U00330001Q,axb,"0,00"
 U00330003,mm Lmm /c028 gr Q.tà x conf.Cod. € mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U00380001,Lmm Q.tà x conf.Cod. € Q.tà x conf.Cod. €Lmm c mm b mm a mm d mm /c028 gr,
 U00380002,Q.tà x conf.Cod. €Lmm c mm b mm a mm d mm /c028 gr Q.tà x conf.Cod. €Lmm c mm b ,
@@ -4445,8 +4456,15 @@ U00560003,,
 U00566001,Lmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U00600005,temperatura gr Q.tà x conf.Cod. €,
 U00600008,gr Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U00600011Q,060 R,"0,00"
+U00600012Q,060 KR,"0,00"
+U00600014Q,060 KR,"0,00"
+U00600015Q,060 KR,"0,00"
+U00600018Q,060 KR,"0,00"
+U00610001Q,061 WR1,"0,00"
 U00630002,temperatura gr Q.tà x conf.Cod. €,
 U00650001,gr Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U00680005Q,068 WR1,"0,00"
 U00680010,mmLmm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U00730001,U00680005Q 80  1 (mm x m) Q.tà x conf.Cod. €,
 U00730002,U00680005Q 80  1 (mm x m) Q.tà x conf.Cod. €,
@@ -4462,6 +4480,7 @@ U00770105,gr Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U00790103,Lmm a mm /c028 gr Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U00790105,mmLmm Q.tà x conf.Cod. € Lmm a mm /c028 gr Q.tà x conf.Cod. €,
 U00810103,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U00810103D,Lmm ø max mm 1400 N/mm2 /c049 Cu ø max mm a mm /c028 gr Q.tà x conf.Cod. €,"0,00"
 U00810104,ø max mmLmm Q.tà x conf.Cod. € Lmm ø max mm 1400 N/mm2 /c049 Cu ø max mm a mm /c,
 U00810105,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U00810108,ø max mmLmm Q.tà x conf.Cod. € Lmm ø max mm 1400 N/mm2 /c049 Cu ø max mm a mm /c,
@@ -4482,6 +4501,7 @@ U00850106,gr Q.tà x conf.Cod. € Lmm /c028 gr Q.tà x conf.Cod. €,
 U00850108,gr Q.tà x conf.Cod. € Lmm /c028 gr Q.tà x conf.Cod. €,
 U00850109,Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U00850110,Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U00850110D,085 EX/SE3,"0,00"
 U00850120,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U00850121,Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U00850260,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
@@ -4492,25 +4512,32 @@ U00870102,ASME B107.500087 VSE gr/c049 2000 N/mm2 ø max mm Q.tà x conf.Cod. �
 U00870104,ASME B107.500087 VSE gr/c049 2000 N/mm2 ø max mm Q.tà x conf.Cod. €,
 U00870107,Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U00870108,Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U00870108D,/c028,"0,00"
 U00880107,gr/c049 2000 N/mm2 ø max mm Q.tà x conf.Cod. € Lmm /c049 2000 N/mm2 ø max mm a m,
 U00880108,gr/c049 2000 N/mm2 ø max mm Q.tà x conf.Cod. € Lmm /c049 2000 N/mm2 ø max mm a m,
 U00882160,Lmmaxbxc mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U00910003,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910004,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
+U00910004D,"0,4x2,5x75  169  1","0,00"
 U00910005,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910006,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910007,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910008,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
+U00910008D,"0,6x3,5x100  204  1","0,00"
 U00910009,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
+U00910009D,"0,8x4x100  209  1","0,00"
 U00910010,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910011,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
+U00910011D,"1x5,5x125  234  1","0,00"
 U00910012,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910013,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910014,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910015,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mm Lmm misura impugnatura ,
 U00910023,n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U00910025,n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
+U00910025D,1x100  209  1,"0,00"
 U00910027,n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
+U00910027D,2x125  245  1,"0,00"
 U00910029,n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U00910031,n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U00910040,Lmmn°xa Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
@@ -4630,10 +4657,13 @@ U01150020,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01150021,mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01150022,Lmm cb mm a mm /c028 gr Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U01150024,Lmm cb mm a mm /c028 gr Q.tà x conf.Cod. €,
+U01150024D,170  127  73  120°  275  1,"0,00"
 U01260001,,
 U01270002,UNI 7914   DIN 5256127 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270003,UNI 7914   DIN 5256127 N Lmmcapacità mm Q.tà x conf.Cod. €,
+U01270003D,12÷25  140  1,"0,00"
 U01270004,UNI 7914   DIN 5256127 N Lmmcapacità mm Q.tà x conf.Cod. €,
+U01270004D,19÷60  185  1,"0,00"
 U01270005,UNI 7914   DIN 5256127 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270006,UNI 7914   DIN 5256127 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270012,,
@@ -4642,7 +4672,9 @@ U01270014,UNI 7914 DIN 5256127 C mm Lmm Q.tà x conf.Cod. €,
 U01270015,,
 U01270022,UNI 7914   DIN 5256127 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270023,UNI 7914   DIN 5256127 PN Lmmcapacità mm Q.tà x conf.Cod. €,
+U01270023D,12÷25  130  1,"0,00"
 U01270024,UNI 7914   DIN 5256127 PN Lmmcapacità mm Q.tà x conf.Cod. €,
+U01270024D,19÷60  175  1,"0,00"
 U01270025,UNI 7914   DIN 5256127 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270026,UNI 7914   DIN 5256127 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01270032,,
@@ -4658,8 +4690,12 @@ U01270050,U01279000P 760  1 mm Lmm Q.tà x conf.Cod. €,
 U01270051,,
 U01270060,,
 U01270065,,
+U01270070Q,UNI 7915 DIN 5254D 128 PN,"0,00"
+U01270071Q,UNI 7915 DIN 5254D 128 PN,"0,00"
+U01279000P,/c028,"0,00"
 U01280002,UNI 7915  DIN 5254128 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280003,UNI 7915  DIN 5254128 N Lmmcapacità mm Q.tà x conf.Cod. €,
+U01280003D,10÷25  140  1,"0,00"
 U01280004,UNI 7915  DIN 5254128 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280005,UNI 7915  DIN 5254128 N Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280006,UNI 7915  DIN 5254128 N Lmmcapacità mm Q.tà x conf.Cod. €,
@@ -4670,6 +4706,7 @@ U01280015,UNI 7914 DIN 5256127 CP mm Lmm Q.tà x conf.Cod. €,
 U01280022,UNI 7915  DIN 5254128 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280023,UNI 7915  DIN 5254128 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280024,UNI 7915  DIN 5254128 PN Lmmcapacità mm Q.tà x conf.Cod. €,
+U01280024D,19÷60  180  1,"0,00"
 U01280025,UNI 7915  DIN 5254128 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280026,UNI 7915  DIN 5254128 PN Lmmcapacità mm Q.tà x conf.Cod. €,
 U01280032,UNI 7914 DIN 5256127 CP mm Lmm Q.tà x conf.Cod. €,
@@ -4680,19 +4717,25 @@ U01280050,mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U01280051,mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U01290002,Q.tà x conf.Cod. € Lmmcapacità mm Q.tà x conf.Cod. €,
 U01310150,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U01310150D,ISO 5745D 131 AX,"0,00"
 U01310151,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01310160,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U01310160D,D 131 AXP,"0,00"
 U01330150,mmLmm Q.tà x conf.Cod. € Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U01330150D,ISO 5745D 133 AX,"0,00"
 U01330151,mmLmm Q.tà x conf.Cod. € Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U01330160,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U01330160D,D 133 AXP,"0,00"
 U01330161,Lmm /c049 1600 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U01330250,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01330251,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01332160,,
 U01340001,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01340002,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U01340002D,D 134,"0,00"
 U01340003,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01340010,,
+U01340010Q,134 ASV,"0,00"
 U01340100,mmLmm Q.tà x conf.Cod. €,
 U01340150,,
 U01340250,,
@@ -4700,6 +4743,7 @@ U01350175,Lmm a mm c mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01350401,Lmm a mm c mm Q.tà x conf.Cod. € Lmm a mm c mm Q.tà x conf.Cod. €,
 U01350505,mmLmm Q.tà x conf.Cod. € Lmm a mm c mm Q.tà x conf.Cod. €,
 U01350510,Lmm a mm c mm Q.tà x conf.Cod. € Lmm a mm c mm Q.tà x conf.Cod. €,
+U01350510D,D 135 B,"0,00"
 U01350530,Lmm a mm c mm Q.tà x conf.Cod. € Lmm a mm c mm Q.tà x conf.Cod. €,
 U01350535,Lmm a mm c mm Q.tà x conf.Cod. € Lmm a mm c mm Q.tà x conf.Cod. €,
 U01360501,Lmma mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
@@ -4713,7 +4757,9 @@ U01390004,Lmm a mm b mm Q.tà x conf.Cod. € Lmm a mm b mm Q.tà x conf.Cod. �
 U01390101,Lmm a mm b mm Q.tà x conf.Cod. € Lmm a mm b mm Q.tà x conf.Cod. €,
 U01390102,Lmm a mm b mm Q.tà x conf.Cod. € Lmm a mm b mm Q.tà x conf.Cod. €,
 U01460003,Lmm a mm b mm Q.tà x conf.Cod. € max mm Lmm Q.tà x conf.Cod. €,"0,02"
+U01460003Q,"1  0,02÷10  1","0,00"
 U01460004,max mm Lmm Q.tà x conf.Cod. €,"0,02"
+U01460004Q,2  4÷16  1,"0,00"
 U01470150,max mm2n° Q.tà x conf.Cod. € max mm2 Lmm a mm Q.tà x conf.Cod. €,
 U01480006,Lmm k max mm2 Q.tà x conf.Cod. € Lmm k max mm2 Q.tà x conf.Cod. €,
 U01480101,max mm2 Lmm a mm Q.tà x conf.Cod. € Lmm k max mm2 Q.tà x conf.Cod. €,
@@ -4721,7 +4767,9 @@ U01480102,max mm2 Lmm a mm Q.tà x conf.Cod. € Lmm k max mm2 Q.tà x conf.Cod.
 U01480201,UNI 8791148 L Lmm k ø max mm Q.tà x conf.Cod. €,
 U01500150,Lmm k ø max mm Q.tà x conf.Cod. € Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. ,
 U01500151,Lmm k ø max mm Q.tà x conf.Cod. € Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. ,
+U01500151D,ISO 5746D 150 AX,"0,00"
 U01500152,Lmm k ø max mm Q.tà x conf.Cod. € Lmm 2100 N/mm2 ø max mm a mm Q.tà x conf.Cod. ,
+U01500152D,ISO 5746D 150 AX,"0,00"
 U01500200,gr Q.tà x conf.Cod. €,
 U01500201,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U01500202,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
@@ -4729,6 +4777,7 @@ U01500203,,
 U01500251,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01500252,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01500260,€Q.tà x conf.Cod. mm Q.tà x conf.Cod. €,
+U01500260Q,150 SHV,"0,00"
 U01501151,mm Q.tà x conf.Cod. €,
 U01502100,,
 U01502180,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
@@ -4736,19 +4785,45 @@ U01510160,Q.tà x conf.Cod. € U01601031Q  1,
 U01510161,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01550001,Lmm a mm 2100 N/mm2 ø max mm Q.tà x conf.Cod. €,
 U01550253,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U01570001Q,157 RV,"0,00"
+U01570002Q,157 RV,"0,00"
 U01580001,n° Lmm /c028 gr Q.tà x conf.Cod. € Lmmø ﬁlo mm Q.tà x conf.Cod. €,
 U01600001,Lmmø ﬁlo mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01600080,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U01601003Q,160 KA,"0,00"
+U01601004Q,160 KA,"0,00"
+U01601006Q,160 KA,"0,00"
+U01601008Q,160 KA,"0,00"
+U01601010Q,160 KA,"0,00"
+U01601012Q,160 KA,"0,00"
+U01601014Q,160 KA,"0,00"
+U01601016Q,160 KA,"0,00"
+U01601018Q,160 KA,"0,00"
+U01601020Q,160 KA,"0,00"
+U01601022Q,160 KA,"0,00"
+U01601024Q,160 KA,"0,00"
+U01601026Q,160 KA,"0,00"
+U01601028Q,160 KA,"0,00"
+U01601030Q,160 KA,"0,00"
+U01601031Q,160 KA/C1,"0,00"
+U01601032Q,163 Q,"0,00"
+U01601033Q,160 KA/B2,"0,00"
+U01601034Q,160 KA/P1,"0,00"
 U01610001,Lmm k ø mm Q.tà x conf.Cod. € Lmm k ø max mm Q.tà x conf.Cod. €,
+U01610001Q,/c028,"0,00"
 U01610002,Q.tà x conf.Cod. € Lmm k ø mm Q.tà x conf.Cod. €,
 U01620001,U01610001Q 7  1 Lmm k ø mm Q.tà x conf.Cod. €,
+U01620001Q,162 R,"0,00"
 U01630001,€Q.tà x conf.Cod. LmmØ mm Q.tà x conf.Cod. €,
+U01630002Q,- Lama di ricambio inclusa,"0,00"
 U01740000,,
 U01740001,LmmØ mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01740002,,
 U01740101,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01780011,mmLmm Q.tà x conf.Cod. €,
+U01780011D,ISO 8976D 178 N,"0,00"
 U01780012,mmLmm Q.tà x conf.Cod. €,
+U01780012D,ISO 8976D 178 N,"0,00"
 U01780013,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01780260,€Q.tà x conf.Cod. mm Q.tà x conf.Cod. €,
 U01790024,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
@@ -4757,9 +4832,11 @@ U01800010,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01800011,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01800013,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U01800015,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U01800015D,ISO 8976D 180 V,"0,00"
 U01800016,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01800030,SOSTITUTIVO D 131 AXP U01310160D 131 AXP 160 U01310160,
 U01800031,SOSTITUTIVO D 131 AXP U01310160D 131 AXP 160 U01310160,
+U01800031D,D 180 B,"0,00"
 U01800032,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 250 U018001,
 U01800035,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 250 U018001,
 U01800120,,
@@ -4767,10 +4844,15 @@ U01800121,,
 U01800222,,
 U01810250,,
 U01820151,n° Q.tà x conf.Cod. € Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U01820151D,ISO 5748D 182 AX,"0,00"
 U01820152,n° Q.tà x conf.Cod. € Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U01820152D,ISO 5748D 182 AX,"0,00"
 U01850151,mmLmm Q.tà x conf.Cod. € Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
 U01850152,mmLmm Q.tà x conf.Cod. € Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,
+U01850152D,ISO 5749D 185 AX,"0,00"
 U01850252,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U01860001Q,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,"0,00"
+U01860002Q,Lmm /c049 2000 N/mm2 ø max mm a mm Q.tà x conf.Cod. €,"0,00"
 U01860060,Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01860061,Lmm 2200 N/mm2 ø max mm a mm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01870001,U01860002Q2  1,
@@ -4790,9 +4872,16 @@ U01960003,U01960060Q 1050  1 Lmm /c049 2000 N/mm2 ø max mm /c049 1600 N/mm2 ø 
 U01960004,U01960060Q 1050  1 Lmm /c049 2000 N/mm2 ø max mm /c049 1600 N/mm2 ø max mm /c028,
 U01960005,U01960060Q 1050  1 Lmm /c049 2000 N/mm2 ø max mm /c049 1600 N/mm2 ø max mm /c028,
 U01960006,U01960060Q 1050  1 Lmm /c049 2000 N/mm2 ø max mm /c049 1600 N/mm2 ø max mm /c028,
+U01960010Q,196 AN,"0,00"
+U01960020Q,196 AN,"0,00"
+U01960030Q,196 AN,"0,00"
+U01960040Q,196 AN,"0,00"
+U01960050Q,196 AN,"0,00"
+U01960060Q,196 AN,"0,00"
 U01990010,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01990013,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U01990015,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U01990015D,ISO 9242D 199,"0,00"
 U01990150,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02000001,mmLmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02000002,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
@@ -4802,6 +4891,7 @@ U02000202,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Co
 U02000203,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € denti ,
 U02006003,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02010001,Lmm Q.tà x conf.Cod. €,
+U02010001D,D 201,"0,00"
 U02010003,gr Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02010101,Lmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U02030001,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
@@ -4809,7 +4899,10 @@ U02030002,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Co
 U02030003,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
 U02030004,U02030007Q 5 Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.,
 U02030005,Lmm Q.tà x conf.Cod. € Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.,
+U02030006Q,203 A,"0,00"
+U02030007Q,203 A,"0,00"
 U02040002,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
+U02040002D,D 204,"0,00"
 U02040004,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
 U02040006,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
 U02040008,Lmm a mm /c049 400 N/mm2 max mm /c049 600 N/mm2 max mm Q.tà x conf.Cod. € Lmm a ,
@@ -4839,13 +4932,19 @@ U02170001,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02180002,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02200000,mmLmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02200001,grLmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
+U02200001Q,/c028,"0,00"
 U02200002,Lmm Q.tà x conf.Cod. €,
+U02200002Q,/c028,"0,00"
 U02200003,grLmm Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
+U02200003Q,/c028,"0,00"
 U02200013,mm Q.tà x conf.Cod. €,
 U02200014,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02200101,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02210001,grLmm Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
+U02210001Q,221 AR,"0,00"
 U02210002,n° tipo Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
+U02210002Q,221 AR,"0,00"
+U02210003Q,221 AR,"0,00"
 U02310009,Lmmaxbxc mm Q.tà x conf.Cod. € Lmmaxbxc mm Q.tà x conf.Cod. €,
 U02310012,Lmmaxbxc mm Q.tà x conf.Cod. € Lmmaxbxc mm Q.tà x conf.Cod. €,
 U02310014,Lmmaxbxc mm Q.tà x conf.Cod. € Lmmaxbxc mm Q.tà x conf.Cod. €,
@@ -4937,6 +5036,8 @@ U02332170,Lmmn°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02332171,Lmmn°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02332172,Lmmn°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02332182,Lmmn°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
+U02332509,/c028,"0,00"
+U02332510,/c028,"0,00"
 U02332511,n° b mm Lmm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U02332512,grLxPxH mm Q.tà x conf.Cod. €,
 U02332514,T70x55  78  1 U02330670 mm Q.tà x conf.Cod. €,
@@ -4974,6 +5075,7 @@ U02341028,n°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02341032,n°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02341036,n°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
 U02341040,n°xbmm Q.tà x conf.Cod. € Lmmn°xbmm Q.tà x conf.Cod. €,
+U02341510,/c028,"0,00"
 U02342004,Lmmn°xbmm Q.tà x conf.Cod. €,
 U02342007,Lmmn°xbmm Q.tà x conf.Cod. €,
 U02342008,Lmmn°xbmm Q.tà x conf.Cod. €,
@@ -5000,6 +5102,8 @@ U02342114,"Kg Q.tà x conf.Cod. € U023425111,2  1",
 U02342117,"Kg Q.tà x conf.Cod. € U023425111,2  1",
 U02342119,"Kg Q.tà x conf.Cod. € U023425111,2  1",
 U02342150,"Kg Q.tà x conf.Cod. € U023425111,2  1",
+U02342510,/c028,"0,00"
+U02342511,/c028,"0,00"
 U02342512,U02342510900  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U02342513,mm Q.tà x conf.Cod. €,
 U02343003,mm Q.tà x conf.Cod. € mmn°xbmm Q.tà x conf.Cod. €,
@@ -5011,6 +5115,7 @@ U02350002,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350003,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350004,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350005,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350005Q,ISO 2725-1235 1/2” LN,"0,00"
 U02350006,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350007,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350008,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
@@ -5032,6 +5137,7 @@ U02350025,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02350026,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02350027,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02350028,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U02350086,/c028,"0,00"
 U02350101,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350102,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350103,Wmm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
@@ -5080,16 +5186,27 @@ U02350162,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02350164,Wmm b mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02350194,gr Q.tà x conf.Cod. €,
 U02350201,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350201Q,- Utilizzare la spina di tenuta 235 MCA/1 (,"0,00"
 U02350202,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350202Q,- Utilizzare la spina di tenuta 235 MCA/2 (,"0,00"
 U02350203,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350203Q,- Utilizzare la spina di tenuta 235 MCA/3 (,"0,00"
 U02350204,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350204Q,- Utilizzare la spina di tenuta 235 MCA/4 (,"0,00"
 U02350205,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350205Q,- Utilizzare la spina di tenuta 235 MCA/5 (,"0,00"
 U02350206,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350206Q,- Utilizzare la spina di tenuta 235 MCA/6 (,"0,00"
 U02350207,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350207Q,- Utilizzare la spina di tenuta 235 MCA/8 (,"0,00"
 U02350208,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350208Q,- Utilizzare la spina di tenuta 235 MCA/9 (,"0,00"
 U02350209,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350209Q,- Utilizzare la spina di tenuta 235 MCA/10 (,"0,00"
 U02350210,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350210Q,UNI ISO 2725-2235 MCA,"0,00"
 U02350211,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350211Q,- Utilizzare la spina di tenuta 235 MCA/7 (,"0,00"
 U02350212,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350213,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350214,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
@@ -5099,10 +5216,21 @@ U02350218,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350219,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350220,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350221,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350221Q,- Utilizzare l'anello di sicurezza 235 MDA/1 (,"0,00"
 U02350222,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350222Q,- Utilizzare l'anello di sicurezza 235 MDA/2 (,"0,00"
 U02350223,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350223Q,- Utilizzare l'anello di sicurezza 235 MDA/3 (,"0,00"
 U02350224,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350224Q,- Utilizzare l'anello di sicurezza 235 MDA/4 (,"0,00"
 U02350225,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02350225Q,- Utilizzare l'anello di sicurezza 235 MDA/5 (,"0,00"
+U02350226Q,- Utilizzare l'anello di sicurezza 235 MDA/6 (,"0,00"
+U02350227Q,- Utilizzare l'anello di sicurezza 235 MDA/8 (,"0,00"
+U02350228Q,- Utilizzare l'anello di sicurezza 235 MDA/9 (,"0,00"
+U02350229Q,- Utilizzare l'anello di sicurezza 235 MDA/10 (,"0,00"
+U02350230Q,ISO 2725-2235 MDA,"0,00"
+U02350231Q,- Utilizzare l'anello di sicurezza 235 MDA/7 (,"0,00"
 U02350240,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350241,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350242,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
@@ -5201,6 +5329,7 @@ U02350521,KgLxPxH mm Q.tà x conf.Cod. € mmWmm Q.tà x conf.Cod. €,
 U02350522,KgLxPxH mm Q.tà x conf.Cod. € mmWmm Q.tà x conf.Cod. €,
 U02350524,KgLxPxH mm Q.tà x conf.Cod. € mmWmm Q.tà x conf.Cod. €,
 U02350530,Wmm b mm Lmm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U02350530Q,- Clip di aggancio in metallo,"0,00"
 U02350531,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U02350532,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02350533,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
@@ -5612,6 +5741,7 @@ U02356110,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02356111,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02356112,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
 U02356114,Wmm b mm Lmm Q.tà x conf.Cod. € Wmm b mm Lmm Q.tà x conf.Cod. €,
+U02359185,/c028,"0,00"
 U02359205,Kg Q.tà x conf.Cod. € Q.tà x conf.Cod. €,
 U02359207,Wmm b mm Lmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02359215,Wmm b mm Lmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
@@ -5621,11 +5751,16 @@ U02359221,gr Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U02359222,Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U02359223,Kg Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U02359225,mm Lmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U02359254,/c028,"0,00"
+U02359260,/c028,"0,00"
+U02359270,/c028,"0,00"
 U02359274,Wmm b mm Lmm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U02359281,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U02359282,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02359285,U023592541  1 mm Q.tà x conf.Cod. €,
+U02359285Q,- Doppia clip di aggancio in metallo,"0,00"
 U02359286,Wmm b mm Lmm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U02359286Q,- Doppia clip di aggancio in metallo,"0,00"
 U02360000,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02360001,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02360002,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
@@ -5665,28 +5800,41 @@ U02360803,n° Ø mm b mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02360806,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02360852,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 250 U018001,
 U02360900,Lmm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U02360900Q,- Doppia clip di aggancio in metallo,"0,00"
 U02360901,KgLxHmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02370003,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370008,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370009,U02370125Q 1  1 mmLmm Q.tà x conf.Cod. €,
+U02370012Q,/c028,"0,00"
+U02370016Q,/c028,"0,00"
+U02370042Q,/c028,"0,00"
+U02370043Q,/c028,"0,00"
+U02370044Q,/c028,"0,00"
 U02370045,mmLmm Q.tà x conf.Cod. €,
+U02370045Q,/c028,"0,00"
 U02370047,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370048,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370053,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U02370053Q,/c028,"0,00"
+U02370054Q,/c028,"0,00"
 U02370055,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U02370055Q,/c028,"0,00"
 U02370057,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370058,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370061,mm b mm /c028 gr Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370062,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370070,U02370053Q19  1 mm b mm /c028 gr Q.tà x conf.Cod. €,
 U02370102,mmLmm Q.tà x conf.Cod. €,
+U02370102D,ISO 3315D 237 A 1/4”,"0,00"
 U02370104,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370106,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U02370106D,ISO 3315D 237 A 1/2”,"0,00"
 U02370112,mmLmm Q.tà x conf.Cod. €,
 U02370114,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370116,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370119,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370122,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U02370125Q,/c028,"0,00"
 U02370126,mmLmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U02370132,mmLmm Q.tà x conf.Cod. €,
 U02370136,mmLmm Q.tà x conf.Cod. €,
@@ -5721,6 +5869,8 @@ U02450003,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 2
 U02450106,Lmm Q.tà x conf.Cod. €,
 U02450107,Lmm Q.tà x conf.Cod. €,
 U02460001,Lmm a mm Q.tà x conf.Cod. € Lmm a mm Q.tà x conf.Cod. €,
+U02460030Q,1/2  30  1,"0,00"
+U02460040Q,246 R4,"0,00"
 U02460201,Lmm Q.tà x conf.Cod. € Lmm a mm Q.tà x conf.Cod. €,
 U02460202,Lmmy ” Q.tà x conf.Cod. € Lmm a mm Q.tà x conf.Cod. €,
 U02460301,Lmm a mm Q.tà x conf.Cod. € Lmm a mm Q.tà x conf.Cod. €,
@@ -5824,6 +5974,8 @@ U02500115,Wmm a mm Lmm Q.tà x conf.Cod. € LmmWmm Q.tà x conf.Cod. €,
 U02500116,Wmm a mm Lmm Q.tà x conf.Cod. € LmmWmm Q.tà x conf.Cod. €,
 U02500117,Wmm a mm Lmm Q.tà x conf.Cod. € LmmWmm Q.tà x conf.Cod. €,
 U02500386,LmmWmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
+U02520001Q,/c028,"0,00"
+U02520002Q,/c028,"0,00"
 U02520502,Kg Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
 U02520511,gr Q.tà x conf.Cod. € Wmm c mm b mm a mm Lmm Q.tà x conf.Cod. €,
 U02520512,gr Q.tà x conf.Cod. € Wmm c mm b mm a mm Lmm Q.tà x conf.Cod. €,
@@ -6044,6 +6196,7 @@ U02631148,KgLxPxH mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02631150,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 250 U018001,
 U02631400,KgLxPxH mm Q.tà x conf.Cod. €,
 U02640011,M16  55  1 U02631145 Lmmymm Q.tà x conf.Cod. €,
+U02700106Q,- Clip di aggancio in metallo,"0,00"
 U02700111,LmmWmm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02700140,Lmmymm Q.tà x conf.Cod. € Lmma mm Q.tà x conf.Cod. €,
 U02700160,KgLxPxH mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
@@ -6067,6 +6220,8 @@ U02720006,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U02720103,Wmm aø mm Lmm Q.tà x conf.Cod. € n° Wmm aø mm Q.tà x conf.Cod. €,
 U02720201,n° Wmm aø mm Q.tà x conf.Cod. € n° Wmm aø mm Q.tà x conf.Cod. €,
 U02720202,D 131 AXP U01310160D 131 AXP 160 U01310160 D 180 B U01800031D 180 AX 250 U018001,
+U02720202Q,/c028,"0,00"
+U02720302Q,272 Q 3/4,"0,00"
 U02730053,n° b mm Lmm Q.tà x conf.Cod. € T20  165  403  1 U02730053,
 U02730054,T20  165  403  1 U02730053 T25  165  403  1 U02730054,
 U02730055,T25  165  403  1 U02730054 T27  165  403  1 U02730055,
@@ -6145,6 +6300,9 @@ U02760481,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02760483,Wmm a mm Lmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02760484,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02760490,Wmm a mm Lmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U02780001Q,278 A,"0,00"
+U02780002Q,278 A 18,"0,00"
+U02780004Q,278 A 20.8,"0,00"
 U02780011,Wmm Ø mm Lmm Q.tà x conf.Cod. € Wmm a mm Lmm Q.tà x conf.Cod. €,
 U02780013,Wmm Ø mm Lmm Q.tà x conf.Cod. € Wmm a mm Lmm Q.tà x conf.Cod. €,
 U02780014,Wmm Ø mm Lmm Q.tà x conf.Cod. € Wmm a mm Lmm Q.tà x conf.Cod. €,
@@ -6167,10 +6325,15 @@ U02792021,Wmm Lmm Ø mm Q.tà x conf.Cod. € Wmm Ø mm Lmm Q.tà x conf.Cod. �
 U02796004,Wmm Ø mm Lmm Q.tà x conf.Cod. € LmmØ mm Q.tà x conf.Cod. €,
 U02800000,amm a mm Lmm Q.tà x conf.Cod. €,
 U02800001,amm a mm Lmm Q.tà x conf.Cod. €,
+U02800001Q,/c028,"0,00"
 U02800002,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800002Q,280 P/SV8,"0,00"
 U02800003,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800003Q,280 TX/SV8,"0,00"
 U02800004,amm a mm Lmm Q.tà x conf.Cod. €,
+U02800004Q,280 X,"0,00"
 U02800005,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800005Q,280 STX,"0,00"
 U02800006,amm a mm Lmm Q.tà x conf.Cod. €,
 U02800007,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U02800008,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
@@ -6252,13 +6415,21 @@ U02800112,amm a mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02800113,amm a mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U02800115,gr Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U02800130,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800130D,ISO 2936D 280 T,"0,00"
 U02800131,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800131D,ISO 2936D 280 T,"0,00"
 U02800132,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800132D,ISO 2936D 280 T,"0,00"
 U02800133,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800133D,D 280 T 3.5,"0,00"
 U02800134,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800134D,ISO 2936D 280 T,"0,00"
 U02800135,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800135D,D 280 T 4.5,"0,00"
 U02800136,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800136D,ISO 2936D 280 T,"0,00"
 U02800137,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02800137D,ISO 2936D 280 T,"0,00"
 U02800138,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U02800139,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
 U02800140,gr Q.tà x conf.Cod. € amm a mm Lmm /c028 gr Q.tà x conf.Cod. €,
@@ -6282,6 +6453,7 @@ U02800192,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U02800194,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U02800195,T10  16  85  2 U02800076 gr Q.tà x conf.Cod. €,
 U02800213,Kg Q.tà x conf.Cod. €,
+U02800214Q,/c028,"0,00"
 U02800283,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U02800284,U02800001Q 30  1 gr Q.tà x conf.Cod. €,
 U02800285,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
@@ -6486,6 +6658,15 @@ U02810110,gr Q.tà x conf.Cod. € mm cmm Lmm Q.tà x conf.Cod. €,
 U02810111,gr Q.tà x conf.Cod. € mm cmm Lmm Q.tà x conf.Cod. €,
 U02810115,UNI 6752 DIN 1810282 dmm b mm Lmm Q.tà x conf.Cod. €,
 U02810116,dmm b mm Lmm Q.tà x conf.Cod. € cmm Q.tà x conf.Cod. €,
+U02810412Q,281 CR,"0,00"
+U02810413Q,281 CR,"0,00"
+U02810414Q,281 CR,"0,00"
+U02810415Q,281 CR,"0,00"
+U02810416Q,281 CR,"0,00"
+U02810417Q,281 CR,"0,00"
+U02810418Q,281 CR,"0,00"
+U02810419Q,281 CR,"0,00"
+U02810420Q,281 CR,"0,00"
 U02820102,UNI 6752 DIN 1810282 dmm b mm Lmm Q.tà x conf.Cod. €,
 U02820103,UNI 6752 DIN 1810282 dmm b mm Lmm Q.tà x conf.Cod. €,
 U02820104,UNI 6752 DIN 1810282 dmm b mm Lmm Q.tà x conf.Cod. €,
@@ -6513,6 +6694,12 @@ U02820322,dmm b mm Lmm Q.tà x conf.Cod. € dmm b mm Lmm Q.tà x conf.Cod. €,
 U02820323,dmm b mm Lmm Q.tà x conf.Cod. € dmm b mm Lmm Q.tà x conf.Cod. €,
 U02820324,dmm b mm Lmm Q.tà x conf.Cod. € dmm b mm Lmm Q.tà x conf.Cod. €,
 U02820325,dmm b mm Lmm Q.tà x conf.Cod. € dmm b mm Lmm Q.tà x conf.Cod. €,
+U02820331,282 TSNA,"0,00"
+U02820332,282 TSNA,"0,00"
+U02820333,282 TSNA,"0,00"
+U02820334,282 TSNA,"0,00"
+U02820335,282 TSNA,"0,00"
+U02830013Q,/c028,"0,00"
 U02830600,Kg Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
 U02830602,€Q.tà x conf.Cod.,
 U02831302,dmm b mm Lmm Q.tà x conf.Cod. € LmmWmm Q.tà x conf.Cod. €,
@@ -6548,6 +6735,9 @@ U02831414,€Q.tà x conf.Cod. Kg Q.tà x conf.Cod. €,
 U02831417,grLmm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02831420,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02840101,Kg Q.tà x conf.Cod. € Wmm Lmm /c028 gr Q.tà x conf.Cod. €,
+U02850002Q,285 KDV8,"0,00"
+U02850004Q,285 KDV12,"0,00"
+U02850006Q,285 DSV14,"0,00"
 U02850200,Kg Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02850300,Kg Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U02850304,€Q.tà x conf.Cod. LmmWmm Q.tà x conf.Cod. €,
@@ -6604,34 +6794,60 @@ U02850682,€Q.tà x conf.Cod. gr Q.tà x conf.Cod. €,
 U02850683,gr Q.tà x conf.Cod. €,
 U02850700,Chiave di lettura Articoli su richiesta,
 U02850701,Chiave di lettura Articoli su richiesta,
+U02850701D,ISO 7738D 285,"0,00"
 U02850702,Chiave di lettura Articoli su richiesta,
+U02850702D,ISO 7738D 285,"0,00"
 U02850703,Chiave di lettura Articoli su richiesta,
+U02850703D,ISO 7738D 285,"0,00"
 U02850704,Chiave di lettura Articoli su richiesta,
+U02850704D,ISO 7738D 285,"0,00"
 U02850705,Chiave di lettura Articoli su richiesta,
+U02850705D,ISO 7738D 285,"0,00"
 U02850706,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850706D,ISO 7738D 285,"0,00"
 U02850707,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850707D,ISO 7738D 285,"0,00"
 U02850708,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850708D,ISO 7738D 285,"0,00"
 U02850709,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850709D,ISO 7738D 285,"0,00"
 U02850710,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850710D,ISO 7738D 285,"0,00"
 U02850711,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850711D,ISO 7738D 285,"0,00"
 U02850712,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850712D,ISO 7738D 285,"0,00"
 U02850713,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850713D,ISO 7738D 285,"0,00"
 U02850714,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850714D,,"0,00"
 U02850715,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
 U02850716,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
 U02850717,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850717D,,"0,00"
 U02850718,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850718D,/c02,"0,00"
 U02850719,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850719D,/c028,"0,00"
 U02850720,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850720D,/c028,"0,00"
 U02850721,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850721D,/c028,"0,00"
 U02850722,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850722D,/c028,"0,00"
 U02850723,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850723D,/c028,"0,00"
 U02850724,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850724D,/c028,"0,00"
 U02850725,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850725D,/c028,"0,00"
 U02850726,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850726D,/c028,"0,00"
 U02850727,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850727D,/c028,"0,00"
 U02850728,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
 U02850729,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
+U02850729D,285 SE17,"0,00"
 U02850730,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
 U02850731,Wmm Lmm /c028 gr Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
 U02850821,€Q.tà x conf.Cod. Lmm b mm Q.tà x conf.Cod. €,
@@ -6684,8 +6900,12 @@ U02850919,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U02850920,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U02850921,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U02850950,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
+U02850950Q,285 X/BV,"0,00"
 U02850951,U02850953Q U02850954,
+U02850951Q,285 X/B12,"0,00"
 U02850952,Lmm b mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U02850952Q,285 X/BV,"0,00"
+U02850953Q,285 X/BV,"0,00"
 U02850954,U02850953Q U02850954,
 U02850955,Wmm a mm b mm Lmm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U02851701,Lmm Q.tà x conf.Cod. € Wmm Lmm b mm Q.tà x conf.Cod. €,
@@ -6708,25 +6928,43 @@ U02851740,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U02851745,,
 U02851746,,
 U02856006,LmmWmm Q.tà x conf.Cod. €,
+U02856006D,D 285 KA,"0,00"
 U02856007,LmmWmm Q.tà x conf.Cod. €,
+U02856007D,D 285 KA,"0,00"
 U02856008,LmmWmm Q.tà x conf.Cod. €,
+U02856008D,D 285 KA,"0,00"
 U02856009,LmmWmm Q.tà x conf.Cod. €,
 U02856010,LmmWmm Q.tà x conf.Cod. €,
+U02856010D,D 285 KA,"0,00"
 U02856011,LmmWmm Q.tà x conf.Cod. €,
+U02856011D,D 285 KA,"0,00"
 U02856012,LmmWmm Q.tà x conf.Cod. €,
+U02856012D,D 285 KA,"0,00"
 U02856013,LmmWmm Q.tà x conf.Cod. €,
+U02856013D,D 285 KA,"0,00"
 U02856014,LmmWmm Q.tà x conf.Cod. €,
+U02856014D,D 285 KA,"0,00"
 U02856015,LmmWmm Q.tà x conf.Cod. €,
+U02856015D,D 285 KA,"0,00"
 U02856016,LmmWmm Q.tà x conf.Cod. €,
+U02856016D,D 285 KA,"0,00"
 U02856017,LmmWmm Q.tà x conf.Cod. €,
+U02856017D,D 285 KA,"0,00"
 U02856018,LmmWmm Q.tà x conf.Cod. €,
+U02856018D,D 285 KA,"0,00"
 U02856019,LmmWmm Q.tà x conf.Cod. €,
+U02856019D,D 285 KA,"0,00"
 U02856021,LmmWmm Q.tà x conf.Cod. €,
 U02856022,LmmWmm Q.tà x conf.Cod. €,
+U02856022D,D 285 KA,"0,00"
 U02856024,LmmWmm Q.tà x conf.Cod. €,
+U02856024D,D 285 KA,"0,00"
 U02856027,LmmWmm Q.tà x conf.Cod. €,
+U02856027D,D 285 KA,"0,00"
 U02856030,LmmWmm Q.tà x conf.Cod. €,
+U02856030D,285 KA/SE5,"0,00"
 U02856032,LmmWmm Q.tà x conf.Cod. €,
+U02856032D,285 KA/SE5,"0,00"
 U02856034,LmmWmm Q.tà x conf.Cod. €,
 U02856036,LmmWmm Q.tà x conf.Cod. €,
 U02856038,LmmWmm Q.tà x conf.Cod. €,
@@ -6768,7 +7006,9 @@ U02856161,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U02856190,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U02856338,LmmWmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U02856341,gr Q.tà x conf.Cod. € LmmW ” Q.tà x conf.Cod. €,
+U02856341Q,285 KB/DS7,"0,00"
 U02856342,,
+U02856342Q,285 KBV12,"0,00"
 U02856390,D 280 T 3.5 U02800133D 280 T 3.5 U02800133 D 280 T 4.5 U02800135D 280 T 4.5 U028,
 U02856406,,
 U02856407,,
@@ -6899,9 +7139,13 @@ U02920003,Kg Q.tà x conf.Cod. € n° Wmm Lmm Q.tà x conf.Cod. €,
 U02940010,n° Wmm Lmm Q.tà x conf.Cod. € Lmm s mm a mm Q.tà x conf.Cod. €,
 U02940011,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
 U02940012,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
+U02940012D,"150 - 6""  11,4  23  1","0,00"
 U02940013,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
+U02940013D,"200 - 8""  14,5  33  1","0,00"
 U02940014,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
+U02940014D,"250 - 10"" 16,3  38  1","0,00"
 U02940015,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
+U02940015D,"300 - 12"" 18,5  41  1","0,00"
 U02940016,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
 U02940017,ASME B107.100294 AD Lmm s mm a mm Q.tà x conf.Cod. €,
 U02940023,ASME B107.100294 AG Lmm s mm a mm Q.tà x conf.Cod. €,
@@ -6965,18 +7209,40 @@ U03020004,U03020018Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03020005,U03020018Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03020006,U03020018Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03020007,U03020018Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
+U03020013Q,302 AN,"0,00"
+U03020014Q,302 AN,"0,00"
 U03020015,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
+U03020015Q,302 AN,"0,00"
 U03020016,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
+U03020016Q,302 AN,"0,00"
 U03020017,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
+U03020017Q,302 AN,"0,00"
 U03020018,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
+U03020018Q,302 AN,"0,00"
+U03020023Q,302 BN,"0,00"
+U03020024Q,302 BN,"0,00"
+U03020025Q,302 BN,"0,00"
+U03020026Q,302 BN,"0,00"
+U03020027Q,302 BN,"0,00"
+U03020028Q,302 BN,"0,00"
+U03020033Q,302 CN,"0,00"
+U03020034Q,302 CN,"0,00"
+U03020035Q,302 CN,"0,00"
+U03020036Q,302 CN,"0,00"
+U03020037Q,302 CN,"0,00"
+U03020038Q,302 CN,"0,00"
 U03050002,U03020038Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03050003,U03020038Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03050004,U03020038Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03050005,U03020038Q 900  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03060011,Lmm smax a mm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U03060011Q,13-76  420  1,"0,00"
 U03060012,Lmm smax a mm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U03060012Q,27-114  660  1,"0,00"
 U03060013,Lmm smax a mm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U03060013Q,34-165  815  1,"0,00"
 U03070001,LmmØ mm Q.tà x conf.Cod. € grcapacità mm Q.tà x conf.Cod. €,
+U03070001Q,/c028,"0,00"
 U03070002,U03070001Q 100  1 Kg Q.tà x conf.Cod. €,
 U03080001,Kg Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
 U03080002,Kg Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
@@ -6988,6 +7254,11 @@ U03100002,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. �
 U03100003,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
 U03100004,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
 U03100005,Lmm smax a mm Q.tà x conf.Cod. € Lmm smax a mm Q.tà x conf.Cod. €,
+U03100011Q,310 CN,"0,00"
+U03100012Q,310 CN,"0,00"
+U03100013Q,310 CN,"0,00"
+U03100014Q,310 CN,"0,00"
+U03100015Q,310 CN,"0,00"
 U03110001,U03100015Q 3  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03110002,U03100015Q 3  1 Lmm smax a mm Q.tà x conf.Cod. €,
 U03110003,U03100015Q 3  1 Lmm smax a mm Q.tà x conf.Cod. €,
@@ -6998,18 +7269,28 @@ U03120006,U03120012Q      600  1 n° LmmØ max mm Ø max “ /c028 gr Q.tà x co
 U03120007,U03120012Q      600  1 n° LmmØ max mm Ø max “ /c028 gr Q.tà x conf.Cod. €,
 U03120009,,
 U03120010,,
+U03120012Q,312 A,"0,00"
 U03120101,smax a mm Lmm Q.tà x conf.Cod. € Lmm Peso grCod. €,
 U03130003,n° LmmØ max mm Ø max “ /c028 gr Q.tà x conf.Cod. € Q.tà x conf.Cod. €Ø mm L min ,
+U03130003Q,313 AR,"0,00"
 U03130006,Lmm smax a mm Q.tà x conf.Cod. € mm Lmm /c028 Kg Q.tà x conf.Cod. €,
+U03130006Q,313 BR,"0,00"
 U03140010,mm Lmm /c028 gr Q.tà x conf.Cod. € mm HmmLmm /c028 gr Q.tà x conf.Cod. €,
+U03140010Q,314 AR,"0,00"
 U03140031,mm Lmm /c028 gr Q.tà x conf.Cod. € mm HmmLmm /c028 gr Q.tà x conf.Cod. €,
 U03140032,Q.tà x conf.Cod. €Ø mm L min mm L max mm Hmm /c028 gr,
 U03140033,Q.tà x conf.Cod. €Ø mm L min mm L max mm Hmm /c028 gr mm HmmLmm /c028 gr Q.tà x ,
+U03140033Q,314 DAR,"0,00"
 U03140034,mm Lmm /c028 gr Q.tà x conf.Cod. € mm HmmLmm /c028 gr Q.tà x conf.Cod. €,
+U03140034Q,314 DBR,"0,00"
 U03140037,mm Lmm /c028 gr Q.tà x conf.Cod. € Q.tà x conf.Cod. €Ø mm L min mm L max mm Hmm ,
+U03140037Q,314 FAR,"0,00"
 U03140038,mm Lmm /c028 gr Q.tà x conf.Cod. € Q.tà x conf.Cod. €Ø mm L min mm L max mm Hmm ,
+U03140038Q,/c028,"0,00"
 U03140039,Q.tà x conf.Cod. €Ø mm L min mm L max mm Hmm /c028 gr,
+U03140039Q,314 FCR,"0,00"
 U03150005,mm Lmm /c028 gr Q.tà x conf.Cod. € ø mm Q.tà x conf.Cod. €,
+U03150005Q,capacità,"0,00"
 U03150100,U03150005Q 3/16-1/4-5/16-3/8-7/16-1/2-5/8  1 grØ esterno x spessore Q.tà x conf.,
 U03160021,grØ esterno x spessore Q.tà x conf.Cod. € mm Lmm raggio medio mm /c028 gr Q.tà x,
 U03160022,grØ esterno x spessore Q.tà x conf.Cod. € mm Lmm raggio medio mm /c028 gr Q.tà x,
@@ -7018,11 +7299,17 @@ U03160024,grØ esterno x spessore Q.tà x conf.Cod. € mm Lmm raggio medio mm /
 U03160025,grØ esterno x spessore Q.tà x conf.Cod. € mm Lmm raggio medio mm /c028 gr Q.tà x,
 U03160026,grØ esterno x spessore Q.tà x conf.Cod. € mm Lmm raggio medio mm /c028 gr Q.tà x,
 U03170001,mm Lmm raggio medio mm /c028 gr Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U03170001Q,317 AMR,"0,00"
+U03170003Q,/c028,"0,00"
 U03170004,€Q.tà x conf.Cod. Kg Q.tà x conf.Cod. €,
 U03170005,U03170003Q 200  1 mm Q.tà x conf.Cod. €,
+U03170005Q,317 EMR,"0,00"
 U03170010,€Q.tà x conf.Cod. mm Q.tà x conf.Cod. €,
+U03170010Q,317 BMR,"0,00"
 U03170012,€Q.tà x conf.Cod. gr Q.tà x conf.Cod. €,
+U03170012Q,/c028,"0,00"
 U03210005,U03170012Q      100  1 Lmmaxbxc mm Q.tà x conf.Cod. €,
+U03210005D,"0,6x3x65  142  1","0,00"
 U03210006,gr Q.tà x conf.Cod. € Lmmaxbxc mm Q.tà x conf.Cod. €,
 U03220005,Lmmaxbxc mm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03220006,Lmmaxbxc mm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
@@ -7078,28 +7365,39 @@ U03220330,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U03220331,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U03220333,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U03220403,Lmmaxbxc mm Q.tà x conf.Cod. € Lmmaxbxc mm Q.tà x conf.Cod. €,
+U03230511Q,323 RV,"0,00"
+U03230512Q,323 RV,"0,00"
+U03230513Q,323 RV,"0,00"
 U03240401,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240402,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240403,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240403D,D 324 0.8x4x100,"0,00"
 U03240404,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240405,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240406,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240407,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240408,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240408D,"1x5,5x150  259  1","0,00"
 U03240409,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240410,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240410D,"1,2x6,5x150  270  1","0,00"
 U03240411,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240411D,"1,2x8x200  325  1","0,00"
 U03240412,Lmmn° Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240413,,
 U03240419,mm Lmm Wmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240420,mm Lmm Wmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240420D,"0,8x4x300  404  1","0,00"
 U03240421,mm Lmm Wmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240422,Lmmn°xa Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U03240425,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240426,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240426D,"0,4x2,5x50  144  1","0,00"
 U03240427,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240427D,"0,5x3x75  169  1","0,00"
 U03240428,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240429,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240429D,"0,8x4x100  204  1","0,00"
 U03240430,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240431,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240432,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
@@ -7107,21 +7405,31 @@ U03240433,mm n°xc Lmm Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x c
 U03240439,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240440,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240441,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240441D,1x100  209  1,"0,00"
 U03240442,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240442D,2x100  220  1,"0,00"
 U03240443,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240444,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240445,€Q.tà x conf.Cod. n°xa Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240450,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
+U03240450D,1x250  359  1,"0,00"
 U03240451,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
+U03240451D,2x250  370  1,"0,00"
 U03240452,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
 U03240456,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
+U03240456D,0x75  179  1,"0,00"
 U03240457,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
+U03240457D,1x75  184  1,"0,00"
 U03240458,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
 U03240459,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q,
+U03240459D,3x150  275  1,"0,00"
 U03240463,Lmmn°xa Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240463D,"0,8x4x35  91  1","0,00"
 U03240464,Lmmn°xa Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
+U03240464D,"1x5,5x35  91  1","0,00"
 U03240465,Lmmn°xa Q.tà x conf.Cod. € mm Lmm misura impugnatura Q.tà x conf.Cod. €,
 U03240468,mm Lmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q.tà x ,
+U03240468D,1x35  91  1,"0,00"
 U03240469,mm Lmm misura impugnatura Q.tà x conf.Cod. € n°xa Lmm misura impugnatura Q.tà x ,
 U03240471,n°xa Lmm misura impugnatura Q.tà x conf.Cod. € T6x50  145  M0  5 U03240471,
 U03240472,T6x50  145  M0  5 U03240471 T7x50  145  M0  5 U03240472,
@@ -7153,6 +7461,7 @@ U03240507,mm Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
 U03240508,M0 M1 M2 M3 M4 GIRAVITE ARTICOLO CODICE BOCCOLA,
 U03240509,mm Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
 U03240510,mm Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
+U03240510D,2x12x250 375  14  1,"0,00"
 U03240513,gr Q.tà x conf.Cod. € n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
 U03240514,gr Q.tà x conf.Cod. € n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
 U03240515,gr Q.tà x conf.Cod. € n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. €,
@@ -7197,23 +7506,30 @@ U03240668,n°xa Lmm misura impugnatura Q.tà x conf.Cod. € gr Q.tà x conf.Cod
 U03240670,gr Q.tà x conf.Cod. €,
 U03240680,n°xa Lmm Wmm misura impugnatura Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03240801,gr Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U03240801Q,324 XP/BV,"0,00"
 U03240803,€Q.tà x conf.Cod. grLxP mm Q.tà x conf.Cod. €,
 U03290001,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
+U03290001D,"0,2x1,5x35  118  1","0,00"
 U03290002,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
+U03290002D,"0,3x1,8x35  118  1","0,00"
 U03290003,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290004,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290005,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
+U03290005D,D 329 N 0.4x2.5x35,"0,00"
 U03290006,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290007,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290008,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290009,Lmmd ” Q.tà x conf.Cod. € mm Lmm colore Q.tà x conf.Cod. €,
 U03290021,T6x35  118  1 U03290042D n°xa colore Lmm Q.tà x conf.Cod. €,
+U03290021D,00x35  118  1,"0,00"
 U03290022,T6x35  118  1 U03290042D n°xa colore Lmm Q.tà x conf.Cod. €,
 U03290023,T6x35  118  1 U03290042D n°xa colore Lmm Q.tà x conf.Cod. €,
 U03290024,T6x35  118  1 U03290042D n°xa colore Lmm Q.tà x conf.Cod. €,
 U03290025,T6x35  118  1 U03290042D n°xa colore Lmm Q.tà x conf.Cod. €,
 U03290041,n°xa colore Lmm Q.tà x conf.Cod. € T5x35  118  1 U03290041,
+U03290041D,T5x35  118  1,"0,00"
 U03290042,T5x35  118  1 U03290041 T6x35  118  1 U03290042,
+U03290042D,T6x35  118  1,"0,00"
 U03290043,T6x35  118  1 U03290042 T7x35  118  1 U03290043,
 U03290044,T7x35  118  1 U03290043 T8x75  168  1 U03290044,
 U03290045,T8x75  168  1 U03290044 T9x75  168  1 U03290045,
@@ -7232,6 +7548,7 @@ U03310107,gr Q.tà x conf.Cod. € mm Lmm amm Q.tà x conf.Cod. €,
 U03310202,mm Lmm amm Q.tà x conf.Cod. € n°xa Lmm amm Q.tà x conf.Cod. €,
 U03310203,mm Lmm amm Q.tà x conf.Cod. € n°xa Lmm amm Q.tà x conf.Cod. €,
 U03330001,n°xa Lmm amm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03330008Q,333 K/BV,"0,00"
 U03330103,mm Lmm Q.tà x conf.Cod. €,
 U03330104,mm Lmm Q.tà x conf.Cod. €,
 U03330106,mm Lmm Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
@@ -7251,6 +7568,7 @@ U03330137,mm Lmm Q.tà x conf.Cod. € Lmmy ” Q.tà x conf.Cod. €,
 U03330142,Lmmamm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U03330143,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U03330148,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
+U03330149,LxPxH,"0,00"
 U03330150,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U03400002,mm Lmm Q.tà x conf.Cod. €,
 U03400003,mm Lmm Q.tà x conf.Cod. €,
@@ -7318,6 +7636,7 @@ U03660102,DIN 6458366 mmaxLmm Q.tà x conf.Cod. €,
 U03660201,DIN 6458366 mmaxLmm Q.tà x conf.Cod. €,
 U03660202,DIN 6458366 mmaxLmm Q.tà x conf.Cod. €,
 U03660203,DIN 6458366 mmaxLmm Q.tà x conf.Cod. €,
+U03670001Q,/c028,"0,00"
 U03670003,DIN 6450367 mmaxLmm Q.tà x conf.Cod. €,
 U03670005,DIN 6450367 mmaxLmm Q.tà x conf.Cod. €,
 U03670006,DIN 6450367 mmaxLmm Q.tà x conf.Cod. €,
@@ -7335,18 +7654,26 @@ U03670108,mmaxLmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03670115,mmaxLmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03670181,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03680001,grLmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
+U03680001Q,/c028,"0,00"
 U03680002,DIN 7250368 mmaxLmm Q.tà x conf.Cod. €,
 U03680003,DIN 7250368 mmaxLmm Q.tà x conf.Cod. €,
 U03686001,DIN 7250368 mmaxLmm Q.tà x conf.Cod. €,
 U03720082,U03670001Q 215  1 gr Q.tà x conf.Cod. €,
 U03720181,grLmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03730120,,
+U03730120Q,/c028,"0,00"
 U03730166,,
+U03730166Q,367 SV7,"0,00"
 U03730175,,
+U03730175Q,367 SV7,"0,00"
 U03740004,grLmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U03740005,grLmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U03740006,grLmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U03740007,grLmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03740014Q,374 NB,"0,00"
+U03740015Q,374 NB,"0,00"
+U03740016Q,374 NB,"0,00"
+U03740017Q,374 NB,"0,00"
 U03740040,Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
 U03740050,Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
 U03740060,Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
@@ -7357,9 +7684,13 @@ U03760004,UNI 7784376 mm Lmm Q.tà x conf.Cod. €,
 U03760005,UNI 7784376 mm Lmm Q.tà x conf.Cod. €,
 U03760006,UNI 7784376 mm Lmm Q.tà x conf.Cod. €,
 U03760012,tassello Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03760012Q,376 FA,"0,00"
 U03760013,tassello Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03760013Q,376 FA,"0,00"
 U03760014,tassello Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03760014Q,376 FA,"0,00"
 U03760015,tassello Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03760015Q,376 FA,"0,00"
 U03760101,Ø foromm Ø tassello Q.tà x conf.Cod. € tassello Q.tà x conf.Cod. €,
 U03760102,Ø foromm Ø tassello Q.tà x conf.Cod. € tassello Q.tà x conf.Cod. €,
 U03760103,Ø foromm Ø tassello Q.tà x conf.Cod. € tassello Q.tà x conf.Cod. €,
@@ -7376,20 +7707,35 @@ U03770004,,
 U03780004,mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U03780005,mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
 U03780006,mm Lmm Q.tà x conf.Cod. € mm Lmm Q.tà x conf.Cod. €,
+U03780007Q,/c028,"0,00"
 U03800002,UNI 7777    DIN 6475380 gr b mm Lmm Q.tà x conf.Cod. €,
+U03800002Q,380 AN,"0,00"
 U03800003,UNI 7777    DIN 6475380 gr b mm Lmm Q.tà x conf.Cod. €,
+U03800003Q,380 AN,"0,00"
 U03800004,UNI 7777    DIN 6475380 gr b mm Lmm Q.tà x conf.Cod. €,
+U03800004Q,380 AN,"0,00"
 U03800005,UNI 7777    DIN 6475380 gr b mm Lmm Q.tà x conf.Cod. €,
+U03800005Q,380 AN,"0,00"
 U03820002,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820002Q,382 EN,"0,00"
 U03820004,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820004Q,382 EN,"0,00"
 U03820006,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820006Q,382 EN,"0,00"
 U03820007,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820007Q,382 EN,"0,00"
 U03820008,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820008Q,382 EN,"0,00"
 U03820009,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820009Q,382 EN,"0,00"
 U03820010,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820010Q,382 EN,"0,00"
 U03820011,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820011Q,382 EN,"0,00"
 U03820013,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820013Q,382 EN,"0,00"
 U03820014,UNI 7778 DIN 1041382 gr c mm Lmm Q.tà x conf.Cod. €,
+U03820014Q,382 EN,"0,00"
 U03820102,DIN 1041382 F gr c mm Lmm Q.tà x conf.Cod. €,
 U03820103,DIN 1041382 F gr c mm Lmm Q.tà x conf.Cod. €,
 U03820105,DIN 1041382 F gr c mm Lmm Q.tà x conf.Cod. €,
@@ -7400,8 +7746,14 @@ U03830013,UNI 7779383 N gr c mm Lmm Q.tà x conf.Cod. €,
 U03830014,UNI 7779383 N gr c mm Lmm Q.tà x conf.Cod. €,
 U03830016,gr c mm Lmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U03830017,gr c mm Lmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
+U03830018Q,383 NA,"0,00"
 U03840014,U03830018Q 910  5 mm Lmm Q.tà x conf.Cod. €,
 U03840018,U03830018Q 910  5 mm Lmm Q.tà x conf.Cod. €,
+U03840028Q,384 AN,"0,00"
+U03900001Q,390 A,"0,00"
+U03900002Q,390 A,"0,00"
+U03900003Q,390 A,"0,00"
+U03900004Q,390 A,"0,00"
 U03900011,U03840028Q 42  2 gr b mm Lmm Q.tà x conf.Cod. €,
 U03900012,U03840028Q 42  2 gr b mm Lmm Q.tà x conf.Cod. €,
 U03900013,U03840028Q 42  2 gr b mm Lmm Q.tà x conf.Cod. €,
@@ -7411,6 +7763,7 @@ U03920001,U03950012Q 170  5 Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U03930001,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U03930101,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U03930102,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
+U03950012Q,/c028,"0,00"
 U04000010,KgLxPxH mm Q.tà x conf.Cod. €,
 U04010001,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U04010101,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
@@ -7426,6 +7779,8 @@ U04130101,KgLmm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U04140001,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U04150001,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm a mm b mm c mm Q.tà x conf.Cod. €,
 U04160002,Lmm a mm b mm c mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
+U04160004Q,"3,5  350  standard  5","0,00"
+U04160005Q,"4,5  350  fine  5","0,00"
 U04180022,cm Lmm taglio Q.tà x conf.Cod. € capacitàcc Q.tà x conf.Cod. €,
 U04180023,cm Lmm taglio Q.tà x conf.Cod. € capacitàcc Q.tà x conf.Cod. €,
 U04190001,capacitàcc Q.tà x conf.Cod. € capacitàcc Q.tà x conf.Cod. €,
@@ -7485,17 +7840,27 @@ U04350110,Omm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U04380006,gr Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U04390003,mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U04390010,Lmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
+U04390010Q,439 PA,"0,00"
+U04390012Q,439 PA,"0,00"
+U04390013Q,439 PA,"0,00"
 U04410001,mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U04410002,Lmm Q.tà x conf.Cod. €,
 U04420004,U04420032Q 2  5 n° capacità max Kg a mm Lmm Q.tà x conf.Cod. €,
 U04420005,U04420032Q 2  5 n° capacità max Kg a mm Lmm Q.tà x conf.Cod. €,
 U04420013,U04420032Q 2  5 n° capacità max Kg a mm Lmm Q.tà x conf.Cod. €,
+U04420030Q,442 AN,"0,00"
+U04420031Q,442 AN,"0,00"
+U04420032Q,442 AN,"0,00"
 U04426006,U04420032Q 2  5 n° capacità max Kg a mm Lmm Q.tà x conf.Cod. €,
 U04430003,U04430015Q 105÷145  1 mmcapacità ø mm Q.tà x conf.Cod. €,
 U04430005,U04430013Q 65÷105  1  443 N mmcapacità ø mm Q.tà x conf.Cod. €,
 U04430007,U04430011Q 66÷105  1 mmcapacità ø mm Q.tà x conf.Cod. €,
+U04430011Q,capacità,"0,00"
 U04430013,mm Q.tà x conf.Cod. € mmcapacità ø mm Q.tà x conf.Cod. €,
+U04430013Q,capacità,"0,00"
 U04430015,mmcapacità ø mm Q.tà x conf.Cod. € mmcapacità ø mm Q.tà x conf.Cod. €,
+U04430015Q,capacità,"0,00"
+U04430017Q,capacità,"0,00"
 U04440001,U04430017Q 106÷150  1 Lmmcapacità ø mm Q.tà x conf.Cod. €,
 U04440101,Lmmcapacità ø mm Q.tà x conf.Cod. € ø mm Q.tà x conf.Cod. €,
 U04450001,ø mm Q.tà x conf.Cod. € Lmmcapacità ø mm Q.tà x conf.Cod. €,
@@ -7524,6 +7889,9 @@ U04461204,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U04461206,gr Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U04470000,taccheØ ﬁltro mm Q.tà x conf.Cod. € Lmm capacità min-maxmm Q.tà x conf.Cod. €,
 U04470101,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
+U04470103Q,/c028,"0,00"
+U04470111Q,/c028,"0,00"
+U04470112Q,/c028,"0,00"
 U04490001,"U04470112Q 3,2  1 ø mm Q.tà x conf.Cod. €",
 U04490002,"U04470112Q 3,2  1 ø mm Q.tà x conf.Cod. €",
 U04490003,"U04470112Q 3,2  1 ø mm Q.tà x conf.Cod. €",
@@ -7532,9 +7900,14 @@ U04490015,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U04490019,ø mm Lmm /c028 Kg Q.tà x conf.Cod. € max Ø mm Q.tà x conf.Cod. €,
 U04490021,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U04490050,n° LxPxH mm Lmm Q.tà x conf.Cod. € ø mm Lmm /c028 Kg Q.tà x conf.Cod. €,
+U04490062Q,"1-2  M14x1,5  60  1","0,00"
+U04510001Q,451 NA,"0,00"
+U04510003Q,451 NA,"0,00"
 U04510005,mm Q.tà x conf.Cod. € n° potenza t a mm b mm Q.tà x conf.Cod. €,
 U04510006,mm Q.tà x conf.Cod. € n° potenza t a mm b mm Q.tà x conf.Cod. €,
 U04510007,mm Q.tà x conf.Cod. € n° potenza t a mm b mm Q.tà x conf.Cod. €,
+U04510007Q,451 NTA,"0,00"
+U04510008Q,451 NTA,"0,00"
 U04510015,U04510003Q 3  1 n° a mm b mm Q.tà x conf.Cod. €,
 U04510016,U04510003Q 3  1 n° a mm b mm Q.tà x conf.Cod. €,
 U04510100,t Q.tà x conf.Cod. €,
@@ -7542,14 +7915,28 @@ U04520000,,
 U04520016,U04510007Q 1  1 U04510008Q 2  1,
 U04520017,U04510007Q 1  1 U04510008Q 2  1,
 U04540000,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
+U04540001Q,454 A,"0,00"
+U04540002Q,"0  M12x1,75  1","0,00"
 U04540010,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
+U04540011Q,1-2  153  110  1,"0,00"
+U04540012Q,1-2  M16x2  1,"0,00"
 U04540020,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
 U04540030,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
+U04540031Q,3-4  227  165  1,"0,00"
+U04540032Q,"3-4  M20x2,5  1","0,00"
 U04540040,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
 U04540050,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
+U04540051Q,5-6  302  220  1,"0,00"
+U04540052Q,5-6  M27x3  1,"0,00"
 U04540060,U04510008Q 2  1 n° potenza t b mm a mm Omm Q.tà x conf.Cod. €,
 U04540100,Kg Q.tà x conf.Cod. €,
+U04540100Q,/c028,"0,00"
+U04549002P,/c028,"0,00"
+U04560001Q,/c028,"0,00"
+U04560002Q,/c028,"0,00"
+U04560003Q,/c028,"0,00"
 U04560004,,
+U04560004Q,/c028,"0,00"
 U04560005,,
 U04560006,,
 U04560007,,
@@ -7632,6 +8019,7 @@ U04680019,t axLmm Omm Q.tà x conf.Cod. € n° a mm b mm Omm Q.tà x conf.Cod. 
 U04680025,n° a mm b mm Omm Q.tà x conf.Cod. € n° 468 C a mm b mm Q.tà x conf.Cod. €,
 U04680026,n° a mm b mm Omm Q.tà x conf.Cod. € n° 468 C a mm b mm Q.tà x conf.Cod. €,
 U04680027,n° a mm b mm Omm Q.tà x conf.Cod. € n° 468 C a mm b mm Q.tà x conf.Cod. €,
+U04680027Q,468 F1,"0,00"
 U04680031,n° 468 C a mm b mm Q.tà x conf.Cod. € n° 468 C b mm massa Kg Q.tà x conf.Cod. €,
 U04680032,n° 468 C a mm b mm Q.tà x conf.Cod. € n° 468 C b mm massa Kg Q.tà x conf.Cod. €,
 U04680033,n° 468 C a mm b mm Q.tà x conf.Cod. € n° 468 C b mm massa Kg Q.tà x conf.Cod. €,
@@ -7652,7 +8040,13 @@ U04720013,KgLxPxH mm Q.tà x conf.Cod. € n° c mm b mm a mm LxHmm Q.tà x conf
 U04720014,KgLxPxH mm Q.tà x conf.Cod. € n° c mm b mm a mm LxHmm Q.tà x conf.Cod. €,
 U04720015,KgLxPxH mm Q.tà x conf.Cod. € n° c mm b mm a mm LxHmm Q.tà x conf.Cod. €,
 U04740001,NLmm x m Q.tà x conf.Cod. € n° Wmm a mm Omm Q.tà x conf.Cod. €,
+U04740001Q,210x130x60  750,"0,00"
 U04740002,n° Wmm a mm Omm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U04740002Q,210x130x60  750,"0,00"
+U04740003Q,210x130x60  750,"0,00"
+U04740004Q,210x130x60  750,"0,00"
+U04740005Q,210x130x60  750,"0,00"
+U04740006Q,210x130x60  750,"0,00"
 U04900001,NLmm x m Q.tà x conf.Cod. € n° Wmm a mm Omm Q.tà x conf.Cod. €,
 U04900002,NLmm x m Q.tà x conf.Cod. € n° Wmm a mm Omm Q.tà x conf.Cod. €,
 U04900003,NLmm x m Q.tà x conf.Cod. € n° Wmm a mm Omm Q.tà x conf.Cod. €,
@@ -7731,16 +8125,44 @@ U04960071,Kg Q.tà x conf.Cod. €,
 U04960080,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U04960090,Kg Q.tà x conf.Cod. €,
 U04960100,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U04980002Q,/c028,"0,00"
+U04980003Q,/c028,"0,00"
+U04980004Q,/c028,"0,00"
 U04980012,Kg Q.tà x conf.Cod. € mm Lmme mm d mm /c028 Kg Q.tà x conf.Cod. €,
+U04980012Q,/c028,"0,00"
 U04980013,Kg Q.tà x conf.Cod. € mm Lmme mm d mm /c028 Kg Q.tà x conf.Cod. €,
+U04980013Q,/c028,"0,00"
 U04980014,Kg Q.tà x conf.Cod. € mm Lmme mm d mm /c028 Kg Q.tà x conf.Cod. €,
+U04980014Q,/c028,"0,00"
 U04980015,Kg Q.tà x conf.Cod. € mm Lmme mm d mm /c028 Kg Q.tà x conf.Cod. €,
+U04980022Q,/c028,"0,00"
+U04980023Q,/c028,"0,00"
+U04980024Q,/c028,"0,00"
+U04980031Q,498 GD,"0,00"
+U04980035Q,"165x165x22  1,5  1","0,00"
+U05010103Q,"C  1000x800x40  9,5  1","0,00"
+U05010104Q,"A  1500x800x40  13,5  1","0,00"
+U05010105Q,"B  2000x800x40  17,5  1","0,00"
+U05020020Q,502 KA1,"0,00"
+U05020021Q,502 KA2,"0,00"
+U05030001Q,504 SR,"0,00"
 U05030002,,
+U05040001Q,1105x605x875  42  1,"0,00"
+U05040002Q,504 SR1,"0,00"
+U05040003Q,504 SR2,"0,00"
 U05040004,,
+U05040004Q,504 SCA,"0,00"
 U05040005,,
+U05040005Q,504 SR3,"0,00"
+U05040006Q,504 SR4,"0,00"
+U05040007Q,504 SG,"0,00"
 U05040014,,
 U05040015,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05041601,,
+U05060001Q,506 TC,"0,00"
+U05060002Q,506 TCG,"0,00"
+U05060003Q,506 TCS,"0,00"
+U05060004Q,506 TCS1,"0,00"
 U05060044,,
 U05060045,,
 U05060046,,
@@ -7751,14 +8173,21 @@ U05060144,,
 U05060145,,
 U05060146,,
 U05060154,,
+U05060154Q,506 TC,"0,00"
 U05060155,,
+U05060155Q,506 TC,"0,00"
 U05060156,,
+U05060156Q,506 TC,"0,00"
+U05060157Q,506 TC,"0,00"
+U05060158Q,506 TC,"0,00"
+U05060159Q,506 TC,"0,00"
 U05060246,KgLxPxH mm Q.tà x conf.Cod. € n° cassetti,
 U05060247,,
 U05060256,,
 U05060257,,
 U05150106,,
 U05150636,mm Q.tà x conf.Cod. €,
+U05160001Q,MODULI,"0,00"
 U05160097,,
 U05160098,,
 U05160104,KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7772,6 +8201,7 @@ U05160127,,
 U05160137,KgLxPxH mm Q.tà x conf.Cod. €,
 U05160146,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05160156,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
+U05160212,516 SA/12,"0,00"
 U05160213,U05160212570  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05160215,KgLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U05160230,KgLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
@@ -7856,25 +8286,63 @@ U05161630,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05161632,€Q.tà x conf.Cod.,
 U05168024,KgLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U05168025,€Q.tà x conf.Cod. Kg Q.tà x conf.Cod. €,
+U05190003Q,SOSTITUTIVO,"0,00"
+U05190004Q,552 V 170 U05,"0,00"
+U05190005Q,519/615AEV,"0,00"
+U05190006Q,519/234C,"0,00"
+U05190007Q,519/234C,"0,00"
+U05190008Q,519/280TKV,"0,00"
+U05190009Q,519/280TKV,"0,00"
+U05190010Q,519/291NAV,"0,00"
 U05190011,,
+U05190012Q,519/291NAV,"0,00"
 U05190022,€Q.tà x conf.Cod. Hmm Q.tà x conf.Cod. €,
 U05190023,€Q.tà x conf.Cod. Hmm Q.tà x conf.Cod. €,
+U05190070Q,519 SA,"0,00"
+U05190097,LxPxH,"0,00"
 U05190098,SOSTITUTIVO SOSTITUTIVO,
+U05190118Q,LxPxH,"0,00"
+U05190120Q,LxPxH,"0,00"
+U05190124Q,LxPxH,"0,00"
+U05190135Q,LxPxH,"0,00"
+U05190137Q,519/615AEV,"0,00"
 U05190139,KgLxPxH mm Q.tà x conf.Cod. €,
+U05190139Q,cassetti dei carrelli,"0,00"
+U05190145Q,LxPxH,"0,00"
+U05190147Q,LxPxH,"0,00"
+U05190151Q,LxPxH,"0,00"
 U05190155,U05191021Q 415x188x45  1 mm Q.tà x conf.Cod. €,
+U05190155Q,LxPxH,"0,00"
+U05190174Q,LxPxH,"0,00"
+U05190182Q,LxPxH,"0,00"
+U05190183Q,/c028,"0,00"
 U05190184,U05191033Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190184Q,/c028,"0,00"
 U05190185,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190185Q,/c028,"0,00"
 U05190186,mm Q.tà x conf.Cod. € U05191026Q 104x188x45  1,
+U05190186Q,/c028,"0,00"
 U05190187,,
+U05190187Q,519 M 612S13,"0,00"
 U05190188,,
+U05190188Q,519 M 324HAV,"0,00"
 U05190189,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U05190189Q,"- Per estrarre componenti meccanici con Ø interno da 6,5","0,00"
 U05190190,,
+U05190190Q,- Per estrarre componenti meccanici con Ø interno da 18 a,"0,00"
 U05190191,KgLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190191Q,"- Per estrarre componenti meccanici con Ø interno da  8,5","0,00"
 U05190192,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190192Q,6205; da 6300 a 6302,"0,00"
 U05190193,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U05190193Q,6307; da 6403 a 6404,"0,00"
 U05190194,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190194Q,6307; da 6403 a 6404,"0,00"
 U05190240,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190299,LxPxH,"0,00"
+U05190299Q,LxPxH,"0,00"
 U05190301,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
+U05190301Q,LxPxH,"0,00"
 U05190302,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05190303,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05190304,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
@@ -7889,11 +8357,30 @@ U05190312,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05190313,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05190314,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05190315,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
+U05190337Q,LxPxH,"0,00"
+U05190338Q,LxPxH,"0,00"
+U05190340Q,LxPxH,"0,00"
+U05190341Q,LxPxH,"0,00"
+U05190342Q,LxPxH,"0,00"
+U05190344Q,LxPxH,"0,00"
+U05190345Q,LxPxH,"0,00"
+U05190346Q,cassetti dei carrelli,"0,00"
+U05190347Q,cassetti dei carrelli,"0,00"
+U05190348Q,LxPxH,"0,00"
+U05190352Q,cassetti dei carrelli,"0,00"
+U05190353Q,cassetti dei carrelli,"0,00"
+U05190354Q,LxPxH,"0,00"
+U05190355Q,LxPxH,"0,00"
+U05190356Q,cassetti dei carrelli,"0,00"
 U05190400,,
 U05190401,,
+U05190439Q,LxPxH,"0,00"
+U05190440Q,LxPxH,"0,00"
 U05190506,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190507,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U05190508,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190512Q,519 SC,"0,00"
+U05190513Q,519 ACT10,"0,00"
 U05190516,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U05190534,KgLxPxH mm Q.tà x conf.Cod. €,
 U05190544,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7906,28 +8393,45 @@ U05190601,SOSTITUTIVO SOSTITUTIVO,
 U05190627,KgLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U05190628,€Q.tà x conf.Cod.,
 U05190632,€Q.tà x conf.Cod.,
+U05190687Q,cassetti dei carrelli,"0,00"
+U05190701,LxPxH,"0,00"
+U05190701Q,cassetti dei carrelli,"0,00"
+U05190702,LxPxH,"0,00"
+U05190702Q,cassetti dei carrelli,"0,00"
+U05190703,LxPxH,"0,00"
+U05190703Q,cassetti dei carrelli,"0,00"
+U05190704,LxPxH,"0,00"
+U05190705,LxPxH,"0,00"
+U05190705Q,cassetti dei carrelli,"0,00"
 U05190706,U07000002Q      104x188x45  1 mm Q.tà x conf.Cod. €,
+U05190706Q,cassetti dei carrelli,"0,00"
 U05190707,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U05190709,U05190705Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190710,grLxPxH mm Q.tà x conf.Cod. €,
 U05190711,U05190706Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190711Q,cassetti dei carrelli,"0,00"
 U05190713,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190715,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U05190716,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190717,U05190337Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190717Q,519/127CV,"0,00"
+U05190720,LxPxH,"0,00"
 U05190724,U05190711Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190725,U05190145Q 415x565x45  1 mm Q.tà x conf.Cod. €,
 U05190726,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190727,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05190732,519/294,"0,00"
 U05190735,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190736,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190737,U05190800311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190738,U06040100Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190738Q,cassetti dei carrelli,"0,00"
 U05190739,U05190738Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190740,U05190341Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190741,U05190124Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190742,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190743,U06040300Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190743Q,cassetti dei carrelli,"0,00"
 U05190746,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190747,U05190345Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190749,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7936,6 +8440,9 @@ U05190753,U05190837Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190757,U05190743Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190758,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190759,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190759Q,cassetti dei carrelli,"0,00"
+U05190760,LxPxH,"0,00"
+U05190762,LxPxH,"0,00"
 U05190763,U05190342Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190764,grLxPxH mm Q.tà x conf.Cod. €,
 U05190766,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7943,6 +8450,7 @@ U05190767,U05190759Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190768,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190769,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190770,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U05190772,LxPxH,"0,00"
 U05190773,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190778,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190779,KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7951,6 +8459,9 @@ U05190781,U05190806104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190782,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190783,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190784,U05190841Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190785,LxPxH,"0,00"
+U05190787,LxPxH,"0,00"
+U05190788,LxPxH,"0,00"
 U05190789,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190790,U05190839Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190791,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7961,35 +8472,63 @@ U05190795,U06060300Q 311x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190796,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190797,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190798,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190798Q,cassetti dei carrelli,"0,00"
 U05190799,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190800,LxPxH,"0,00"
 U05190801,KgLxPxH mm Q.tà x conf.Cod. €,
+U05190801Q,cassetti dei carrelli,"0,00"
 U05190802,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190803,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190803Q,cassetti dei carrelli,"0,00"
 U05190804,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190805,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190806,LxPxH,"0,00"
 U05190807,U05190801Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190808,U06900002Q 104x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190810,U05190353Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190811,U05190356Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190812,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190813,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190820,LxPxH,"0,00"
+U05190820Q,LxPxH,"0,00"
+U05190821,LxPxH,"0,00"
+U05190821Q,519/252A1V,"0,00"
+U05190822Q,519/283A1V,"0,00"
+U05190823,LxPxH,"0,00"
+U05190823Q,519/285B2V,"0,00"
 U05190824,U05190009Q  U05190824,
+U05190824Q,519/291NAV,"0,00"
 U05190825,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U05190825Q,519/990AB1V,"0,00"
 U05190826,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190827,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190828,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190829,LxPxH,"0,00"
+U05190829Q,cassetti dei carrelli,"0,00"
 U05190830,U05190301Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190830Q,LxPxH,"0,00"
+U05190831,LxPxH,"0,00"
+U05190831Q,519/322STXV,"0,00"
 U05190832,SOSTITUTIVO SOSTITUTIVO,
 U05190837,U05190347Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190837Q,LxPxH,"0,00"
 U05190838,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190839,U05190135Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190839Q,cassetti dei carrelli,"0,00"
 U05190840,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190841,KgLxPxH mm Q.tà x conf.Cod. €,
+U05190841Q,cassetti dei carrelli,"0,00"
 U05190842,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190848,U05190009Q  U05190824,
+U05190848Q,519/285J16V,"0,00"
 U05190849,U05190009Q  U05190824,
 U05190850,U05190853Q      415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190851,LxPxH,"0,00"
+U05190851Q,LxPxH,"0,00"
+U05190853Q,LxPxH,"0,00"
+U05190862,LxPxH,"0,00"
 U05190898,KgLxPxH mm Q.tà x conf.Cod. €,
+U05190899,LxPxH,"0,00"
 U05190910,U05190299415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190911,U05191044Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190921,U05191041Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
@@ -7998,65 +8537,159 @@ U05190925,KgLxPxH mm Q.tà x conf.Cod. €,
 U05190926,U05191046Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190927,mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05190928,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190928Q,cassetti dei carrelli,"0,00"
 U05190929,U05191043Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190930Q,/c028,"0,00"
+U05190931Q,/c028,"0,00"
+U05190932Q,/c028,"0,00"
 U05190935,U05191040Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190936,U05191051Q 565x415x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190937,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190940,KgLxPxH mm Q.tà x conf.Cod. €,
 U05190941,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190942,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190942Q,cassetti dei carrelli,"0,00"
 U05190943,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190944,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190945Q,/c028,"0,00"
 U05190947,U05191022Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190964,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05190965,U05191037Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190965Q,/c028,"0,00"
 U05190966,U05191033Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190966Q,cassetti dei carrelli,"0,00"
+U05190967Q,519 M 285P1,"0,00"
 U05190968,mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U05190968Q,415x188x45  1,"0,00"
+U05190969Q,415x188x45  1,"0,00"
 U05190970,U05190147Q 415x565x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190970Q,LxPxH,"0,00"
 U05190971,U05190970Q      104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190971Q,LxPxH,"0,00"
 U05190973,U05191030104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05190974,KgLxPxH mm Q.tà x conf.Cod. €,
 U05190977,U05191056Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190977Q,LxPxH,"0,00"
 U05190978,U05191045Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190978Q,- Cassetta in ABS con interno in spugna bicolore,"0,00"
+U05190982Q,/c028,"0,00"
 U05190983,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U05190984,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190984Q,estrattori ad espansione (11 pz),"0,00"
 U05190985,KgLxPxH mm Q.tà x conf.Cod. €,
+U05190985Q,cassetti dei carrelli,"0,00"
 U05190986,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05190986Q,cassetti dei carrelli,"0,00"
 U05190987,U05190986Q 415x376x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
 U05190988,U05190984Q 415x376x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190988Q,cassetti dei carrelli,"0,00"
 U05190989,U05190988Q 415x376x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190990Q,cassetti dei carrelli,"0,00"
+U05190993Q,i cassetti dei carrelli,"0,00"
 U05190995,U05191055Q 415x376x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05190995Q,- Codici moduli in spugna bicolore vuoti:,"0,00"
 U05190996,U05191030Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190996Q,cassetti dei carrelli,"0,00"
 U05190997,U05190996Q 104x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05190997Q,LxPxH,"0,00"
+U05191000Q,cassetti dei carrelli,"0,00"
 U05191001,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05191002,U05191039Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191006Q,LxPxH,"0,00"
+U05191008Q,LxPxH,"0,00"
 U05191010,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U05191011,U05191011Q      415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
+U05191011Q,LxPxH,"0,00"
 U05191012,U05191006Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05191013,U05190182Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191013Q,LxPxH,"0,00"
 U05191014,mm Q.tà x conf.Cod. € U05191042Q 415x188x45  1,
+U05191014Q,LxPxH,"0,00"
+U05191015,LxPxH,"0,00"
+U05191015Q,LxPxH,"0,00"
+U05191016,LxPxH,"0,00"
+U05191016Q,LxPxH,"0,00"
 U05191017,U05191038Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191017Q,"415x188x45  1,4  1","0,00"
+U05191018,LxPxH,"0,00"
+U05191018Q,LxPxH,"0,00"
+U05191019,LxPxH,"0,00"
+U05191019Q,LxPxH,"0,00"
+U05191020,LxPxH,"0,00"
+U05191020Q,cassetti dei carrelli,"0,00"
+U05191021,LxPxH,"0,00"
+U05191021Q,LxPxH,"0,00"
+U05191022,LxPxH,"0,00"
+U05191022Q,LxPxH,"0,00"
 U05191024,U05191024Q 104x188x45  1 mm Q.tà x conf.Cod. €,
+U05191024Q,cassetti dei carrelli,"0,00"
+U05191025,LxPxH,"0,00"
+U05191025Q,cassetti dei carrelli,"0,00"
+U05191026,LxPxH,"0,00"
+U05191026Q,cassetti dei carrelli,"0,00"
+U05191028,LxPxH,"0,00"
+U05191028Q,LxPxH,"0,00"
+U05191030,LxPxH,"0,00"
+U05191030Q,LxPxH,"0,00"
 U05191031,U05191018Q 415x188x45  1 mm Q.tà x conf.Cod. €,
+U05191031Q,cassetti dei carrelli,"0,00"
+U05191032,LxPxH,"0,00"
+U05191032Q,cassetti dei carrelli,"0,00"
+U05191033,LxPxH,"0,00"
+U05191033Q,cassetti dei carrelli,"0,00"
+U05191034,LxPxH,"0,00"
+U05191034Q,cassetti dei carrelli,"0,00"
 U05191037,U05191008Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191037Q,LxPxH,"0,00"
 U05191038,U05190977Q      415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191038Q,LxPxH,"0,00"
 U05191039,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05191039Q,LxPxH,"0,00"
+U05191040Q,LxPxH,"0,00"
+U05191041Q,LxPxH,"0,00"
+U05191042Q,LxPxH,"0,00"
+U05191043Q,LxPxH,"0,00"
+U05191044Q,LxPxH,"0,00"
+U05191045Q,LxPxH,"0,00"
+U05191046Q,LxPxH,"0,00"
+U05191047Q,LxPxH,"0,00"
+U05191048Q,LxPxH,"0,00"
+U05191049Q,LxPxH,"0,00"
+U05191050Q,LxPxH,"0,00"
+U05191051Q,LxPxH,"0,00"
+U05191052,LxPxH,"0,00"
+U05191052Q,LxPxH,"0,00"
 U05191054,U05191032Q 311x188x45  1 mm Q.tà x conf.Cod. €,
+U05191054Q,chiusura a clip,"0,00"
+U05191055,LxPxH,"0,00"
+U05191055Q,diametro di filettatura,"0,00"
+U05191056,LxPxH,"0,00"
+U05191056Q,- Qualità lavorazione 6H,"0,00"
 U05191057,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
+U05191057Q,415x376x45,"0,00"
 U05191059,mm Q.tà x conf.Cod. € U05191049Q 415x188x45  1,
+U05191059Q,"415x376x45  1,4","0,00"
 U05191060,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05191061,mm Q.tà x conf.Cod. € U05190995Q 415x376x45  1,
+U05191061Q,/c028,"0,00"
 U05191063,KgLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05191063Q,415x188x45  1,"0,00"
 U05191064,U05190182Q 415x188x45  1 KgLxPxH mm Q.tà x conf.Cod. €,
+U05191064Q,/c028,"0,00"
 U05191066,mm Q.tà x conf.Cod. € U05191020Q 415x188x45  1,
+U05191066Q,/c028,"0,00"
 U05191067,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05191067Q,/c028,"0,00"
 U05191068,KgLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U05191068Q,519 M 613CEB,"0,00"
 U05191069,KgLxPxH mm Q.tà x conf.Cod. €,
+U05191069Q,/c028,"0,00"
 U05191070,,
 U05191071,,
 U05191072,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U05191073,U05191040Q 415x188x45  1 grLxPxH mm Q.tà x conf.Cod. €,
 U05191074,,
+U05191074Q,519 M 276AV,"0,00"
 U05191601,mm Q.tà x conf.Cod. € U05191052Q 565x415x45  1,
 U05191627,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U05191628,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
@@ -8070,9 +8703,11 @@ U05310001,KgLxPxH mm Q.tà x conf.Cod. €,
 U05310002,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05310003,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U05310004,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U05320001Q,531 A,"0,00"
 U05320016,,
 U05320017,,
 U05320018,,
+U05360001Q,- Cassettiera con 2 valigette 5000 H1 e 1 valigetta 5000,"0,00"
 U05450001,KgLxPxH mm Q.tà x conf.Cod. €,
 U05450003,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U05520081,grLmm Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
@@ -8093,6 +8728,7 @@ U05570184,grLmm Q.tà x conf.Cod. € n° capacità mm /c028 gr Q.tà x conf.Cod
 U05570185,grLmm Q.tà x conf.Cod. € n° capacità mm /c028 gr Q.tà x conf.Cod. €,
 U05570186,grLmm Q.tà x conf.Cod. € n° capacità mm /c028 gr Q.tà x conf.Cod. €,
 U05570187,grLmm Q.tà x conf.Cod. € n° capacità mm /c028 gr Q.tà x conf.Cod. €,
+U05590019,3 1/4  1,"0,00"
 U05590020,n° capacità mm /c028 gr Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U05590021,n° capacità mm /c028 gr Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U05590022,,
@@ -8144,6 +8780,7 @@ U06010124,,
 U06010129,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U06010130,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U06010131,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U06040100Q,cassetti dei carrelli,"0,00"
 U06040101,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U06040102,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U06040201,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8151,6 +8788,7 @@ U06040202,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06040203,grLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06040204,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06040300,KgLxPxH mm Q.tà x conf.Cod. €,
+U06040300Q,cassetti dei carrelli,"0,00"
 U06040301,KgLxPxH mm Q.tà x conf.Cod. €,
 U06040302,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06040303,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8171,7 +8809,11 @@ U06050301,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06050302,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06050303,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06050304,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U06060007Q,LxPxH,"0,00"
+U06060008Q,LxPxH,"0,00"
+U06060009Q,LxPxH,"0,00"
 U06060012,KgLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U06060100Q,cassetti dei carrelli,"0,00"
 U06060101,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060102,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060103,KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8182,6 +8824,7 @@ U06060201,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060202,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060203,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060204,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U06060300Q,cassetti dei carrelli,"0,00"
 U06060301,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06060302,KgLxPxH mm Q.tà x conf.Cod. €,
 U06060303,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8208,10 +8851,15 @@ U06080204,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06080302,KgLxPxH mm Q.tà x conf.Cod. €,
 U06080304,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06080305,KgLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
+U06090001Q,609 1/4” V1,"0,00"
 U06090002,grLxPxH mm Q.tà x conf.Cod. €,
+U06090002Q,609 3/8” V1,"0,00"
 U06090003,grLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U06090003Q,609 1/2” V1,"0,00"
 U06090004,,
+U06090004Q,609 1/4” V1,"0,00"
 U06090005,,
+U06090006Q,609 1/4” EB,"0,00"
 U06090012,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06090016,grLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06090022,,
@@ -8220,6 +8868,11 @@ U06090027,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06090030,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U06090032,SOSTITUTIVO SOSTITUTIVO,
 U06100001,grLxPxH mm Q.tà x conf.Cod. €,
+U06120001Q,cassetti dei carrelli,"0,00"
+U06120002Q,cassetti dei carrelli,"0,00"
+U06120003Q,- Qualità lavorazione 6H,"0,00"
+U06120004Q,diametro di filettatura,"0,00"
+U06120005Q,i cassetti dei carrelli,"0,00"
 U06120006,grLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06120007,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06120008,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8270,6 +8923,7 @@ U06460201,KgLxPxH mm Q.tà x conf.Cod. €,
 U06460202,,
 U06460301,Kg Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06460302,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U06468002E,646/5L,"0,00"
 U06600011,mm Q.tà x conf.Cod. € Lmmaxb mm Q.tà x conf.Cod. €,
 U06600012,mm Q.tà x conf.Cod. € Lmmaxb mm Q.tà x conf.Cod. €,
 U06600013,mm Q.tà x conf.Cod. € Lmmaxb mm Q.tà x conf.Cod. €,
@@ -8280,10 +8934,13 @@ U06600100,mm Q.tà x conf.Cod. €,
 U06600101,Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
 U06600102,Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
 U06600103,Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
+U06600103Q,660 XTE/S28,"0,00"
 U06600105,Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
 U06600107,Q.tà x conf.Cod. € Lmmn° Q.tà x conf.Cod. €,
 U06600111,,
+U06600111Q,660 X/S11,"0,00"
 U06600112,T40  25  5 U06600311 Lmmn° Q.tà x conf.Cod. €,
+U06600112Q,660 XSTX/S11,"0,00"
 U06600113,Q.tà x conf.Cod. € Q.tà x conf.Cod. €,
 U06600201,Lmmn° Q.tà x conf.Cod. €,
 U06600202,Lmmn° Q.tà x conf.Cod. €,
@@ -8525,10 +9182,26 @@ U06880010,Lmmn° Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U06890027,Lmmamm Q.tà x conf.Cod. € Lmmamm Q.tà x conf.Cod. €,
 U06890030,Lmmamm Q.tà x conf.Cod. € Lmmamm Q.tà x conf.Cod. €,
 U06890032,Lmmamm Q.tà x conf.Cod. € Lmmamm Q.tà x conf.Cod. €,
+U06900002Q,cassetti dei carrelli,"0,00"
 U06900015,mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U06900102,grLxPxH mm Q.tà x conf.Cod. € Lmm a mm /c028 gr misura impugnatura Q.tà x conf.C,
 U06900103,grLxPxH mm Q.tà x conf.Cod. € Lmm a mm /c028 gr misura impugnatura Q.tà x conf.C,
+U06920010Q,692 RB 4-5-6,"0,00"
+U06920012Q,692 RB 10-12-13,"0,00"
+U06920013Q,692 RB 4-5-6,"0,00"
+U06920014Q,692 RB 7-8-9,"0,00"
+U06920015Q,692 RB 10-12-13,"0,00"
+U06920016Q,692 XZN 5-6-8,"0,00"
+U06920017Q,692 XZN 10-12,"0,00"
+U06920018Q,692 XZN 5-6-8,"0,00"
+U06920019Q,692 XZN 10-12,"0,00"
+U06920020Q,20-25-30  30  1,"0,00"
 U06920021,grLxPxH mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
+U06920021Q,40-45  30  1,"0,00"
+U06920022Q,50-55  30  1,"0,00"
+U06920023Q,20-25-30  75  1,"0,00"
+U06920024Q,40-45  75  1,"0,00"
+U06920025Q,50-55  75  1,"0,00"
 U06920026,KgLxPxH mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U06920032,gr Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U06920041,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
@@ -8536,13 +9209,19 @@ U06920042,grLxPxH mm Q.tà x conf.Cod. €,
 U06920043,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U06920141,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U06950001,mm2Lmm Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
+U07000002Q,cassetti dei carrelli,"0,00"
 U07000085,mmLmm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U07460001,KgLxPxH mm Q.tà x conf.Cod. € mm2Lmm Q.tà x conf.Cod. €,
+U07460001D,"235 0,5÷1 1,5÷2,5 4÷6  1","0,00"
 U07470001,mm2Lmm Q.tà x conf.Cod. € mm2Lmm Q.tà x conf.Cod. €,
 U07510002,mm2Lmm Q.tà x conf.Cod. €,
 U07530003,mm2Lmm Q.tà x conf.Cod. € mm2Lmm Q.tà x conf.Cod. €,
 U07530004,mm2Lmm Q.tà x conf.Cod. € Lmm k mm2 Q.tà x conf.Cod. €,"0,14"
 U07540002,Lmm k mm2 Q.tà x conf.Cod. € Lmm k mm2 Q.tà x conf.Cod. €,
+U07540002Q,754 MA,"0,00"
+U07540003Q,754 MB,"0,00"
+U07540004Q,754 MC,"0,00"
+U07540005Q,754 MD,"0,00"
 U07650001,"U07540005Q      0,5÷6  1 Lmm Q.tà x conf.Cod. €",
 U07650011,LVD 2014/35/EU765 EB ØmaxaxLmm Q.tà x conf.Cod. €,
 U07650012,LVD 2014/35/EU765 EB ØmaxaxLmm Q.tà x conf.Cod. €,
@@ -8659,6 +9338,7 @@ U08115139,Wmm Q.tà x conf.Cod. € Wmm Q.tà x conf.Cod. €,
 U08115141,Wmm Q.tà x conf.Cod. € Wmm Q.tà x conf.Cod. €,
 U08120006,risoluzione Nm Lmm Q.tà x conf.Cod. €,
 U08120010,risoluzione Nm Lmm Q.tà x conf.Cod. €,
+U08120010Q,3/4  30  1,"0,00"
 U08124601,SOSTITUTIVO SOSTITUTIVO,
 U08124603,"braccio di leva da 3 m, lunghezza della chiave compresa - Da abbinare alla chiav",
 U08124703,SOSTITUTIVO SOSTITUTIVO,
@@ -8707,6 +9387,7 @@ U08710002,SOSTITUTIVO SOSTITUTIVO,
 U08710004,ø mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U08710005,Lmm Q.tà x conf.Cod. € ø mm Q.tà x conf.Cod. €,
 U08716001,SOSTITUTIVO SOSTITUTIVO,
+U08719005P,871 C,"0,00"
 U08750002,max Ø mmLmm Q.tà x conf.Cod. € Wmm aø mm Lmm Q.tà x conf.Cod. €,
 U08750012,max Ø mmLmm Q.tà x conf.Cod. € Wmm aø mm Lmm Q.tà x conf.Cod. €,
 U08760001,Lmm Q.tà x conf.Cod. € Lmmcapacità ø mm Q.tà x conf.Cod. €,
@@ -8720,6 +9401,7 @@ U08890007,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U08890014,grLxPxH mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U08890018,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U08890031,gr Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
+U08890032Q,889 UC,"0,00"
 U08890034,KgLxPxH mm Q.tà x conf.Cod. €,
 U08890036,KgLxPxH mm Q.tà x conf.Cod. € mm Pmm Q.tà x conf.Cod. €,
 U08890038,grLmm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8732,19 +9414,23 @@ U08890070,grLxP mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U08890071,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U08890072,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U08890073,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
+U08890073Q,889 TRQ,"0,00"
 U08890123,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U08900001,€Q.tà x conf.Cod. gr Q.tà x conf.Cod. €,
 U08900002,€Q.tà x conf.Cod. gr Q.tà x conf.Cod. €,
 U08900100,€Q.tà x conf.Cod. mm Q.tà x conf.Cod. €,
 U08901000,gr Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U08910004,capacità ml Q.tà x conf.Cod. € Q.tà x conf.Cod. €,
+U08910100Q,890 KA,"0,00"
 U08920005,€Q.tà x conf.Cod. capacità ml Q.tà x conf.Cod. €,
 U08920006,€Q.tà x conf.Cod. capacità ml Q.tà x conf.Cod. €,
 U08920007,SOSTITUTIVO SOSTITUTIVO,
 U08990000,astamm Q.tà x conf.Cod. €,
 U09050003,astamm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U09050005,bar Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
+U09060003Q,906 NA,"0,00"
 U09060004,Kg Q.tà x conf.Cod. € bar Q.tà x conf.Cod. €,
+U09060004Q,906 NB,"0,00"
 U09070080,U09060004Q M14 x M14  1 Kg Q.tà x conf.Cod. €,
 U09070082,Kg Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U09100020,Lmm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -8752,7 +9438,11 @@ U09100023,KgLxPxH mm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U09130017,KgLxPxH mm Q.tà x conf.Cod. €,
 U09160012,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,"1,45"
 U09180006,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U09180017Q,/c028,"0,00"
+U09180018Q,/c028,"0,00"
+U09180021Q,/c028,"0,00"
 U09200011,modello Lmm grLxPxH mm Q.tà x conf.Cod. €,
+U09200012Q,/c028,"0,00"
 U09220001,mmn° Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U09220003,grLxPxH mm Q.tà x conf.Cod. €,
 U09220004,grLxPxH mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
@@ -8761,12 +9451,14 @@ U09250002,grLxPxH mm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U09260001,Lmm Q.tà x conf.Cod. € grLmm Q.tà x conf.Cod. €,
 U09270003,Lmm L1mm /c028 gr Q.tà x conf.Cod. € mmLmm Q.tà x conf.Cod. €,
 U09270006,grLmm Q.tà x conf.Cod. € Lmm L1mm /c028 gr Q.tà x conf.Cod. €,
+U09280001Q,LxPxH,"0,00"
 U09280014,KgLxPxH mm Q.tà x conf.Cod. €,
 U09280015,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09280016,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09280065,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09280103,mmM Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U09290001,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U09290005Q,- Doppia clip di aggancio in metallo,"0,00"
 U09290006,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09300032,ml Q.tà x conf.Cod. €,
 U09340005,SOSTITUTIVO SOSTITUTIVO,
@@ -8786,6 +9478,7 @@ U09420009,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09420010,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09420012,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U09420015,mm Q.tà x conf.Cod. €,
+U09420015Q,- Doppia clip di aggancio in metallo,"0,00"
 U09430001,KgLxPxH mm Q.tà x conf.Cod. €,
 U09430002,mm Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U09430005,KgLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
@@ -8817,6 +9510,7 @@ U09720003,Lmmlame n° Q.tà x conf.Cod. €,
 U09740001,Lmmlame n° Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U09740002,Lmm Q.tà x conf.Cod. € Lmm Q.tà x conf.Cod. €,
 U09740013,Lmm Q.tà x conf.Cod. € LmmØ punta mm Q.tà x conf.Cod. €,
+U09740013Q,/c028,"0,00"
 U09740020,U09740013Q 1  5 Lmm Q.tà x conf.Cod. €,
 U09760003,Lmm Q.tà x conf.Cod. € Lmm a mm bxcmm Q.tà x conf.Cod. €,
 U09760004,Lmm Q.tà x conf.Cod. € Lmm a mm bxcmm Q.tà x conf.Cod. €,
@@ -8846,6 +9540,7 @@ U09820018,MID 2014/32/UE982 FV Lm scala nastromm Q.tà x conf.Cod. €,
 U09820019,MID 2014/32/UE982 FV Lm scala nastromm Q.tà x conf.Cod. €,
 U09840001,Lm scala nastromm Q.tà x conf.Cod. € Lmm basemm precisione Q.tà x conf.Cod. €,
 U09840002,Lm scala nastromm Q.tà x conf.Cod. € Lmm basemm precisione Q.tà x conf.Cod. €,
+U09840002Q,"87x16,5x16  14  1","0,00"
 U09840003,Lm scala nastromm Q.tà x conf.Cod. € Lmm basemm precisione Q.tà x conf.Cod. €,
 U09840004,Lm scala nastromm Q.tà x conf.Cod. € Lmm basemm precisione Q.tà x conf.Cod. €,
 U09840005,Lm scala nastromm Q.tà x conf.Cod. € Lmm basemm precisione Q.tà x conf.Cod. €,
@@ -8866,6 +9561,7 @@ U09870051,Lmma mm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U09880001,Lmm aø mm bø mm Omm Q.tà x conf.Cod. €,
 U09880004,SOSTITUTIVO SOSTITUTIVO,
 U09880005,SOSTITUTIVO SOSTITUTIVO,
+U09880005Q,/c028,"0,00"
 U09880006,SOSTITUTIVO SOSTITUTIVO,
 U09880011,U09880005Q 6  5 n° capacità ø min-max mm a mm Lmm Q.tà x conf.Cod. €,
 U09880012,U09880005Q 6  5 n° capacità ø min-max mm a mm Lmm Q.tà x conf.Cod. €,
@@ -8886,10 +9582,24 @@ U09880054,Lmmb mm Q.tà x conf.Cod. € Lmmb mm Q.tà x conf.Cod. €,
 U09880055,Lmmb mm Q.tà x conf.Cod. € Lmmb mm Q.tà x conf.Cod. €,
 U09880058,Lmmb mm Q.tà x conf.Cod. € Lmmb mm Q.tà x conf.Cod. €,
 U09880059,Lmmb mm Q.tà x conf.Cod. € Lmmb mm Q.tà x conf.Cod. €,
+U09880062,/c028,"0,00"
 U09880070,U09880137Q 30  1 gr Q.tà x conf.Cod. €,
 U09880073,gr Q.tà x conf.Cod. €,
 U09880074,gr Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,"1,23"
 U09880100,gr Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
+U09880102Q,988 G,"0,00"
+U09880103Q,988 G,"0,00"
+U09880105Q,988 G,"0,00"
+U09880108Q,988 G,"0,00"
+U09880111Q,988 G,"0,00"
+U09880113Q,988 G,"0,00"
+U09880114Q,988 G,"0,00"
+U09880116Q,988 G,"0,00"
+U09880119Q,988 G,"0,00"
+U09880121Q,988 G,"0,00"
+U09880124Q,988 G,"0,00"
+U09880135Q,/c028,"0,00"
+U09880137Q,/c028,"0,00"
 U09880180,U09880137Q 30  1 gr Q.tà x conf.Cod. €,
 U09880181,U09880137Q 30  1 gr Q.tà x conf.Cod. €,
 U09880182,U09880137Q 30  1 gr Q.tà x conf.Cod. €,
@@ -8911,6 +9621,7 @@ U09880197,Kg Q.tà x conf.Cod. € M Ø esterno x spessore /c028 gr Q.tà x conf
 U09900011,mm a ” Lmm Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U09900012,gr Q.tà x conf.Cod. € gr Q.tà x conf.Cod. €,
 U09900086,gr Q.tà x conf.Cod. € mm a ” Lmm Q.tà x conf.Cod. €,
+U09900100Q,/c028,"0,00"
 U09900116,gr Q.tà x conf.Cod. € mm a ” Lmm Q.tà x conf.Cod. €,
 U09900117,mm a ” Lmm Q.tà x conf.Cod. € mm a ” Lmm Q.tà x conf.Cod. €,
 U09900118,mm a ” Lmm Q.tà x conf.Cod. € mm a ” Lmm Q.tà x conf.Cod. €,
@@ -8945,18 +9656,23 @@ U09940004,Lmm b mm Q.tà x conf.Cod. € sezionemmLmm,
 U09950001,ø mm(Al)  ø mm(Inox) Lmm b mm Q.tà x conf.Cod. €,
 U09950004,min-max mm Lmm b mm Q.tà x conf.Cod. € Lmmcapacità ø min-max mm Q.tà x conf.Cod.,
 U09950006,KgLxPxH mm Q.tà x conf.Cod. € min-max mm Lmm b mm Q.tà x conf.Cod. €,
+U09950008,LxPxH,"0,00"
 U09950010,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950011,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950012,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950013,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950014,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
+U09950014Q,/c028,"0,00"
 U09950015,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
+U09950015Q,/c028,"0,00"
 U09950016,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
+U09950016Q,/c028,"0,00"
 U09950017,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950018,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950019,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950020,Mø mm a mm b mm Lmm Q.tà x conf.Cod. € mm cø mm Ø foromm Q.tà x conf.Cod. €,
 U09950025,KgLxPxH mm Q.tà x conf.Cod. €,
+U09950118Q,/c028,"0,00"
 U09950131,M Q.tà x conf.Cod. € Mø mm a mm b mm Lmm Q.tà x conf.Cod. €,
 U09950132,M Q.tà x conf.Cod. € Mø mm a mm b mm Lmm Q.tà x conf.Cod. €,
 U09950133,M Q.tà x conf.Cod. € Mø mm a mm b mm Lmm Q.tà x conf.Cod. €,
@@ -9003,8 +9719,178 @@ U28000085,KgLxP mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U28470084,KgLxPxH mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U28470086,,
 U28470087,Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U28470095Q,/c028,"0,00"
+U28470096Q,2847 N1,"0,00"
+U28470097Q,2847 N1,"0,00"
+U28470098Q,2847 N4,"0,00"
+U28470099Q,2847 N1,"0,00"
+U28470100Q,2847 N1,"0,00"
+U28470101Q,2847 N6,"0,00"
+U28470102Q,2847 A,"0,00"
+U28470107Q,"- Fornito con guarnizioni di ricambio, 1 tappo multidiametro","0,00"
 U30001003,€Q.tà x conf.Cod. Q.tà x conf.Cod. €,
 U30001004,€Q.tà x conf.Cod. Q.tà x conf.Cod. €,
+U37000004G,3706 D,"0,00"
+U37000005G,3706 D,"0,00"
+U37000006G,3706 D,"0,00"
+U37000007G,3706 D,"0,00"
+U37020004G,3706 D,"0,00"
+U37020005G,3706 D,"0,00"
+U37020006G,3706 D,"0,00"
+U37020007G,3706 D,"0,00"
+U37040004G,3706 D,"0,00"
+U37040005G,3706 D,"0,00"
+U37040006G,3706 D,"0,00"
+U37040007G,3706 D,"0,00"
+U37060014G,3706 B S,"0,00"
+U37060015G,3706 B M,"0,00"
+U37060016G,3706 B L,"0,00"
+U37060017G,3706 B XL,"0,00"
+U37060018G,3706 B XXL,"0,00"
+U37060024G,3706 C S,"0,00"
+U37060025G,3706 C M,"0,00"
+U37060026G,3706 C L,"0,00"
+U37060027G,3706 C XL,"0,00"
+U37060028G,3706 C XXL,"0,00"
+U37060034G,3706 D,"0,00"
+U37060035G,3706 D,"0,00"
+U37060036G,3706 D,"0,00"
+U37060037G,3706 D,"0,00"
+U37060038G,3706 D,"0,00"
+U37060044G,3706 E,"0,00"
+U37060045G,3706 E,"0,00"
+U37060046G,3706 E,"0,00"
+U37060047G,3706 E,"0,00"
+U37060048G,3706 E,"0,00"
+U37060054G,3706 F,"0,00"
+U37060055G,3706 F,"0,00"
+U37060056G,3706 F,"0,00"
+U37060064G,3706 D,"0,00"
+U37060065G,3706 D,"0,00"
+U37060066G,3706 D,"0,00"
+U37060067G,3706 D,"0,00"
+U37060068G,3706 D,"0,00"
+U37080014G,3708 B,"0,00"
+U37080015G,3708 B,"0,00"
+U37080016G,3708 B,"0,00"
+U37080017G,3708 B,"0,00"
+U37080043G,3708 D,"0,00"
+U37080044G,3708 D,"0,00"
+U37080045G,3708 D,"0,00"
+U37080046G,3708 D,"0,00"
+U37080047G,3708 D,"0,00"
+U37080052G,3708 E,"0,00"
+U37080053G,3708 E,"0,00"
+U37080054G,3708 E,"0,00"
+U37080055G,3708 E,"0,00"
+U37080056G,3708 E,"0,00"
+U37080057G,3708 E,"0,00"
+U37100013G,3710 B S,"0,00"
+U37100014G,3710 B M,"0,00"
+U37100015G,3710 B L,"0,00"
+U37100016G,3710 B XL,"0,00"
+U37100017G,3710 B XXL,"0,00"
+U37100023G,3708 B,"0,00"
+U37100024G,3708 B,"0,00"
+U37100025G,6002 GM,"0,00"
+U37100026G,3708 B,"0,00"
+U37100027G,3708 B,"0,00"
+U37120014G,3712 B,"0,00"
+U37120015G,3712 B,"0,00"
+U37120016G,3712 B,"0,00"
+U37120017G,3712 B,"0,00"
+U37120018G,3712 B,"0,00"
+U37120034G,3712 C,"0,00"
+U37120035G,3712 C,"0,00"
+U37120036G,3712 C,"0,00"
+U37120044G,3708 B,"0,00"
+U37120045G,3708 B,"0,00"
+U37120046G,3708 B,"0,00"
+U37140013G,3714 A,"0,00"
+U37140014G,3714 A,"0,00"
+U37140015G,3714 A,"0,00"
+U37140016G,3714 A,"0,00"
+U37140017G,3714 A,"0,00"
+U37160013G,3716 A,"0,00"
+U37160014G,3716 A,"0,00"
+U37160015G,3716 A,"0,00"
+U37160016G,3716 A,"0,00"
+U37160017G,3716 A,"0,00"
+U37180013G,3718 B,"0,00"
+U37180014G,3718 B,"0,00"
+U37180015G,3718 B,"0,00"
+U37180016G,3718 B,"0,00"
+U37180017G,3718 B,"0,00"
+U37180044G,3760 B,"0,00"
+U37180045G,3760 B,"0,00"
+U37180046G,3760 B,"0,00"
+U37180054G,3786 B,"0,00"
+U37180055G,3786 B,"0,00"
+U37180056G,3786 B,"0,00"
+U37180057G,3786 B,"0,00"
+U37180073G,3775 Y,"0,00"
+U37180074G,3718 YM,"0,00"
+U37180075G,3718 YM,"0,00"
+U37180076G,3718 YM,"0,00"
+U37180077G,3718 YM,"0,00"
+U37180078G,3775 Y,"0,00"
+U37180083G,XXL  1,"0,00"
+U37180084G,XXL  1,"0,00"
+U37180085G,XXL  1,"0,00"
+U37180086G,XXL  1,"0,00"
+U37200013G,3720 B,"0,00"
+U37200014G,3720 B,"0,00"
+U37200015G,3720 B,"0,00"
+U37200016G,3720 B,"0,00"
+U37200017G,3720 B,"0,00"
+U37200033G,3720 C,"0,00"
+U37200034G,3720 C,"0,00"
+U37200035G,3720 C,"0,00"
+U37250001G,3725 A,"0,00"
+U37250002G,3725 A,"0,00"
+U37300010G,3730 B,"0,00"
+U37300020G,3730 C,"0,00"
+U37300032G,3760 E,"0,00"
+U37310001G,3731 A,"0,00"
+U37600010G,LxPxH,"0,00"
+U37600030G,LxPxH,"0,00"
+U37600031G,3786 B,"0,00"
+U37600032G,XL  1,"0,00"
+U37600040G,LxPxH,"0,00"
+U37600041G,3779 A,"0,00"
+U37610001G,3779 A,"0,00"
+U37700001G,3770 A,"0,00"
+U37740010G,3774 B,"0,00"
+U37750001G,3775 A,"0,00"
+U37750002G,3780 Y,"0,00"
+U37750005G,3779 A,"0,00"
+U37760001G,3779 A,"0,00"
+U37770001G,3779 A,"0,00"
+U37770010G,LxPxH,"0,00"
+U37770020G,XXL  1,"0,00"
+U37770042G,3777 F,"0,00"
+U37770050G,3760 G,"0,00"
+U37770055G,LxPxH,"0,00"
+U37780001G,3778 A,"0,00"
+U37780002G,3786 B,"0,00"
+U37790001G,3779 A,"0,00"
+U37790002G,3779 B,"0,00"
+U37800001G,3780 A,"0,00"
+U37800011G,3786 B,"0,00"
+U37800012G,3781 B,"0,00"
+U37800013G,3760 Y,"0,00"
+U37810005G,3781 B,"0,00"
+U37810025G,3780 D,"0,00"
+U37820005G,3782 B,"0,00"
+U37830005G,3783 B,"0,00"
+U37830100G,3783 D,"0,00"
+U37830101G,3783 D,"0,00"
+U37830102G,3783 D,"0,00"
+U37850010G,3785 B,"0,00"
+U37860002G,3786 B,"0,00"
+U37860007G,3786 YS,"0,00"
+U37860008G,3781 B,"0,00"
+U37870001G,3783 B,"0,00"
 U38000071,€Q.tà x conf.Cod. KgLxPxH mm Q.tà x conf.Cod. €,
 U38000072,Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U38000073,Taglia Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
@@ -9044,6 +9930,7 @@ U50000152,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50000153,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50000301,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50000302,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50001031Q,Composizione con cassetti lunghi,"0,00"
 U50020003,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020004,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020005,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
@@ -9062,6 +9949,8 @@ U50020031,KgLxPxH mm Q.tà x conf.Cod. €,
 U50020032,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020033,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020035,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50020035Q,5002 EB,"0,00"
+U50020036Q,/c028,"0,00"
 U50020045,KgLxPxH mm Q.tà x conf.Cod. € Kg Q.tà x conf.Cod. €,
 U50020046,Kg Q.tà x conf.Cod. € grLxPxH mm Q.tà x conf.Cod. €,
 U50020047,clip metallica - Fornita con staffa di fissaggio,
@@ -9083,22 +9972,36 @@ U50020082,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020084,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020131,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50020132,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030001Q,115x165x75  86  1,"0,00"
+U50030002Q,160x230x125  180  1,"0,00"
+U50030003Q,220x340x165  412  1,"0,00"
+U50030010Q,65x75x52  22  1,"0,00"
+U50030011Q,129x75x52  38  1,"0,00"
+U50030012Q,148x129x52  70  1,"0,00"
+U50030013Q,297x129x52  118  1,"0,00"
 U50030024,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030025,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030025Q,380x295x50  200  1,"0,00"
 U50030026,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030026Q,400x315x50  260  1,"0,00"
 U50030027,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030028,mmn° Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030029,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030030,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030030Q,400x315x50  260  1,"0,00"
 U50030031,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030031Q,380x295x50  200  1,"0,00"
 U50030032,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030032Q,400x315x50  260  1,"0,00"
 U50030033,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030036,KgLxPxH mm Q.tà x conf.Cod. €,
 U50030037,grLxPxH mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U50030038,mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030038Q,400x315x50  260  1,"0,00"
 U50030039,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030041,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030042,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030042Q,400x315x50  260  1,"0,00"
 U50030043,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030044,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030046,n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. € mmn° Q.tà x conf.Cod. €,
@@ -9122,11 +10025,19 @@ U50030077,n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030078,n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030079,n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030080,n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
+U50030080Q,"400x317x60  0,8  1","0,00"
+U50030081Q,"400x317x120  1,6  1","0,00"
+U50030082Q,5003 SL,"0,00"
+U50030083Q,5003 SL,"0,00"
 U50030085,KgLxPxH mm Q.tà x conf.Cod. € n° LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030086,KgLxPxH mm Q.tà x conf.Cod. € n° LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
+U50030086Q,384x296x51  398  1,"0,00"
 U50030087,KgLxPxH mm Q.tà x conf.Cod. € n° LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
+U50030087Q,384x296x51  420  1,"0,00"
+U50030089Q,384x296x51  456  1,"0,00"
 U50030090,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50030091,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U50030091Q,384x296x51  528  1,"0,00"
 U50030101,KgLxPxH mm Q.tà x conf.Cod. € n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030102,KgLxPxH mm Q.tà x conf.Cod. € n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
 U50030103,KgLxPxH mm Q.tà x conf.Cod. € n°vaschette LxPxH mm /c028 Kg Q.tà x conf.Cod. €,
@@ -9241,6 +10152,7 @@ U50060036,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50060037,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50060039,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
 U50060040,KgLxPxH mm Q.tà x conf.Cod. € KgLxPxH mm Q.tà x conf.Cod. €,
+U60000007Q,LxPxH,"0,00"
 U60000008,mm Q.tà x conf.Cod. €,
 U60000012,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U60000013,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
@@ -9268,6 +10180,7 @@ U60020028,mm Q.tà x conf.Cod. € dimensioni mm Q.tà x conf.Cod. €,
 U60020047,dimensioni mmmisura chiave Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U60020048,dimensioni mmmisura chiave Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
 U60020049,LmmØ mm Q.tà x conf.Cod. € dimensioni mmmisura chiave Q.tà x conf.Cod. €,
+U60020051Q,Ripiano bussole con profilo speciale (122pz),"0,00"
 U60020055,dimensioni mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
 U60020061,€Q.tà x conf.Cod. mm Q.tà x conf.Cod. €,
 U60020062,mm Q.tà x conf.Cod. € mm Q.tà x conf.Cod. €,
@@ -9283,7 +10196,16 @@ U60025027,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U60025030,€Q.tà x conf.Cod. €Q.tà x conf.Cod.,
 U60025033,SOSTITUTIVO SOSTITUTIVO,
 U60025034,SOSTITUTIVO SOSTITUTIVO,
+U60025035Q,LxPxH,"0,00"
+U60025037Q,6002 FB1,"0,00"
+U60025038Q,LxPxH,"0,00"
 U60025039,,
 U60025040,SOSTITUTIVO SOSTITUTIVO,
 U60025044,mm Q.tà x conf.Cod. € €Q.tà x conf.Cod.,
+U60025045Q,Ripiano bussole (239 pz),"0,00"
 U60025046,,
+U60025046Q,Ripiano bussole macchina (120pz),"0,00"
+U60025047Q,Ripiano bussole (56pz),"0,00"
+U60025049Q,Ripiano bussole macchina (50pz),"0,00"
+U60025050Q,Ripiano scalpelli (220 pz),"0,00"
+U63000649Y,Tel. +39 0332 790 111 - info.mv@usag.it,"0,00"
