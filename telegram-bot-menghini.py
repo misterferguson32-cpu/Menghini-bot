@@ -1072,7 +1072,7 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
                 {"type": "text", "text": prompt},
             ]}],
             "max_tokens": max_tokens,
-        }, timeout=90)
+        }, timeout=120)
         res = data.get("result") or {}
         # La risposta può essere una stringa, una lista di messaggi, o una lista
         # di dizionari dati (JSON già parsato da Cloudflare). Estraiamo il testo in modo robusto.
@@ -1156,7 +1156,7 @@ async def _gemini_genera(parts):
     key, modelli = cfg
     import httpx
     ultimo = None
-    async with httpx.AsyncClient(timeout=30) as client:
+    async with httpx.AsyncClient(timeout=60) as client:
         for model in modelli:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             try:
@@ -1315,40 +1315,61 @@ async def leggi_foglio_foto(update: Update):
         "Se non riconosci nessun codice rispondi con []."
     )
     import json as _json
-    # Cloudflare come provider PRINCIPALE (veloce e gratuito), Gemini come fallback
+    # Cloudflare come provider PRINCIPALE, Gemini come fallback, poi provider AI generico
     # Prova fino a 2 volte se il JSON non viene parsato
     txt = None
     for tentativo in range(2):
+        # 1) Prova Cloudflare
         if _cf_config():
-            txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
-        elif _gemini_config():
-            txt = await _gemini_genera([
-                {"text": prompt},
-                {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-            ])
-        else:
-            base, api_key, _, vision_model = _ai_config()
-            import httpx
-            async with httpx.AsyncClient(timeout=90) as client:
-                r = await client.post(
-                    f"{base}/chat/completions",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json={
-                        "model": vision_model,
-                        "temperature": 0,
-                        "messages": [{
-                            "role": "user",
-                            "content": [
-                                {"type": "text", "text": prompt},
-                                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                            ],
-                        }],
-                    },
-                )
-                r.raise_for_status()
-                txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+            try:
+                txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
+                if _estrai_json_array(txt) is not None:
+                    break
+            except Exception as e:
+                logger.warning(f"Cloudflare fallito (tentativo {tentativo+1}): {str(e)[:150]} - provo Gemini")
+        # 2) Fallback Gemini
+        if txt is None or _estrai_json_array(txt) is None:
+            if _gemini_config():
+                try:
+                    txt = await _gemini_genera([
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                    ])
+                    if _estrai_json_array(txt) is not None:
+                        break
+                except Exception as e:
+                    logger.warning(f"Gemini fallito (tentativo {tentativo+1}): {str(e)[:150]}")
+        # 3) Fallback provider AI generico (Groq/OpenAI)
+        if txt is None or _estrai_json_array(txt) is None:
+            try:
+                base, api_key, _, vision_model = _ai_config()
+                import httpx
+                async with httpx.AsyncClient(timeout=120) as client:
+                    r = await client.post(
+                        f"{base}/chat/completions",
+                        headers={"Authorization": f"Bearer {api_key}"},
+                        json={
+                            "model": vision_model,
+                            "temperature": 0,
+                            "messages": [{
+                                "role": "user",
+                                "content": [
+                                    {"type": "text", "text": prompt},
+                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                                ],
+                            }],
+                        },
+                    )
+                    r.raise_for_status()
+                    txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+                    if _estrai_json_array(txt) is not None:
+                        break
+            except Exception as e:
+                logger.warning(f"Provider AI fallito (tentativo {tentativo+1}): {str(e)[:150]}")
         if _estrai_json_array(txt) is not None:
             break
+    if not txt:
+        raise RuntimeError("Tutti i provider AI hanno fallito (timeout o errore). Riprova tra qualche secondo o scrivi i codici manualmente.")
     raw_resp = txt
     dati = _estrai_json_array(txt)
     if dati is None:
@@ -1394,40 +1415,61 @@ async def leggi_ordine_foto(update: Update):
         "Ora rispondi SOLO con l'array JSON di TUTTE le righe della tabella nella foto, senza altro testo."
     )
     import json as _json
-    # Cloudflare come provider PRINCIPALE (veloce e gratuito), Gemini come fallback
+    # Cloudflare come provider PRINCIPALE, Gemini come fallback, poi provider AI generico
     # Prova fino a 2 volte se il JSON non viene parsato
     txt = None
     for tentativo in range(2):
+        # 1) Prova Cloudflare
         if _cf_config():
-            txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
-        elif _gemini_config():
-            txt = await _gemini_genera([
-                {"text": prompt},
-                {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-            ])
-        else:
-            base, api_key, _, vision_model = _ai_config()
-            import httpx
-            async with httpx.AsyncClient(timeout=90) as client:
-                r = await client.post(
-                    f"{base}/chat/completions",
-                    headers={"Authorization": f"Bearer {api_key}"},
-                    json={
-                        "model": vision_model,
-                        "temperature": 0,
-                        "messages": [{
-                            "role": "user",
-                            "content": [
-                                {"type": "text", "text": prompt},
-                                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                            ],
-                        }],
-                    },
-                )
-                r.raise_for_status()
-                txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+            try:
+                txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
+                if _estrai_json_array(txt) is not None:
+                    break
+            except Exception as e:
+                logger.warning(f"Cloudflare fallito (tentativo {tentativo+1}): {str(e)[:150]} - provo Gemini")
+        # 2) Fallback Gemini
+        if txt is None or _estrai_json_array(txt) is None:
+            if _gemini_config():
+                try:
+                    txt = await _gemini_genera([
+                        {"text": prompt},
+                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                    ])
+                    if _estrai_json_array(txt) is not None:
+                        break
+                except Exception as e:
+                    logger.warning(f"Gemini fallito (tentativo {tentativo+1}): {str(e)[:150]}")
+        # 3) Fallback provider AI generico (Groq/OpenAI)
+        if txt is None or _estrai_json_array(txt) is None:
+            try:
+                base, api_key, _, vision_model = _ai_config()
+                import httpx
+                async with httpx.AsyncClient(timeout=120) as client:
+                    r = await client.post(
+                        f"{base}/chat/completions",
+                        headers={"Authorization": f"Bearer {api_key}"},
+                        json={
+                            "model": vision_model,
+                            "temperature": 0,
+                            "messages": [{
+                                "role": "user",
+                                "content": [
+                                    {"type": "text", "text": prompt},
+                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                                ],
+                            }],
+                        },
+                    )
+                    r.raise_for_status()
+                    txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+                    if _estrai_json_array(txt) is not None:
+                        break
+            except Exception as e:
+                logger.warning(f"Provider AI fallito (tentativo {tentativo+1}): {str(e)[:150]}")
         if _estrai_json_array(txt) is not None:
             break
+    if not txt:
+        raise RuntimeError("Tutti i provider AI hanno fallito (timeout o errore). Riprova tra qualche secondo o scrivi i codici manualmente.")
     logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
     raw_resp = txt
     dati = _estrai_json_array(txt)
@@ -1478,10 +1520,22 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await _gestisci_foto_impl(update, context)
     except Exception as e:
         logger.error(f"Errore imprevisto in gestisci_foto: {e}", exc_info=True)
-        await update.message.reply_text(
-            f"😵 Si è verificato un errore imprevisto.\nErrore: {str(e)[:400]}\n"
-            "Riprova con una foto più nitida o scrivimi i codici manualmente."
-        )
+        msg = str(e)
+        if "timed out" in msg.lower() or "timeout" in msg.lower():
+            testo = (
+                "⏱️ L'elaborazione della foto ha impiegato troppo tempo.\n\n"
+                "Cosa puoi fare:\n"
+                "1. Riprova con la stessa foto (a volte il server è più veloce)\n"
+                "2. Invia una foto più nitida e luminosa\n"
+                "3. Scrivimi i codici manualmente (es. DCH775X2-QW x2)\n\n"
+                "Sto provando con più provider AI, ma alcuni sono lenti in questo momento."
+            )
+        else:
+            testo = (
+                f"😵 Si è verificato un errore imprevisto.\nErrore: {msg[:300]}\n\n"
+                "Riprova con una foto più nitida o scrivimi i codici manualmente."
+            )
+        await update.message.reply_text(testo)
 
 async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
