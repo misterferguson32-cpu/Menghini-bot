@@ -1048,10 +1048,12 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # 1) Prova a leggere come tabella ordine stampata (tutte le colonne)
     await update.message.reply_text("📷 Leggo la foto... provo a riconoscere una tabella ordine.")
     righe_ordine = []
+    errore_ordine = None
     try:
         righe_ordine = await leggi_ordine_foto(update)
     except Exception as e:
-        logger.warning(f"leggi_ordine_foto fallito: {e}")
+        errore_ordine = str(e)[:300]
+        logger.warning(f"leggi_ordine_foto fallito: {errore_ordine}")
     # È un ordine se ci sono righe con descrizione/prezzo/consegna valorizzati
     is_ordine = bool(righe_ordine) and any(
         (r.get("descrizione") or r.get("prezzo_unitario") or r.get("consegna"))
@@ -1089,7 +1091,10 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
         righe = await leggi_foglio_foto(update)
     except Exception as e:
         logger.error(f"Errore lettura foto: {e}")
-        await update.message.reply_text(f"Non sono riuscito a leggere la foto.\nErrore: {str(e)[:200]}\nRiprova con una foto più nitida e ben illuminata.")
+        dettaglio = str(e)[:300]
+        if errore_ordine:
+            dettaglio += f"\n(lettura tabella ordine: {errore_ordine[:150]})"
+        await update.message.reply_text(f"Non sono riuscito a leggere la foto.\nErrore: {dettaglio}\nRiprova con una foto più nitida e ben illuminata.")
         return
     if not righe:
         await update.message.reply_text("Non ho trovato codici nella foto. Riprova con una foto più nitida.")
