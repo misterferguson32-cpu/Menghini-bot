@@ -990,21 +990,29 @@ async def leggi_ordine_foto(update: Update):
     # quantita, prezzo_unitario, sconti, consegna.
     b64 = await _get_image_b64(update)
     prompt = (
-        "Questa è una foto di una tabella STAMPATA di un ordine/bolletta di articoli. "
-        "La tabella ha queste colonne nell'ordine: "
-        "R. (numero riga, es. 10, 20, 30), CODICE ARTICOLO (alfanumerico, es. FMEH1100K-QS, U02760409, "
-        "a volte vuoto se la riga è una continuazione), DESCRIZIONE ARTICOLO (testo lungo), "
-        "U.M. (unità di misura, es. NR, N.), QUANTITA' (numero, es. 1,0 = 1, 4,0 = 4), "
-        "PREZZO UNITARIO (numero, es. 86,87000 oppure 0), SCONTI (es. '35,0 15,0' oppure vuoto), "
-        "CONSEGNA (data, es. 01/12/2026). "
-        "Effettua una lettura OCR accurata di OGNI riga della tabella, rispettando le colonne. "
-        "Distinguere bene la lettera U dalla lettera V nei codici. "
-        "Rispondi SOLO con un array JSON, senza altro testo, nel formato: "
-        '[{"riga": "10", "codice": "", "descrizione": ".VALIGETTA DWST83342-1", "um": "NR", '
-        '"quantita": "1,0", "prezzo_unitario": "0", "sconti": "", "consegna": "01/12/2026"}]. '
-        "Ignora intestazioni e righe completamente vuote. "
-        "Se un campo non è presente nella riga, usa stringa vuota. "
-        "Mantieni i numeri nel formato originale con la virgola (es. 86,87000)."
+        "Questa è una foto di una tabella STAMPATA di un ordine/bolletta di articoli.\n\n"
+        "La tabella ha 8 colonne da sinistra a destra:\n"
+        "1. R. = numero riga (es. 10, 20, 30, 40...)\n"
+        "2. CODICE ARTICOLO = codice alfanumerico (es. FMEH1100K-QS, U02760409) — può essere VUOTO per alcune righe\n"
+        "3. DESCRIZIONE ARTICOLO = testo descrittivo dell'articolo\n"
+        "4. U.M. = unità di misura (es. NR, N.)\n"
+        "5. QUANTITA' = numero (es. 1,0 = 1, 4,0 = 4)\n"
+        "6. PREZZO UNITARIO = numero (es. 86,87000 oppure 0)\n"
+        "7. SCONTI = es. '35,0 15,0' oppure vuoto\n"
+        "8. CONSEGNA = data (es. 01/12/2026)\n\n"
+        "REGOLE CRITICHE DA RISPETTARE ASSOLUTAMENTE:\n"
+        "- Leggi OGNI riga ORIZZONTALE della tabella, dall'alto in basso.\n"
+        "- Il CODICE ARTICOLO e la DESCRIZIONE ARTICOLO devono appartenere alla STESSA riga orizzontale.\n"
+        "- NON assegnare MAI il codice di una riga alla riga successiva.\n"
+        "- Se la colonna CODICE ARTICOLO è vuota per una riga, usa stringa vuota \"\".\n"
+        "- NON saltare MAI nessuna riga, anche se il codice è vuoto.\n"
+        "- Distinguere bene la lettera U dalla lettera V nei codici.\n"
+        "- Mantieni i numeri nel formato originale con la virgola (es. 86,87000).\n\n"
+        "ESEMPIO di output corretto per 3 righe consecutive:\n"
+        '[{"riga":"10","codice":"","descrizione":".VALIGETTA DWST83342-1","um":"NR","quantita":"1,0","prezzo_unitario":"0","sconti":"","consegna":"01/12/2026"},\n'
+        '{"riga":"20","codice":"","descrizione":"GIA ANTICIPATA TELEFONO","um":"NR","quantita":"1,0","prezzo_unitario":"0","sconti":"","consegna":"01/12/2026"},\n'
+        '{"riga":"30","codice":"FMEH1100K-QS","descrizione":"TRAPANO A PERCUSSIONE 1100W+VALIG.","um":"N.","quantita":"1,0","prezzo_unitario":"86,87000","sconti":"","consegna":"01/12/2026"}]\n\n'
+        "Ora rispondi SOLO con l'array JSON di TUTTE le righe della tabella nella foto, senza altro testo."
     )
     import json as _json
     if _cf_config():
@@ -1071,21 +1079,16 @@ async def leggi_ordine_foto(update: Update):
             if m:
                 cod = m.group(0)
         # Valida il codice contro il catalogo: corregge U/V, trattini, ecc.
-        # e usa la descrizione del catalogo se trovata.
+        # NON sovrascrive la descrizione: usa quella letta dalla foto.
         cod_corretto = None
-        desc_catalogo = None
         if cod:
             cod_norm = normalizza_codice(cod)
-            if cod_norm in CATALOGO:
+            if cod_norm in CATALOGO or cod_norm in NETTI:
                 cod_corretto = cod_norm
-                desc_catalogo = CATALOGO[cod_norm]
-            elif cod_norm in NETTI:
-                cod_corretto = cod_norm
-                desc_catalogo = NETTI[cod_norm]["desc"]
         out.append({
             "riga": str(it.get("riga") or "").strip(),
             "codice": cod_corretto or cod,
-            "descrizione": desc_catalogo or desc,
+            "descrizione": desc,
             "um": str(it.get("um") or "").strip(),
             "quantita": _parse_num(it.get("quantita")),
             "prezzo_unitario": _parse_num(it.get("prezzo_unitario")),
