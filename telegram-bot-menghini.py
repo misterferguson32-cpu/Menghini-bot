@@ -401,6 +401,14 @@ def estrai_multipli_codici(testo):
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
+
+    # --- Saluto giornaliero: BUONGIORNO GIORGIA come primo messaggio della giornata ---
+    oggi = datetime.now().strftime("%Y-%m-%d")
+    ultimo_saluto = context.bot_data.get("ultimo_saluto", "")
+    if ultimo_saluto != oggi:
+        context.bot_data["ultimo_saluto"] = oggi
+        await update.message.reply_text("BUONGIORNO GIORGIA 💛")
+
     # Auto-riconoscimento cliente: se l'utente ha già scelto un cliente in passato,
     # lo pre-selezioniamo automaticamente
     if not st["cliente"] and update.effective_user:
@@ -855,6 +863,11 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     testo = (update.message.text or "").strip()
     if not testo:
         return
+    # Saluto giornaliero: BUONGIORNO GIORGIA come primo messaggio della giornata
+    oggi = datetime.now().strftime("%Y-%m-%d")
+    if context.bot_data.get("ultimo_saluto", "") != oggi:
+        context.bot_data["ultimo_saluto"] = oggi
+        await update.message.reply_text("BUONGIORNO GIORGIA 💛")
     # Conferma dell'ordine letto da foto (anteprima in attesa)
     st = get_state(context)
     if st.get("ordine_foto"):
