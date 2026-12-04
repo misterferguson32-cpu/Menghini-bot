@@ -346,11 +346,11 @@ def estrai_codice_quantita(testo):
     if codice:
         codice_norm = normalizza_codice(codice)
         if codice_norm not in CATALOGO and codice_norm not in NETTI:
-            # Prova combinazioni di 2-4 token alfanumerici consecutivi
-            alfanum_tokens = [t for t in tokens if not t.lstrip('-').isdigit()]
-            for lun in range(2, min(5, len(alfanum_tokens) + 1)):
-                for i in range(len(alfanum_tokens) - lun + 1):
-                    combo = "".join(alfanum_tokens[i:i+lun])
+            # Prova combinazioni di 2-4 token consecutivi (inclusi quelli numerici,
+            # perché codici come "STA 53018 XJ" hanno numeri spezzati su più token)
+            for lun in range(2, min(5, len(tokens) + 1)):
+                for i in range(len(tokens) - lun + 1):
+                    combo = "".join(tokens[i:i+lun])
                     combo_norm = normalizza_codice(combo)
                     if combo_norm in CATALOGO or combo_norm in NETTI:
                         codice = combo_norm
@@ -380,23 +380,34 @@ def estrai_multipli_codici(testo):
     while i < len(tokens):
         tok = tokens[i]
         if tok.lstrip('-').isdigit():
-            # Numero senza codice prima: salta
+            # Numero isolato senza codice prima: salta
             i += 1
             continue
-        # Questo token è un codice
-        codice = tok
+        # Prova combinazioni di 1-4 token adiacenti per formare un codice
+        # (gestisce codici spezzati da spazi, es. "STA 53018 XJ" -> "STA53018XJ")
+        codice_trovato = None
+        lunghezza_usata = 0
+        for lun in range(1, min(5, len(tokens) - i + 1)):
+            combo = "".join(tokens[i:i+lun])
+            combo_norm = normalizza_codice(combo)
+            if combo_norm in CATALOGO or combo_norm in NETTI:
+                codice_trovato = combo_norm
+                lunghezza_usata = lun
+                break
+        if codice_trovato is None:
+            # Nessun codice riconoscibile: salta questo token
+            i += 1
+            continue
+        # Controlla il token successivo per la quantità
         qta = 1
-        # Controlla se il prossimo token è un numero (quantità)
-        if i + 1 < len(tokens) and tokens[i+1].lstrip('-').isdigit():
-            n = int(tokens[i+1])
+        j = i + lunghezza_usata
+        if j < len(tokens) and tokens[j].lstrip('-').isdigit():
+            n = int(tokens[j])
             if 0 < n <= 999:
                 qta = n
-                i += 2
-            else:
-                i += 1
-        else:
-            i += 1
-        risultato.append((normalizza_codice(codice), qta))
+                j += 1
+        risultato.append((codice_trovato, qta))
+        i = j
     return risultato
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
