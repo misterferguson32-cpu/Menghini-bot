@@ -825,7 +825,7 @@ async def _gemini_genera(parts):
     key, modelli = cfg
     import httpx
     ultimo = None
-    async with httpx.AsyncClient(timeout=90) as client:
+    async with httpx.AsyncClient(timeout=30) as client:
         for model in modelli:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             try:
@@ -984,35 +984,40 @@ async def leggi_foglio_foto(update: Update):
         "Se non riconosci nessun codice rispondi con []."
     )
     import json as _json
-    # Usa Gemini come provider preferito (molto più accurato di Cloudflare per l'OCR)
-    if _gemini_config():
-        txt = await _gemini_genera([
-            {"text": prompt},
-            {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-        ])
-    elif _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
-    else:
-        base, api_key, _, vision_model = _ai_config()
-        import httpx
-        async with httpx.AsyncClient(timeout=90) as client:
-            r = await client.post(
-                f"{base}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": vision_model,
-                    "temperature": 0,
-                    "messages": [{
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                        ],
-                    }],
-                },
-            )
-            r.raise_for_status()
-            txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+    # Cloudflare come provider PRINCIPALE (veloce e gratuito), Gemini come fallback
+    # Prova fino a 2 volte se il JSON non viene parsato
+    txt = None
+    for tentativo in range(2):
+        if _cf_config():
+            txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
+        elif _gemini_config():
+            txt = await _gemini_genera([
+                {"text": prompt},
+                {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+            ])
+        else:
+            base, api_key, _, vision_model = _ai_config()
+            import httpx
+            async with httpx.AsyncClient(timeout=90) as client:
+                r = await client.post(
+                    f"{base}/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json={
+                        "model": vision_model,
+                        "temperature": 0,
+                        "messages": [{
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": prompt},
+                                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                            ],
+                        }],
+                    },
+                )
+                r.raise_for_status()
+                txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+        if _estrai_json_array(txt) is not None:
+            break
     raw_resp = txt
     dati = _estrai_json_array(txt)
     if dati is None:
@@ -1058,35 +1063,40 @@ async def leggi_ordine_foto(update: Update):
         "Ora rispondi SOLO con l'array JSON di TUTTE le righe della tabella nella foto, senza altro testo."
     )
     import json as _json
-    # Usa Gemini come provider preferito (molto più accurato di Cloudflare per l'OCR)
-    if _gemini_config():
-        txt = await _gemini_genera([
-            {"text": prompt},
-            {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-        ])
-    elif _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
-    else:
-        base, api_key, _, vision_model = _ai_config()
-        import httpx
-        async with httpx.AsyncClient(timeout=90) as client:
-            r = await client.post(
-                f"{base}/chat/completions",
-                headers={"Authorization": f"Bearer {api_key}"},
-                json={
-                    "model": vision_model,
-                    "temperature": 0,
-                    "messages": [{
-                        "role": "user",
-                        "content": [
-                            {"type": "text", "text": prompt},
-                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                        ],
-                    }],
-                },
-            )
-            r.raise_for_status()
-            txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+    # Cloudflare come provider PRINCIPALE (veloce e gratuito), Gemini come fallback
+    # Prova fino a 2 volte se il JSON non viene parsato
+    txt = None
+    for tentativo in range(2):
+        if _cf_config():
+            txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
+        elif _gemini_config():
+            txt = await _gemini_genera([
+                {"text": prompt},
+                {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+            ])
+        else:
+            base, api_key, _, vision_model = _ai_config()
+            import httpx
+            async with httpx.AsyncClient(timeout=90) as client:
+                r = await client.post(
+                    f"{base}/chat/completions",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                    json={
+                        "model": vision_model,
+                        "temperature": 0,
+                        "messages": [{
+                            "role": "user",
+                            "content": [
+                                {"type": "text", "text": prompt},
+                                {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                            ],
+                        }],
+                    },
+                )
+                r.raise_for_status()
+                txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+        if _estrai_json_array(txt) is not None:
+            break
     logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
     raw_resp = txt
     dati = _estrai_json_array(txt)
