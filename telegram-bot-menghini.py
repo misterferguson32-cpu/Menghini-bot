@@ -814,7 +814,7 @@ def _gemini_config():
         return None
     modelli = [m.strip() for m in os.getenv("GEMINI_MODEL", "").split(",") if m.strip()]
     if not modelli:
-        modelli = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-2.0-flash"]
+        modelli = ["gemini-2.5-flash", "gemini-1.5-flash", "gemini-1.5-pro", "gemini-2.0-flash", "gemini-3.8-flash"]
     return key, modelli
 
 async def _gemini_genera(parts):
