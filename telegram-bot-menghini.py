@@ -434,7 +434,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "🧠 *Ricerca per descrizione:* scrivi \"trapano a percussione\" e ti trovo i codici\n"
         "💰 *Totale ordine:* calcola il totale con i netti del catalogo\n"
         "📦 *Storico:* articoli più ordinati dal cliente\n"
-        "🤖 *Cliente automatico:* ricordo l'ultimo cliente scelto\n\n"
+        "🤖 *Cliente automatico:* ricordo l'ultimo cliente scelto\n"
+        "💬 *Assistente AI:* posso rispondere a qualsiasi domanda, come ChatGPT\n\n"
         "Utilità: 👤 Cliente, 👥 Lista utenti, 🔍 Cerca utente, 📋 Lista, 🗑️ Pulisci lista.",
         parse_mode="Markdown", reply_markup=TASTIERA)
 
@@ -1004,7 +1005,24 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if codice:
             await mostra_info_codice(update, context, codice, qta)
             return
-    await cliente(update, context)
+    # Nessun codice riconosciuto: prima prova a cercare un cliente,
+    # altrimenti rispondi come assistente AI generale (tipo ChatGPT)
+    q = testo.upper()
+    trovati_clienti = [c for c in CLIENTI if q in c["nome"].upper() or q in c["localita"].upper() or q == c["num"]]
+    if trovati_clienti:
+        await cliente(update, context)
+        return
+    # Non è un codice, non è un cliente: rispondi con l'AI generale
+    try:
+        await update.message.reply_text("🤔 Lascia che pensi...")
+        risposta = await rispondi_ai_generale(testo)
+        if risposta:
+            await update.message.reply_text(risposta)
+        else:
+            await update.message.reply_text("Non sono riuscito a rispondere. Riprova o scrivimi un codice prodotto.")
+    except Exception as e:
+        logger.error(f"Errore risposta AI generale: {e}")
+        await update.message.reply_text(f"Scusa, non sono riuscito a rispondere alla domanda.\nErrore: {str(e)[:150]}\n\nPuoi anche scrivermi un codice prodotto o una domanda sul catalogo.")
 
 def _cf_config():
     # Ritorna (account_id, api_token) se Cloudflare Workers AI è configurato, altrimenti None.
@@ -1172,22 +1190,68 @@ async def _gemini_genera(parts):
     async with httpx.AsyncClient(timeout=45) as client:
         for model in modelli:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-            try:
-                r = await client.post(url, json={"contents": [{"parts": parts}]})
-                if r.status_code in (404, 400):
-                    ultimo = f"modello {model}: {r.text[:200]}"
-                    continue
-                r.raise_for_status()
-                cands = (r.json() or {}).get("candidates") or []
-                if not cands:
-                    ultimo = "nessuna risposta dal modello"
-                    continue
-                parti = cands[0].get("content", {}).get("parts", []) or []
-                return "".join(p.get("text", "") for p in parti).strip()
-            except Exception as e:
-                ultimo = str(e)
-                continue
+            for tentativo in range(2):  # 2 tentativi per modello (ritenta su 503)
+                try:
+                    r = await client.post(url, json={"contents": [{"parts": parts}]})
+                    if r.status_code == 503 and tentativo == 0:
+                        import asyncio as _aio
+                        await _aio.sleep(2)
+                        continue
+                    if r.status_code in (404, 400):
+                        ultimo = f"modello {model}: {r.text[:200]}"
+                        break
+                    r.raise_for_status()
+                    cands = (r.json() or {}).get("candidates") or []
+                    if not cands:
+                        ultimo = "nessuna risposta dal modello"
+                        break
+                    parti = cands[0].get("content", {}).get("parts", []) or []
+                    return "".join(p.get("text", "") for p in parti).strip()
+                except Exception as e:
+                    ultimo = str(e)
+                    if tentativo == 0:
+                        continue
+                    break
     raise RuntimeError(ultimo or "chiamata Gemini fallita")
+
+async def rispondi_ai_generale(domanda: str) -> str:
+    """Risponde a qualsiasi domanda usando Gemini (o Cloudflare come fallback).
+    Si comporta come un assistente generale tipo ChatGPT."""
+    import httpx
+    system_prompt = (
+        "Sei l'assistente personale di Menghini, un'azienda di ferramenta e utensili. "
+        "Rispondi in modo chiaro, diretto e in italiano. Se la domanda riguarda prodotti, "
+        "prezzi o ordini, dai consigli utili. Se non conosci una risposta, dillo onestamente. "
+        "Mantieni le risposte concise ma complete."
+    )
+    # Prova prima Gemini
+    try:
+        if _gemini_config():
+            risposta = await _gemini_genera([
+                {"text": f"{system_prompt}\n\nDomanda: {domanda}"}
+            ])
+            if risposta:
+                return risposta
+    except Exception:
+        pass
+    # Fallback: Cloudflare con modello testuale
+    try:
+        if _cf_config():
+            data = await _cf_run(
+                "@cf/meta/llama-3.1-8b-instruct",
+                json={
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": domanda},
+                    ],
+                },
+                timeout=60,
+            )
+            result = data.get("result", {})
+            return result.get("response", "").strip()
+    except Exception:
+        pass
+    raise RuntimeError("Nessun provider AI disponibile per rispondere alla domanda")
 
 async def trascrivi_vocale(update: Update) -> str:
     # Trascrive un vocale. Usa Cloudflare (gratis) se configurato, altrimenti Gemini o Groq/OpenAI.
