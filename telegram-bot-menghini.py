@@ -733,7 +733,7 @@ async def _cf_trascrivi(raw):
 
 _CF_LICENSE_OK = False
 
-async def _cf_leggi_foto(b64, prompt):
+async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
     # Legge un'immagine con Llama 3.2 Vision su Cloudflare Workers AI.
     # Prova prima il modello vision principale, poi fallback su modelli alternativi.
     global _CF_LICENSE_OK
@@ -755,7 +755,7 @@ async def _cf_leggi_foto(b64, prompt):
                     {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
                     {"type": "text", "text": prompt},
                 ]}],
-                "max_tokens": 1024,
+                "max_tokens": max_tokens,
             })
             res = data.get("result") or {}
             testo = (res.get("response") or res.get("text") or "").strip()
@@ -961,7 +961,7 @@ async def leggi_ordine_foto(update: Update):
     )
     import json as _json
     if _cf_config():
-        txt = await _cf_leggi_foto(b64, prompt)
+        txt = await _cf_leggi_foto(b64, prompt, max_tokens=4096)
     elif _gemini_config():
         txt = await _gemini_genera([
             {"text": prompt},
@@ -1022,7 +1022,7 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st["foto_attesa"] = None
     st["in_attesa"] = None
     # 1) Prova a leggere come tabella ordine stampata (tutte le colonne)
-    await update.message.reply_text("📷 Leggo la foto...")
+    await update.message.reply_text("📷 Leggo la foto... provo a riconoscere una tabella ordine.")
     righe_ordine = []
     try:
         righe_ordine = await leggi_ordine_foto(update)
@@ -1060,6 +1060,7 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(txt, parse_mode="Markdown")
         return
     # 2) Fallback: foglio scritto a mano (codice + quantità)
+    await update.message.reply_text("📝 Non sembra una tabella ordine. Provo a leggerla come foglio scritto a mano (codice + quantità)...")
     try:
         righe = await leggi_foglio_foto(update)
     except Exception as e:
