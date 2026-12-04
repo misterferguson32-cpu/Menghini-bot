@@ -1569,9 +1569,26 @@ async def leggi_ordine_foto(update: Update):
         # Se il codice è vuoto, prova a estrarlo dalla descrizione
         # (es. ".VALIGETTA DWST83342-1" -> DWST83342-1)
         if not cod and desc:
+            # 1) Prova prima il formato compatto: lettere attaccate a numeri (es. DWST83342-1)
             m = re.search(r'\b[A-Z]{2,}\d+[A-Z0-9\-]*\b', desc)
             if m:
-                cod = m.group(0)
+                cand = m.group(0)
+                cand_norm = normalizza_codice(cand)
+                if cand_norm in CATALOGO or cand_norm in NETTI:
+                    cod = cand_norm
+            # 2) Se non trovato, prova a unire token adiacenti della descrizione
+            #    (gestisce codici spezzati da spazi, es. "PUNTA STA 53018 XJ MM. 6" -> STA53018-XJ)
+            if not cod:
+                tok_desc = [t for t in re.split(r'[\s,;:.\-\/]+', desc.upper()) if t]
+                for lun in range(2, min(6, len(tok_desc) + 1)):
+                    for i in range(len(tok_desc) - lun + 1):
+                        combo = "".join(tok_desc[i:i+lun])
+                        combo_norm = normalizza_codice(combo)
+                        if combo_norm in CATALOGO or combo_norm in NETTI:
+                            cod = combo_norm
+                            break
+                    if cod:
+                        break
         # Valida il codice contro il catalogo: corregge U/V, trattini, ecc.
         # NON sovrascrive la descrizione: usa quella letta dalla foto.
         cod_corretto = None
