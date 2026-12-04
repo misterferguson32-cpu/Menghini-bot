@@ -102,8 +102,20 @@ def get_state(context):
     if "modalita" not in context.user_data:
         context.user_data["modalita"] = None  # None oppure "cerca_utente"
     if "foto_attesa" not in context.user_data:
-        context.user_data["foto_attesa"] = None  # anteprima lettura foto
+        context.user_data["foto_attesa"] = None  # anteprima lettura foto (foglio scritto a mano)
+    if "ordine_foto" not in context.user_data:
+        context.user_data["ordine_foto"] = None  # anteprima ordine letto da foto tabellare
     return context.user_data
+
+def _parse_num(s):
+    # Converte una stringa con formato numerico italiano (es. "86,87000", "1,0") in float.
+    if s is None:
+        return 0.0
+    s = str(s).strip().replace(".", "").replace(",", ".")
+    try:
+        return float(s)
+    except Exception:
+        return 0.0
 
 TASTIERA = ReplyKeyboardMarkup([
     [KeyboardButton("🎤 Dettatura"), KeyboardButton("🔍 Cerca codice")],
@@ -212,6 +224,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "5️⃣ Alla fine tocca 📥 *Excel* per il file (2 colonne: Codice, Quantità)\n\n"
         "Formati quantità: `CODICE 3`, `CODICE x3`, `3 CODICE`.\n"
         "📷 Puoi anche mandare la FOTO di un foglio scritto a mano (codici + quantità): li leggo e te li faccio confermare con `OK`.\n"
+        "📋 Mandami la FOTO di una tabella/ordine stampato: leggo tutte le colonne (codice, descrizione, quantità, prezzo, sconti, consegna) e genero direttamente l'Excel ordine con `OK`.\n"
         "Utilità: 👤 Cliente, 👥 Lista utenti, 🔍 Cerca utente, 📋 Lista, 🗑️ Pulisci lista.",
         parse_mode="Markdown", reply_markup=TASTIERA)
 
@@ -461,6 +474,7 @@ async def svuota_lista(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st["lista"] = []
     st["in_attesa"] = None
     st["foto_attesa"] = None
+    st["ordine_foto"] = None
     await update.message.reply_text("🗑️ Lista svuotata completamente. Puoi ripartire da zero.")
 
 async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -490,12 +504,57 @@ async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
         caption=f"✅ Excel pronto - {len(st['lista'])} righe\nCliente: {cliente_info}\nData: {oggi}",
         parse_mode="Markdown")
 
+async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE, righe):
+    # Genera e invia un Excel ordine con TUTTE le colonne della tabella letta da foto.
+    oggi = datetime.now().strftime("%Y-%m-%d")
+    wb = Workbook(); ws = wb.active; ws.title = "Ordine"
+    st = get_state(context)
+    if st["cliente"]:
+        ws.append(["Cliente:", st["cliente"]["nome"]])
+        ws.append(["Codice cliente:", st["cliente"]["num"]])
+    ws.append(["Data ordine:", oggi])
+    ws.append([])
+    ws.append(["R.", "Codice", "Descrizione", "U.M.", "Quantità", "Prezzo unitario", "Sconti", "Consegna"])
+    for r in righe:
+        qta = r["quantita"]
+        # Intero se non ha decimali
+        if float(qta).is_integer():
+            qta = int(qta)
+        prezzo = r["prezzo_unitario"]
+        ws.append([
+            r["riga"], r["codice"], r["descrizione"], r["um"],
+            qta, prezzo, r["sconti"], r["consegna"],
+        ])
+    buf = io.BytesIO(); wb.save(buf); buf.seek(0)
+    if st["cliente"]:
+        nome = f"Ordine_{st['cliente']['nome'].replace(' ', '_')}_{oggi}.xlsx"
+    else:
+        nome = f"Ordine_MENGHINI_{oggi}.xlsx"
+    cliente_info = st["cliente"]["nome"] if st["cliente"] else "Non scelto"
+    await update.message.reply_document(
+        document=buf, filename=nome,
+        caption=f"✅ Excel ordine pronto - {len(righe)} righe\nCliente: {cliente_info}\nData: {oggi}",
+        parse_mode="Markdown")
+
 async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     testo = (update.message.text or "").strip()
     if not testo:
         return
-    # Conferma della lettura foto (anteprima in attesa)
+    # Conferma dell'ordine letto da foto (anteprima in attesa)
     st = get_state(context)
+    if st.get("ordine_foto"):
+        t = testo.upper()
+        if t in ["OK", "SI", "SÌ", "CONFERMA", "GENERA", "EXCEL"]:
+            righe = st["ordine_foto"]
+            st["ordine_foto"] = None
+            await manda_excel_ordine(update, context, righe)
+            return
+        if t in ["ANNULLA", "NO", "CANCELLA"]:
+            st["ordine_foto"] = None
+            await update.message.reply_text("Ok, ordine annullato. Nessun file generato.")
+            return
+        st["ordine_foto"] = None  # altro testo: prosegui con il flusso normale
+    # Conferma della lettura foto (anteprima in attesa)
     if st.get("foto_attesa"):
         t = testo.upper()
         if t in ["OK", "SI", "SÌ", "CONFERMA", "AGGIUNGI"]:
@@ -876,9 +935,132 @@ async def leggi_foglio_foto(update: Update):
             out.append({"codice": str(it["codice"]).strip().upper(), "quantita": max(1, q)})
     return out
 
-async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def leggi_ordine_foto(update: Update):
+    # Legge una foto di una TABELLA STAMPATA di ordine/bolletta e restituisce
+    # una lista di dict con tutte le colonne: riga, codice, descrizione, um,
+    # quantita, prezzo_unitario, sconti, consegna.
+    photo = update.message.photo[-1]
+    f = await photo.get_file()
+    data = await f.download_as_bytearray()
+    b64 = base64.b64encode(bytes(data)).decode()
+    prompt = (
+        "Questa è una foto di una tabella STAMPATA di un ordine/bolletta di articoli. "
+        "La tabella ha queste colonne nell'ordine: "
+        "R. (numero riga, es. 10, 20, 30), CODICE ARTICOLO (alfanumerico, es. FMEH1100K-QS, U02760409, "
+        "a volte vuoto se la riga è una continuazione), DESCRIZIONE ARTICOLO (testo lungo), "
+        "U.M. (unità di misura, es. NR, N.), QUANTITA' (numero, es. 1,0 = 1, 4,0 = 4), "
+        "PREZZO UNITARIO (numero, es. 86,87000 oppure 0), SCONTI (es. '35,0 15,0' oppure vuoto), "
+        "CONSEGNA (data, es. 01/12/2026). "
+        "Effettua una lettura OCR accurata di OGNI riga della tabella, rispettando le colonne. "
+        "Rispondi SOLO con un array JSON, senza altro testo, nel formato: "
+        '[{"riga": "10", "codice": "", "descrizione": ".VALIGETTA DWST83342-1", "um": "NR", '
+        '"quantita": "1,0", "prezzo_unitario": "0", "sconti": "", "consegna": "01/12/2026"}]. '
+        "Ignora intestazioni e righe completamente vuote. "
+        "Se un campo non è presente nella riga, usa stringa vuota. "
+        "Mantieni i numeri nel formato originale con la virgola (es. 86,87000)."
+    )
+    import json as _json
+    if _cf_config():
+        txt = await _cf_leggi_foto(b64, prompt)
+    elif _gemini_config():
+        txt = await _gemini_genera([
+            {"text": prompt},
+            {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+        ])
+    else:
+        base, api_key, _, vision_model = _ai_config()
+        import httpx
+        async with httpx.AsyncClient(timeout=90) as client:
+            r = await client.post(
+                f"{base}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": vision_model,
+                    "temperature": 0,
+                    "messages": [{
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                        ],
+                    }],
+                },
+            )
+            r.raise_for_status()
+            txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+    if txt.startswith("```"):
+        txt = txt.split("\n", 1)[1] if "\n" in txt else txt
+        txt = txt.rsplit("```", 1)[0].strip()
     try:
-        await update.message.reply_text("📷 Leggo il foglio...")
+        dati = _json.loads(txt)
+    except Exception:
+        raise RuntimeError("Risposta IA non leggibile")
+    out = []
+    for it in (dati if isinstance(dati, list) else []):
+        if not isinstance(it, dict):
+            continue
+        cod = str(it.get("codice") or "").strip().upper()
+        desc = str(it.get("descrizione") or "").strip()
+        # Salta righe totalmente vuote
+        if not cod and not desc:
+            continue
+        out.append({
+            "riga": str(it.get("riga") or "").strip(),
+            "codice": cod,
+            "descrizione": desc,
+            "um": str(it.get("um") or "").strip(),
+            "quantita": _parse_num(it.get("quantita")),
+            "prezzo_unitario": _parse_num(it.get("prezzo_unitario")),
+            "sconti": str(it.get("sconti") or "").strip(),
+            "consegna": str(it.get("consegna") or "").strip(),
+        })
+    return out
+
+async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    st = get_state(context)
+    st["ordine_foto"] = None
+    st["foto_attesa"] = None
+    st["in_attesa"] = None
+    # 1) Prova a leggere come tabella ordine stampata (tutte le colonne)
+    await update.message.reply_text("📷 Leggo la foto...")
+    righe_ordine = []
+    try:
+        righe_ordine = await leggi_ordine_foto(update)
+    except Exception as e:
+        logger.warning(f"leggi_ordine_foto fallito: {e}")
+    # È un ordine se ci sono righe con descrizione/prezzo/consegna valorizzati
+    is_ordine = bool(righe_ordine) and any(
+        (r.get("descrizione") or r.get("prezzo_unitario") or r.get("consegna"))
+        for r in righe_ordine
+    )
+    if is_ordine:
+        st["ordine_foto"] = righe_ordine
+        # Anteprima compatta (prime 12 righe)
+        righe_txt = []
+        for r in righe_ordine[:12]:
+            cod = r["codice"] or "—"
+            qta = r["quantita"]
+            if float(qta).is_integer():
+                qta = int(qta)
+            riga = f"• `{r['riga']}` | `{cod}` | x{qta}"
+            if r["prezzo_unitario"]:
+                riga += f" | € {r['prezzo_unitario']}"
+            if r["sconti"]:
+                riga += f" | sconti {r['sconti']}"
+            if r["consegna"]:
+                riga += f" | cons. {r['consegna']}"
+            if r["descrizione"]:
+                riga += f"\n  {r['descrizione'][:70]}"
+            righe_txt.append(riga)
+        if len(righe_ordine) > 12:
+            righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
+        txt = "📋 *Ho letto un ordine dalla foto:*\n" + "\n".join(righe_txt)
+        txt += f"\n\nTotale: {len(righe_ordine)} righe."
+        txt += "\nRispondi *OK* per generare l'Excel ordine, oppure *ANNULLA*."
+        await update.message.reply_text(txt, parse_mode="Markdown")
+        return
+    # 2) Fallback: foglio scritto a mano (codice + quantità)
+    try:
         righe = await leggi_foglio_foto(update)
     except Exception as e:
         logger.error(f"Errore lettura foto: {e}")
@@ -895,9 +1077,7 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if trovato:
             desc = CATALOGO.get(cod) or NETTI.get(cod, {}).get("desc", "")
         preview.append({"codice": cod, "qta": it["quantita"], "trovato": trovato, "letto": it["codice"], "desc": desc})
-    st = get_state(context)
     st["foto_attesa"] = preview
-    st["in_attesa"] = None
     ok = [p for p in preview if p["trovato"]]
     ko = [p for p in preview if not p["trovato"]]
     righe_txt = []
