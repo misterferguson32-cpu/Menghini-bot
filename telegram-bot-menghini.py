@@ -121,8 +121,8 @@ TASTIERA = ReplyKeyboardMarkup([
     [KeyboardButton("🎤 Dettatura"), KeyboardButton("🔍 Cerca codice")],
     [KeyboardButton("👤 Cliente"), KeyboardButton("💶 Netto 3 fasce")],
     [KeyboardButton("👥 Lista utenti"), KeyboardButton("🔍 Cerca utente")],
-    [KeyboardButton("📋 Lista"), KeyboardButton("📥 Excel")],
-    [KeyboardButton("🗑️ Pulisci lista")],
+    [KeyboardButton("📋 Lista"), KeyboardButton("💰 Totale"), KeyboardButton("📥 Excel")],
+    [KeyboardButton("📦 Storico"), KeyboardButton("🗑️ Pulisci lista")],
 ], resize_keyboard=True)
 
 def normalizza_codice(q):
@@ -138,6 +138,184 @@ def normalizza_codice(q):
             if k.replace("-", "") == q_uv:
                 return k
     return q
+
+# ========== RICERCA SEMANTICA NEL CATALOGO ==========
+def _tokenize(s):
+    # Tokenizza una stringa in parole normalizzate
+    s = s.upper()
+    # Separa lettere e numeri: DWST83342 -> DWST 83342, 1100W -> 1100 W
+    s = re.sub(r'([A-Z]+)(\d+)', r'\1 \2', s)
+    s = re.sub(r'(\d+)([A-Z]+)', r'\1 \2', s)
+    tokens = re.findall(r'[A-Z0-9]+', s)
+    # Rimuovi stopwords comuni (parole molto frequenti che non aiutano la ricerca)
+    stop = {"E", "ED", "DI", "A", "DA", "IN", "CON", "SU", "PER", "IL", "LO", "LA", "I", "GLI", "LE", "DEL", "DELLA", "DEI", "AL", "ALLA", "AI", "DAL", "DALLA", "DALLO", "SUL", "SULLA", "SUGLI", "NEL", "NELLA", "NEI", "UN", "UNO", "UNA", "DEGLI", "DALL", "ALL", "DALLE", "DELLE", "SUI", "SULLE", "NELLE", "NON", "PIU", "CHE", "COSA"}
+    return [t for t in tokens if t not in stop and len(t) >= 2]
+
+def cerca_descrizione(query, max_risultati=10):
+    """Ricerca semantica nel catalogo per descrizione.
+    Restituisce una lista di (codice, descrizione, punteggio) ordinata per rilevanza."""
+    q_tokens = set(_tokenize(query))
+    if not q_tokens:
+        return []
+    risultati = []
+    # Cerca sia in CATALOGO che in NETTI (unisco le descrizioni)
+    visti = set()
+    for codice, desc in list(CATALOGO.items()) + [(c, n["desc"]) for c, n in NETTI.items()]:
+        if codice in visti:
+            continue
+        visti.add(codice)
+        d_tokens = set(_tokenize(desc))
+        if not d_tokens:
+            continue
+        # Punteggio: numero di token query presenti nella descrizione
+        intersezione = q_tokens & d_tokens
+        if not intersezione:
+            continue
+        # Bonus se il token è all'inizio o se la corrispondenza è completa
+        score = len(intersezione)
+        # Bonus per corrispondenze di token lunghi (>3 char)
+        for t in intersezione:
+            if len(t) >= 4:
+                score += 1
+        # Bonus se il codice contiene un token della query
+        for t in q_tokens:
+            if t in codice:
+                score += 2
+        risultati.append((codice, desc, score))
+    # Ordina per punteggio decrescente, poi per descrizione
+    risultati.sort(key=lambda x: (-x[2], x[1]))
+    return risultati[:max_risultati]
+
+# ========== CALCOLO TOTALE ORDINE ==========
+def calcola_totale_ordine(st):
+    """Calcola il totale dell'ordine usando i netti del catalogo.
+    Restituisce (totale, dettagli) dove dettagli è una lista di dict."""
+    totale = 0.0
+    dettagli = []
+    for codice, qta in st["lista"]:
+        prezzo_unitario = None
+        fascia_usata = None
+        if codice in NETTI:
+            n = NETTI[codice]
+            # Scegli la fascia in base alla quantità
+            # Fascia 0: 1+ pezzi, Fascia 1: quantità maggiore, Fascia 2: quantità massima
+            # Logica: se qta >= soglia2 usa f2, se qta >= soglia1 usa f1, altrimenti f0
+            # Non avendo le soglie, usiamo: f0 per 1, f1 per 2-5, f2 per 6+
+            if qta >= 6:
+                fascia_usata = "Fascia 2"
+                prezzo_unitario = n.get("f2") or n.get("f1") or n.get("f0")
+            elif qta >= 2:
+                fascia_usata = "Fascia 1"
+                prezzo_unitario = n.get("f1") or n.get("f0") or n.get("f2")
+            else:
+                fascia_usata = "Fascia 0"
+                prezzo_unitario = n.get("f0") or n.get("f1") or n.get("f2")
+        desc = CATALOGO.get(codice, NETTI.get(codice, {}).get("desc", ""))
+        importo = 0.0
+        if prezzo_unitario:
+            p = _parse_num(prezzo_unitario)
+            importo = p * qta
+            totale += importo
+        dettagli.append({
+            "codice": codice,
+            "descrizione": desc,
+            "quantita": qta,
+            "prezzo_unitario": _parse_num(prezzo_unitario) if prezzo_unitario else None,
+            "fascia": fascia_usata,
+            "importo": importo,
+        })
+    return totale, dettagli
+
+# ========== MEMORIA ORDINI (persistente su file JSON) ==========
+_MEMORIA_FILE = "memoria_ordini.json"
+_MEMORIA = None
+
+def _carica_memoria():
+    global _MEMORIA
+    if _MEMORIA is not None:
+        return _MEMORIA
+    if os.path.exists(_MEMORIA_FILE):
+        try:
+            import json as _j
+            with open(_MEMORIA_FILE, encoding="utf-8") as f:
+                _MEMORIA = _j.load(f)
+        except Exception:
+            _MEMORIA = {"ordini": {}, "clienti_utente": {}}
+    else:
+        _MEMORIA = {"ordini": {}, "clienti_utente": {}}
+    return _MEMORIA
+
+def _salva_memoria():
+    global _MEMORIA
+    if _MEMORIA is None:
+        return
+    try:
+        import json as _j
+        with open(_MEMORIA_FILE, "w", encoding="utf-8") as f:
+            _j.dump(_MEMORIA, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        logger.warning(f"Errore salvataggio memoria: {e}")
+
+def salva_ordine_memoria(cliente, lista):
+    """Salva un ordine nella memoria del cliente."""
+    mem = _carica_memoria()
+    if not cliente:
+        return
+    key = cliente.get("num") or cliente.get("nome")
+    if not key:
+        return
+    oggi = datetime.now().strftime("%Y-%m-%d %H:%M")
+    codici = [{"codice": c, "quantita": q} for c, q in lista]
+    if key not in mem["ordini"]:
+        mem["ordini"][key] = []
+    mem["ordini"][key].append({"data": oggi, "articoli": codici})
+    # Mantieni solo gli ultimi 20 ordini per cliente
+    mem["ordini"][key] = mem["ordini"][key][-20:]
+    _salva_memoria()
+
+def get_ordini_passati(cliente):
+    """Restituisce gli ordini passati di un cliente."""
+    mem = _carica_memoria()
+    if not cliente:
+        return []
+    key = cliente.get("num") or cliente.get("nome")
+    return mem["ordini"].get(key, [])
+
+def suggerisci_articoli_cliente(cliente, query="", max=8):
+    """Suggerisce articoli già ordinati dal cliente, opzionalmente filtrati per query."""
+    ordini = get_ordini_passati(cliente)
+    if not ordini:
+        return []
+    # Conta le occorrenze di ogni codice
+    conteggio = {}
+    for o in ordini:
+        for art in o.get("articoli", []):
+            cod = art["codice"]
+            conteggio[cod] = conteggio.get(cod, 0) + art.get("quantita", 1)
+    # Filtra per query se presente
+    q_tokens = set(_tokenize(query)) if query else set()
+    risultati = []
+    for cod, cnt in conteggio.items():
+        desc = CATALOGO.get(cod, NETTI.get(cod, {}).get("desc", ""))
+        if q_tokens:
+            d_tokens = set(_tokenize(desc))
+            if not (q_tokens & d_tokens):
+                continue
+        risultati.append((cod, desc, cnt))
+    # Ordina per frequenza
+    risultati.sort(key=lambda x: -x[2])
+    return risultati[:max]
+
+def associa_cliente_utente(user_id, cliente):
+    """Associa un ID Telegram a un cliente (per fornitura automatica)."""
+    mem = _carica_memoria()
+    mem["clienti_utente"][str(user_id)] = cliente
+    _salva_memoria()
+
+def get_cliente_associato(user_id):
+    """Restituisce il cliente associato a un ID Telegram, se presente."""
+    mem = _carica_memoria()
+    return mem["clienti_utente"].get(str(user_id))
 
 def estrai_codice_quantita(testo):
     """Estrae (codice, quantita) accettando vari formati:
@@ -220,7 +398,17 @@ def estrai_multipli_codici(testo):
     return risultato
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    get_state(context)
+    st = get_state(context)
+    # Auto-riconoscimento cliente: se l'utente ha già scelto un cliente in passato,
+    # lo pre-selezioniamo automaticamente
+    if not st["cliente"] and update.effective_user:
+        cliente_associato = get_cliente_associato(update.effective_user.id)
+        if cliente_associato:
+            st["cliente"] = cliente_associato
+            await update.message.reply_text(
+                f"👋 Bentornato! Ho riconosciuto automaticamente il cliente:\n*{cliente_associato['nome']}*\n"
+                f"Se non è corretto, scegline un altro con 👤 Cliente.",
+                parse_mode="Markdown")
     await update.message.reply_text(
         "Ciao, sono *MENGHINI Bot* - LISTA ACQUISTO\n\n"
         "*Percorso rapido:*\n"
@@ -231,7 +419,12 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "5️⃣ Alla fine tocca 📥 *Excel* per il file (2 colonne: Codice, Quantità)\n\n"
         "Formati quantità: `CODICE 3`, `CODICE x3`, `3 CODICE`.\n"
         "📷 Puoi anche mandare la FOTO di un foglio scritto a mano (codici + quantità): li leggo e te li faccio confermare con `OK`.\n"
-        "📋 Mandami la FOTO di una tabella/ordine stampato: leggo tutte le colonne (codice, descrizione, quantità, prezzo, sconti, consegna) e genero direttamente l'Excel ordine con `OK`.\n"
+        "📋 Mandami la FOTO di una tabella/ordine stampato: leggo tutte le colonne (codice, descrizione, quantità, prezzo, sconti, consegna) e genero direttamente l'Excel ordine con `OK`.\n\n"
+        "*Funzionalità intelligenti:*\n"
+        "🧠 *Ricerca per descrizione:* scrivi \"trapano a percussione\" e ti trovo i codici\n"
+        "💰 *Totale ordine:* calcola il totale con i netti del catalogo\n"
+        "📦 *Storico:* articoli più ordinati dal cliente\n"
+        "🤖 *Cliente automatico:* ricordo l'ultimo cliente scelto\n\n"
         "Utilità: 👤 Cliente, 👥 Lista utenti, 🔍 Cerca utente, 📋 Lista, 🗑️ Pulisci lista.",
         parse_mode="Markdown", reply_markup=TASTIERA)
 
@@ -313,28 +506,49 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
     if m:
         qta = int(m.group(2)) if m.group(2) else attesa["qta_proposta"]
         cod = attesa["codice"]
-        # aggiungi
+        # Verifica se il codice è già nella lista (avviso doppione)
+        gia_presente = False
+        qta_precedente = 0
         for i, (c, q) in enumerate(st["lista"]):
             if c == cod:
+                gia_presente = True
+                qta_precedente = q
                 st["lista"][i] = (c, q + qta)
                 break
         else:
             st["lista"].append((cod, qta))
         st["in_attesa"] = None
-        await update.message.reply_text(f"✅ Aggiunto: *{cod}* x {qta}\nTotale righe in lista: {len(st['lista'])}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file.", parse_mode="Markdown")
+        msg = f"✅ Aggiunto: *{cod}* x {qta}"
+        if gia_presente:
+            msg += f"\n⚠️ Codice già presente: aggiornata quantità da {qta_precedente} a {qta_precedente + qta}"
+        # Avviso se il codice non è nel catalogo
+        if cod not in CATALOGO and cod not in NETTI:
+            msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
+        msg += f"\nTotale righe in lista: {len(st['lista'])}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file."
+        await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     # solo numero = quantità per codice in attesa
     if re.match(r'^\d+$', t):
         qta = int(t)
         cod = attesa["codice"]
+        gia_presente = False
+        qta_precedente = 0
         for i, (c, q) in enumerate(st["lista"]):
             if c == cod:
+                gia_presente = True
+                qta_precedente = q
                 st["lista"][i] = (c, q + qta)
                 break
         else:
             st["lista"].append((cod, qta))
         st["in_attesa"] = None
-        await update.message.reply_text(f"✅ Aggiunto: *{cod}* x {qta}\nTotale righe: {len(st['lista'])}", parse_mode="Markdown")
+        msg = f"✅ Aggiunto: *{cod}* x {qta}"
+        if gia_presente:
+            msg += f"\n⚠️ Codice già presente: aggiornata quantità da {qta_precedente} a {qta_precedente + qta}"
+        if cod not in CATALOGO and cod not in NETTI:
+            msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
+        msg += f"\nTotale righe: {len(st['lista'])}"
+        await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     return False
 
@@ -362,6 +576,9 @@ async def cliente(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if len(trovati) == 1:
         c = trovati[0]
         get_state(context)["cliente"] = c
+        # Associa automaticamente il cliente all'ID Telegram per le prossime volte
+        if update.effective_user:
+            associa_cliente_utente(update.effective_user.id, c)
         await update.message.reply_text(
             f"✅ Cliente scelto:\n*{c['nome']}*\n{c['localita']} - {c['indirizzo']}\nCodice cliente: {c['num']}\n\n"
             f"Ora puoi iniziare la lista per *{c['nome']}*.\n"
@@ -417,6 +634,9 @@ async def cerca_utente(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if len(trovati) == 1:
         c = trovati[0]
         get_state(context)["cliente"] = c
+        # Associa automaticamente il cliente all'ID Telegram per le prossime volte
+        if update.effective_user:
+            associa_cliente_utente(update.effective_user.id, c)
         await update.message.reply_text(
             f"✅ Utente trovato:\n*Codice:* {c['num']}\n*Nome:* {c['nome']}\n*Località:* {c['localita']}\n*Indirizzo:* {c['indirizzo']}\n*Sales Office:* {c['office']}\n\n"
             f"Cliente scelto per l'ordine: *{c['nome']}*.\n"
@@ -436,6 +656,85 @@ async def mostra_lista(update: Update, context: ContextTypes.DEFAULT_TYPE):
     cliente_txt = f"Cliente: {st['cliente']['nome']} (Cod. {st['cliente']['num']})\n\n" if st["cliente"] else ""
     righe = "\n".join([f"{i+1}. `{c}` x {q}" for i, (c, q) in enumerate(st["lista"])])
     txt = cliente_txt + "📋 Lista:\n" + righe + "\n\nPer modificare una riga: `modifica 2 NUOVO_CODICE 5`\nPer rimuovere una riga: `rimuovi 2`\nPer annullare l'ultima: `annulla`"
+    await update.message.reply_text(txt, parse_mode="Markdown")
+
+async def mostra_totale(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Mostra il totale dell'ordine calcolato con i netti del catalogo."""
+    st = get_state(context)
+    if not st["lista"]:
+        await update.message.reply_text("Lista vuota, niente da calcolare.")
+        return
+    totale, dettagli = calcola_totale_ordine(st)
+    cliente_txt = f"Cliente: {st['cliente']['nome']}\n" if st["cliente"] else ""
+    righe = []
+    senza_prezzo = 0
+    for d in dettagli:
+        if d["prezzo_unitario"] is not None:
+            fascia = f" ({d['fascia']})" if d["fascia"] else ""
+            righe.append(
+                f"• `{d['codice']}` x{d['quantita']} - € {d['prezzo_unitario']:.2f}{fascia} = € {d['importo']:.2f}"
+            )
+        else:
+            senza_prezzo += 1
+            righe.append(f"• ⚠️ `{d['codice']}` x{d['quantita']} - prezzo non disponibile")
+    txt = f"💰 *Totale ordine*\n{cliente_txt}\n" + "\n".join(righe)
+    txt += f"\n\n*TOTALE: € {totale:.2f}*"
+    if senza_prezzo:
+        txt += f"\n\n⚠️ {senza_prezzo} articoli senza prezzo nel catalogo netti."
+    await update.message.reply_text(txt, parse_mode="Markdown")
+
+async def gestisci_domanda_catalogo(update: Update, context: ContextTypes.DEFAULT_TYPE, testo: str) -> bool:
+    """Gestisce domande sul catalogo in linguaggio naturale.
+    Restituisce True se ha gestito il messaggio, False altrimenti."""
+    t = testo.strip()
+    # Se contiene un codice, non è una domanda sul catalogo
+    if re.search(r'[A-Z]{2,}\d', t.upper()) and len(t) < 60:
+        return False
+    # Prova a cercare nel catalogo per descrizione
+    risultati = cerca_descrizione(t, max_risultati=15)
+    if not risultati:
+        return False
+    # Se c'è un solo risultato o il primo ha punteggio molto più alto, suggeriscilo
+    if len(risultati) == 1 or (len(risultati) > 1 and risultati[0][2] >= risultati[1][2] + 2):
+        cod, desc, score = risultati[0]
+        in_netti = cod in NETTI
+        netto_txt = ""
+        if in_netti:
+            n = NETTI[cod]
+            netto_txt = f"\n💶 Netti: F0={n['f0']} | F1={n['f1']} | F2={n['f2']}"
+        await update.message.reply_text(
+            f"🔍 Ho trovato:\n\n📦 *{cod}*\n{desc}{netto_txt}\n\n"
+            f"Vuoi aggiungerlo alla lista?\n"
+            f"Rispondi *SI* per aggiungerne 1, oppure *SI 3* per 3 pezzi, *NO* per annullare.",
+            parse_mode="Markdown")
+        st = get_state(context)
+        st["in_attesa"] = {"codice": cod, "qta_proposta": 1}
+        return True
+    # Più risultati: mostra la lista
+    righe = []
+    for cod, desc, score in risultati[:12]:
+        in_cat = "✅" if (cod in CATALOGO or cod in NETTI) else ""
+        righe.append(f"• {in_cat} `{cod}` - {desc[:60]}")
+    txt = f"🔍 Ho trovato {len(risultati)} articoli per \"*{t}*\":\n\n" + "\n".join(righe)
+    txt += "\n\nScrivimi il codice per aggiungerlo alla lista."
+    await update.message.reply_text(txt, parse_mode="Markdown")
+    return True
+
+async def suggerisci_ordini_passati(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Mostra gli articoli ordinati in passato dal cliente corrente."""
+    st = get_state(context)
+    if not st["cliente"]:
+        await update.message.reply_text("Seleziona prima un cliente con 👤 Cliente.")
+        return
+    suggerimenti = suggerisci_articoli_cliente(st["cliente"], max=15)
+    if not suggerimenti:
+        await update.message.reply_text(f"Nessun ordine passato per {st['cliente']['nome']}.")
+        return
+    righe = []
+    for cod, desc, cnt in suggerimenti:
+        righe.append(f"• `{cod}` - {desc[:55]} (ordinato {cnt} volte)")
+    txt = f"📦 *Articoli frequenti di {st['cliente']['nome']}*\n\n" + "\n".join(righe)
+    txt += "\n\nScrivimi il codice per aggiungerlo alla lista."
     await update.message.reply_text(txt, parse_mode="Markdown")
 
 async def rimuovi_riga(update: Update, context: ContextTypes.DEFAULT_TYPE, num_riga: int):
@@ -506,10 +805,17 @@ async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     else:
         nome = f"Ordine_MENGHINI_{oggi}.xlsx"
     cliente_info = st["cliente"]["nome"] if st["cliente"] else "Non scelto"
+    # Calcola il totale con i netti del catalogo
+    totale, _ = calcola_totale_ordine(st)
+    caption = f"✅ Excel pronto - {len(st['lista'])} righe\nCliente: {cliente_info}\nData: {oggi}"
+    if totale > 0:
+        caption += f"\n💰 Totale (netti): € {totale:,.2f}".replace(",", ".")
     await update.message.reply_document(
         document=buf, filename=nome,
-        caption=f"✅ Excel pronto - {len(st['lista'])} righe\nCliente: {cliente_info}\nData: {oggi}",
+        caption=caption,
         parse_mode="Markdown")
+    # Salva l'ordine nella memoria del cliente per suggerimenti futuri
+    salva_ordine_memoria(st["cliente"], st["lista"])
 
 async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE, righe):
     # Genera e invia un Excel ordine con TUTTE le colonne della tabella letta da foto.
@@ -613,11 +919,15 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Prima: se c'è un codice in attesa, gestisci SI/NO/quantità
     if await gestisci_conferma(update, context, testo):
         return
-    if testo in ["🎤 Dettatura", "🔍 Cerca codice", "👤 Cliente", "💶 Netto 3 fasce", "👥 Lista utenti", "🔍 Cerca utente", "📋 Lista", "📥 Excel", "🗑️ Pulisci lista"]:
+    if testo in ["🎤 Dettatura", "🔍 Cerca codice", "👤 Cliente", "💶 Netto 3 fasce", "👥 Lista utenti", "🔍 Cerca utente", "📋 Lista", "💰 Totale", "📥 Excel", "🗑️ Pulisci lista", "📦 Storico"]:
         if testo == "🎤 Dettatura":
             await update.message.reply_text("Mandami un 🎤 vocale oppure scrivi il codice, es. `DCG418T2-QW 3`.\nTi dico cos'è + i 3 netti e ti chiedo se aggiungerlo.", parse_mode="Markdown")
         elif testo == "📋 Lista":
             await mostra_lista(update, context)
+        elif testo == "💰 Totale":
+            await mostra_totale(update, context)
+        elif testo == "📦 Storico":
+            await suggerisci_ordini_passati(update, context)
         elif testo == "📥 Excel":
             await manda_excel(update, context)
         elif testo == "🗑️ Pulisci lista":
@@ -633,6 +943,12 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         elif testo == "🔍 Cerca utente":
             await cerca_utente(update, context)
         return
+    # Prova a interpretare come domanda sul catalogo in linguaggio naturale
+    # (es. "ho bisogno di un trapano a percussione", "quali punte da 8mm avete?")
+    # Salta se il testo è chiaramente un codice prodotto
+    if not re.match(r'^[A-Z0-9\-]+(\s+\d+)?$', testo.upper().strip()):
+        if await gestisci_domanda_catalogo(update, context, testo):
+            return
     # Se sembra un codice -> mostra info + netti e chiede conferma (NON aggiunge subito)
     if re.search(r'[A-Z]', testo.upper()) and re.search(r'\d', testo):
         # se è un nome cliente noto, trattalo come cliente
@@ -1312,6 +1628,9 @@ def main():
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("diagnostica", diagnostica))
     app.add_handler(CommandHandler("lista", mostra_lista))
+    app.add_handler(CommandHandler("totale", mostra_totale))
+    app.add_handler(CommandHandler("suggerimenti", suggerisci_ordini_passati))
+    app.add_handler(CommandHandler("storico", suggerisci_ordini_passati))
     app.add_handler(CommandHandler("svuota", svuota_lista))
     app.add_handler(CommandHandler("pulisci", svuota_lista))
     app.add_handler(CommandHandler("excel", manda_excel))
