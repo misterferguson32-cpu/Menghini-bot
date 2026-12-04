@@ -1072,7 +1072,7 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
                 {"type": "text", "text": prompt},
             ]}],
             "max_tokens": max_tokens,
-        }, timeout=60)
+        }, timeout=45)
         res = data.get("result") or {}
         # La risposta può essere una stringa, una lista di messaggi, o una lista
         # di dizionari dati (JSON già parsato da Cloudflare). Estraiamo il testo in modo robusto.
@@ -1156,7 +1156,7 @@ async def _gemini_genera(parts):
     key, modelli = cfg
     import httpx
     ultimo = None
-    async with httpx.AsyncClient(timeout=60) as client:
+    async with httpx.AsyncClient(timeout=45) as client:
         for model in modelli:
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
             try:
@@ -1298,6 +1298,94 @@ def _estrai_json_array(txt):
         pass
     return None
 
+async def _vision_multi_provider(b64, prompt, max_tokens=2048):
+    """Prova Cloudflare e Gemini in PARALLELO e restituisce il primo risultato valido.
+    Se entrambi falliscono, prova il provider AI generico (Groq/OpenAI)."""
+    import asyncio
+
+    async def _try_cf():
+        if not _cf_config():
+            return None
+        try:
+            return await _cf_leggi_foto(b64, prompt, max_tokens=max_tokens)
+        except Exception as e:
+            logger.warning(f"_vision_multi_provider: Cloudflare fallito: {str(e)[:120]}")
+            return None
+
+    async def _try_gemini():
+        if not _gemini_config():
+            return None
+        try:
+            return await _gemini_genera([
+                {"text": prompt},
+                {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+            ])
+        except Exception as e:
+            logger.warning(f"_vision_multi_provider: Gemini fallito: {str(e)[:120]}")
+            return None
+
+    # Esegui Cloudflare e Gemini in parallelo
+    task_cf = asyncio.create_task(_try_cf())
+    task_gemini = asyncio.create_task(_try_gemini())
+
+    # Attendi il primo che restituisce un JSON valido
+    done, pending = await asyncio.wait(
+        {task_cf, task_gemini},
+        return_when=asyncio.FIRST_COMPLETED,
+    )
+
+    # Controlla il primo completato
+    for task in done:
+        try:
+            result = task.result()
+            if result and _estrai_json_array(result) is not None:
+                # Cancella l'altro task
+                for t in pending:
+                    t.cancel()
+                return result
+        except Exception:
+            pass
+
+    # Il primo completato non era valido: aspetta l'altro
+    for task in pending:
+        try:
+            result = await task
+            if result and _estrai_json_array(result) is not None:
+                return result
+        except Exception:
+            pass
+
+    # Nessuno dei due ha funzionato: prova provider AI generico
+    logger.warning("_vision_multi_provider: Cloudflare e Gemini falliti, provo provider AI generico")
+    try:
+        base, api_key, _, vision_model = _ai_config()
+        import httpx
+        async with httpx.AsyncClient(timeout=90) as client:
+            r = await client.post(
+                f"{base}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}"},
+                json={
+                    "model": vision_model,
+                    "temperature": 0,
+                    "messages": [{
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": prompt},
+                            {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
+                        ],
+                    }],
+                },
+            )
+            r.raise_for_status()
+            txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
+            if txt:
+                return txt
+    except Exception as e:
+        logger.warning(f"_vision_multi_provider: provider AI fallito: {str(e)[:120]}")
+
+    return None
+
+
 async def leggi_foglio_foto(update: Update):
     # Legge una foto di un foglio scritto a mano (codice + quantità) con un modello vision.
     # Restituisce una lista di dict: {"codice": str, "quantita": int}.
@@ -1315,59 +1403,9 @@ async def leggi_foglio_foto(update: Update):
         "Se non riconosci nessun codice rispondi con []."
     )
     import json as _json
-    # Cloudflare come provider PRINCIPALE, Gemini come fallback, poi provider AI generico
-    # Prova fino a 2 volte se il JSON non viene parsato
-    txt = None
-    for tentativo in range(2):
-        # 1) Prova Cloudflare
-        if _cf_config():
-            try:
-                txt = await _cf_leggi_foto(b64, prompt, max_tokens=2048)
-                if _estrai_json_array(txt) is not None:
-                    break
-            except Exception as e:
-                logger.warning(f"Cloudflare fallito (tentativo {tentativo+1}): {str(e)[:150]} - provo Gemini")
-        # 2) Fallback Gemini
-        if txt is None or _estrai_json_array(txt) is None:
-            if _gemini_config():
-                try:
-                    txt = await _gemini_genera([
-                        {"text": prompt},
-                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-                    ])
-                    if _estrai_json_array(txt) is not None:
-                        break
-                except Exception as e:
-                    logger.warning(f"Gemini fallito (tentativo {tentativo+1}): {str(e)[:150]}")
-        # 3) Fallback provider AI generico (Groq/OpenAI)
-        if txt is None or _estrai_json_array(txt) is None:
-            try:
-                base, api_key, _, vision_model = _ai_config()
-                import httpx
-                async with httpx.AsyncClient(timeout=120) as client:
-                    r = await client.post(
-                        f"{base}/chat/completions",
-                        headers={"Authorization": f"Bearer {api_key}"},
-                        json={
-                            "model": vision_model,
-                            "temperature": 0,
-                            "messages": [{
-                                "role": "user",
-                                "content": [
-                                    {"type": "text", "text": prompt},
-                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                                ],
-                            }],
-                        },
-                    )
-                    r.raise_for_status()
-                    txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
-                    if _estrai_json_array(txt) is not None:
-                        break
-            except Exception as e:
-                logger.warning(f"Provider AI fallito (tentativo {tentativo+1}): {str(e)[:150]}")
-        if _estrai_json_array(txt) is not None:
-            break
+    # Prova Cloudflare e Gemini in PARALLELO, usa il primo che risponde.
+    # Se tutti falliscono, prova il provider AI generico.
+    txt = await _vision_multi_provider(b64, prompt, max_tokens=2048)
     if not txt:
         raise RuntimeError("Tutti i provider AI hanno fallito (timeout o errore). Riprova tra qualche secondo o scrivi i codici manualmente.")
     raw_resp = txt
@@ -1415,59 +1453,9 @@ async def leggi_ordine_foto(update: Update):
         "Ora rispondi SOLO con l'array JSON di TUTTE le righe della tabella nella foto, senza altro testo."
     )
     import json as _json
-    # Cloudflare come provider PRINCIPALE, Gemini come fallback, poi provider AI generico
-    # Prova fino a 2 volte se il JSON non viene parsato
-    txt = None
-    for tentativo in range(2):
-        # 1) Prova Cloudflare
-        if _cf_config():
-            try:
-                txt = await _cf_leggi_foto(b64, prompt, max_tokens=3072)
-                if _estrai_json_array(txt) is not None:
-                    break
-            except Exception as e:
-                logger.warning(f"Cloudflare fallito (tentativo {tentativo+1}): {str(e)[:150]} - provo Gemini")
-        # 2) Fallback Gemini
-        if txt is None or _estrai_json_array(txt) is None:
-            if _gemini_config():
-                try:
-                    txt = await _gemini_genera([
-                        {"text": prompt},
-                        {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-                    ])
-                    if _estrai_json_array(txt) is not None:
-                        break
-                except Exception as e:
-                    logger.warning(f"Gemini fallito (tentativo {tentativo+1}): {str(e)[:150]}")
-        # 3) Fallback provider AI generico (Groq/OpenAI)
-        if txt is None or _estrai_json_array(txt) is None:
-            try:
-                base, api_key, _, vision_model = _ai_config()
-                import httpx
-                async with httpx.AsyncClient(timeout=120) as client:
-                    r = await client.post(
-                        f"{base}/chat/completions",
-                        headers={"Authorization": f"Bearer {api_key}"},
-                        json={
-                            "model": vision_model,
-                            "temperature": 0,
-                            "messages": [{
-                                "role": "user",
-                                "content": [
-                                    {"type": "text", "text": prompt},
-                                    {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}},
-                                ],
-                            }],
-                        },
-                    )
-                    r.raise_for_status()
-                    txt = (r.json()["choices"][0]["message"]["content"] or "").strip()
-                    if _estrai_json_array(txt) is not None:
-                        break
-            except Exception as e:
-                logger.warning(f"Provider AI fallito (tentativo {tentativo+1}): {str(e)[:150]}")
-        if _estrai_json_array(txt) is not None:
-            break
+    # Prova Cloudflare e Gemini in PARALLELO, usa il primo che risponde.
+    # Se tutti falliscono, prova il provider AI generico.
+    txt = await _vision_multi_provider(b64, prompt, max_tokens=3072)
     if not txt:
         raise RuntimeError("Tutti i provider AI hanno fallito (timeout o errore). Riprova tra qualche secondo o scrivi i codici manualmente.")
     logger.info(f"[leggi_ordine_foto] risposta raw ({len(txt)} char): {txt[:800]}")
@@ -1543,7 +1531,7 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
     st["foto_attesa"] = None
     st["in_attesa"] = None
     # 1) Prova a leggere come tabella ordine stampata (tutte le colonne)
-    await update.message.reply_text("📷 Leggo la foto... provo a riconoscere una tabella ordine.")
+    await update.message.reply_text("📷 Leggo la foto... (provo più AI in parallelo, attendi)")
     righe_ordine = []
     errore_ordine = None
     try:
