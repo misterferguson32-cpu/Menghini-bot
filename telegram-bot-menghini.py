@@ -6,7 +6,7 @@ MENGHINI Bot per Telegram - DETTATURA CODICI CATALOGO - NUOVO FLUSSO
 NON mettere il token nel codice. Usa variabile d'ambiente BOT_TOKEN.
 """
 
-import os, csv, io, re, base64, logging, threading, http.server, socketserver
+import os, csv, io, re, base64, logging, threading, http.server, socketserver, difflib
 from datetime import datetime
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
 from telegram.error import Conflict
@@ -18,6 +18,7 @@ logger = logging.getLogger("menghini_bot")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "INSERISCI_IL_TUO_TOKEN_QUI")
 
 CATALOGO = {}
+PREZZI_LISTINO = {}   # codice -> prezzo listino (da catalogo.csv), fallback se non in NETTI
 CLIENTI = []
 NETTI = {}
 
@@ -34,6 +35,9 @@ def _load_catalogo(row):
     codice = (row.get("Codice") or "").strip().upper()
     if codice:
         CATALOGO[codice] = (row.get("Descrizione") or "").strip()
+        pr = (row.get("Prezzo") or "").strip()
+        if pr:
+            PREZZI_LISTINO[codice] = pr
 def _load_clienti(row):
     CLIENTI.append({
         "num": (row.get("NumCliente") or row.get("Codice") or "").strip(),
@@ -125,20 +129,42 @@ TASTIERA = ReplyKeyboardMarkup([
     [KeyboardButton("📦 Storico"), KeyboardButton("🗑️ Pulisci lista")],
 ], resize_keyboard=True)
 
-def normalizza_codice(q):
+# Cache per la corrispondenza fuzzy (codici senza trattini -> chiave originale)
+_CODICI_NODASH_CACHE = None
+
+def _get_codici_nodash():
+    global _CODICI_NODASH_CACHE
+    if _CODICI_NODASH_CACHE is None:
+        _CODICI_NODASH_CACHE = [(k.replace("-", ""), k) for k in list(CATALOGO.keys()) + list(NETTI.keys())]
+    return _CODICI_NODASH_CACHE
+
+def normalizza_codice(q, fuzzy=True):
     q = q.strip().upper().replace(" ", "")
     # Rimuovi anche i trattini dalla query per confronto uniforme
     q_no_dash = q.replace("-", "")
+    tutte = _get_codici_nodash()
     # Prima cerca corrispondenza esatta (senza trattini)
-    for k in list(CATALOGO.keys()) + list(NETTI.keys()):
-        if k.replace("-", "") == q_no_dash:
+    for k_nodash, k in tutte:
+        if k_nodash == q_no_dash:
             return k
     # Fallback: prova a scambiare U↔V (errore comune di trascrizione vocale/OCR)
     q_uv = q_no_dash.replace("U", "\x00").replace("V", "U").replace("\x00", "V")
     if q_uv != q_no_dash:
-        for k in list(CATALOGO.keys()) + list(NETTI.keys()):
-            if k.replace("-", "") == q_uv:
+        for k_nodash, k in tutte:
+            if k_nodash == q_uv:
                 return k
+    # Fallback fuzzy: corrispondenza approssimata (errori OCR/trascrizione,
+    # es. "SFMCBLC730BXJ" -> "SFMCBL730BXJ"). Solo per codici lunghi >= 7 caratteri
+    # per evitare falsi positivi su codici corti.
+    # Disattivabile (fuzzy=False) per i loop di combinazione token, dove si vuole
+    # la corrispondenza esatta della combinazione.
+    if fuzzy and len(q_no_dash) >= 7:
+        candidati = [kn for kn, _ in tutte]
+        vicini = difflib.get_close_matches(q_no_dash, candidati, n=1, cutoff=0.86)
+        if vicini:
+            for kn, k in tutte:
+                if kn == vicini[0]:
+                    return k
     return q
 
 # ========== RICERCA SEMANTICA NEL CATALOGO ==========
@@ -212,6 +238,10 @@ def calcola_totale_ordine(st):
             else:
                 fascia_usata = "Fascia 0"
                 prezzo_unitario = n.get("f0") or n.get("f1") or n.get("f2")
+        # Fallback: usa il prezzo listino da catalogo.csv se non in NETTI
+        if not prezzo_unitario and codice in PREZZI_LISTINO:
+            prezzo_unitario = PREZZI_LISTINO[codice]
+            fascia_usata = "Listino"
         desc = CATALOGO.get(codice, NETTI.get(codice, {}).get("desc", ""))
         importo = 0.0
         if prezzo_unitario:
@@ -319,6 +349,42 @@ def get_cliente_associato(user_id):
     mem = _carica_memoria()
     return mem["clienti_utente"].get(str(user_id))
 
+def _cerca_codice_tra_token(tokens, max_lun=5):
+    """Cerca un codice catalogo unendo token adiacenti.
+    Restituisce (codice_normalizzato, start_offset, lunghezza_usata) o (None, 0, 0).
+    start_offset è la posizione del primo token della combinazione all'interno
+    della lista 'tokens' passata.
+    Strategia: si scorre per POSIZIONE (dalla prima all'ultima) e per ogni
+    posizione si prova prima la corrispondenza ESATTA (dalla più lunga alla più
+    corta), poi la FUZZY. Così il codice che inizia al token corrente ha la
+    priorità (importante per estrai_multipli_codici) e i codici con typo
+    (es. "SFMCBLC 730B-XJ") vengono trovati via fuzzy prima di codici esatti
+    che iniziano più avanti.
+    Nella passata fuzzy si escludono le combinazioni che iniziano o finiscono
+    con un token numerico puro, per non consumare la quantità."""
+    n = len(tokens)
+    if n < 1:
+        return None, 0, 0
+    for i in range(n):
+        # 1) Corrispondenza esatta a questa posizione (dalla più lunga)
+        for lun in range(min(max_lun, n - i), 0, -1):
+            combo = "".join(tokens[i:i+lun])
+            cn = normalizza_codice(combo, fuzzy=False)
+            if cn in CATALOGO or cn in NETTI:
+                return cn, i, lun
+        # 2) Corrispondenza fuzzy a questa posizione (solo se il primo token non è un numero)
+        if tokens[i].lstrip('-').isdigit():
+            continue
+        for lun in range(min(max_lun, n - i), 1, -1):
+            # Salta se l'ultimo token è un numero puro (sarebbe la quantità)
+            if tokens[i+lun-1].lstrip('-').isdigit():
+                continue
+            combo = "".join(tokens[i:i+lun])
+            cn = normalizza_codice(combo, fuzzy=True)
+            if cn in CATALOGO or cn in NETTI:
+                return cn, i, lun
+    return None, 0, 0
+
 def estrai_codice_quantita(testo):
     """Estrae (codice, quantita) accettando vari formati:
     'CODICE 3', 'CODICE x3', '3 CODICE', 'CODICE 3 PZ', 'CODICE' (qta=1)."""
@@ -342,22 +408,14 @@ def estrai_codice_quantita(testo):
         elif codice is None:
             codice = tok
     # Seconda passata: se il codice non è nel catalogo, prova a unire token adiacenti
-    # (es. la trascrizione spezza "DCG418T2-QW" in "DCG 418 T2 QW")
+    # (es. la trascrizione spezza "DCG418T2-QW" in "DCG 418 T2 QW", o
+    # "SFMCBLC 730B-XJ" con un carattere di troppo -> SFMCBL730B-XJ via fuzzy)
     if codice:
         codice_norm = normalizza_codice(codice)
         if codice_norm not in CATALOGO and codice_norm not in NETTI:
-            # Prova combinazioni di 2-4 token consecutivi (inclusi quelli numerici,
-            # perché codici come "STA 53018 XJ" hanno numeri spezzati su più token)
-            for lun in range(2, min(5, len(tokens) + 1)):
-                for i in range(len(tokens) - lun + 1):
-                    combo = "".join(tokens[i:i+lun])
-                    combo_norm = normalizza_codice(combo)
-                    if combo_norm in CATALOGO or combo_norm in NETTI:
-                        codice = combo_norm
-                        break
-                else:
-                    continue
-                break
+            trovato, _start, _lun = _cerca_codice_tra_token(tokens, max_lun=5)
+            if trovato:
+                codice = trovato
     if codice is None:
         return None, qta
     return normalizza_codice(codice), qta
@@ -383,24 +441,17 @@ def estrai_multipli_codici(testo):
             # Numero isolato senza codice prima: salta
             i += 1
             continue
-        # Prova combinazioni di 1-4 token adiacenti per formare un codice
-        # (gestisce codici spezzati da spazi, es. "STA 53018 XJ" -> "STA53018XJ")
-        codice_trovato = None
-        lunghezza_usata = 0
-        for lun in range(1, min(5, len(tokens) - i + 1)):
-            combo = "".join(tokens[i:i+lun])
-            combo_norm = normalizza_codice(combo)
-            if combo_norm in CATALOGO or combo_norm in NETTI:
-                codice_trovato = combo_norm
-                lunghezza_usata = lun
-                break
+        # Prova combinazioni di token adiacenti per formare un codice
+        # (gestisce codici spezzati da spazi, es. "STA 53018 XJ" -> "STA53018-XJ",
+        #  o "SFMCBLC 730B-XJ" con typo -> "SFMCBL730B-XJ" via fuzzy)
+        codice_trovato, start_off, lunghezza_usata = _cerca_codice_tra_token(tokens[i:], max_lun=5)
         if codice_trovato is None:
             # Nessun codice riconoscibile: salta questo token
             i += 1
             continue
         # Controlla il token successivo per la quantità
         qta = 1
-        j = i + lunghezza_usata
+        j = i + start_off + lunghezza_usata
         if j < len(tokens) and tokens[j].lstrip('-').isdigit():
             n = int(tokens[j])
             if 0 < n <= 999:
@@ -501,6 +552,8 @@ async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE,
     if codice in NETTI:
         n = NETTI[codice]
         netto_txt = f"\n\n💶 Netti 3 fasce:\nFascia 0: {n['f0']}\nFascia 1: {n['f1']}\nFascia 2: {n['f2']}"
+    elif codice in PREZZI_LISTINO:
+        netto_txt = f"\n\n💶 Prezzo listino: {PREZZI_LISTINO[codice]}"
     else:
         netto_txt = "\n\n💶 Netto non presente nei Netti 3 Fasce per questo codice."
     st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta}
@@ -724,6 +777,8 @@ async def gestisci_domanda_catalogo(update: Update, context: ContextTypes.DEFAUL
         if in_netti:
             n = NETTI[cod]
             netto_txt = f"\n💶 Netti: F0={n['f0']} | F1={n['f1']} | F2={n['f2']}"
+        elif cod in PREZZI_LISTINO:
+            netto_txt = f"\n💶 Prezzo listino: {PREZZI_LISTINO[cod]}"
         await update.message.reply_text(
             f"🔍 Ho trovato:\n\n📦 *{cod}*\n{desc}{netto_txt}\n\n"
             f"Vuoi aggiungerlo alla lista?\n"
@@ -1580,15 +1635,9 @@ async def leggi_ordine_foto(update: Update):
             #    (gestisce codici spezzati da spazi, es. "PUNTA STA 53018 XJ MM. 6" -> STA53018-XJ)
             if not cod:
                 tok_desc = [t for t in re.split(r'[\s,;:.\-\/]+', desc.upper()) if t]
-                for lun in range(2, min(6, len(tok_desc) + 1)):
-                    for i in range(len(tok_desc) - lun + 1):
-                        combo = "".join(tok_desc[i:i+lun])
-                        combo_norm = normalizza_codice(combo)
-                        if combo_norm in CATALOGO or combo_norm in NETTI:
-                            cod = combo_norm
-                            break
-                    if cod:
-                        break
+                trovato, _so, _lu = _cerca_codice_tra_token(tok_desc, max_lun=6)
+                if trovato:
+                    cod = trovato
         # Valida il codice contro il catalogo: corregge U/V, trattini, ecc.
         # NON sovrascrive la descrizione: usa quella letta dalla foto.
         cod_corretto = None
