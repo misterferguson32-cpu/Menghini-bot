@@ -737,19 +737,13 @@ _CF_LICENSE_OK = False
 async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
     # Legge un'immagine con Llama 3.2 Vision su Cloudflare Workers AI.
     # Prova prima il modello vision principale, poi fallback su modelli alternativi.
-    global _CF_LICENSE_OK
     modelli = [
         os.getenv("CF_VISION_MODEL", "@cf/meta/llama-3.2-11b-vision-instruct"),
         "@cf/meta/llama-3.2-90b-vision-instruct",
     ]
     ultimo = None
     for model in modelli:
-        if not _CF_LICENSE_OK:
-            try:
-                await _cf_run(model, json={"prompt": "agree"})
-            except Exception:
-                pass
-            _CF_LICENSE_OK = True
+        logger.info(f"[_cf_leggi_foto] provo modello {model}")
         try:
             data = await _cf_run(model, json={
                 "messages": [{"role": "user", "content": [
@@ -757,14 +751,17 @@ async def _cf_leggi_foto(b64, prompt, max_tokens=1024):
                     {"type": "text", "text": prompt},
                 ]}],
                 "max_tokens": max_tokens,
-            })
+            }, timeout=90)
             res = data.get("result") or {}
             testo = (res.get("response") or res.get("text") or "").strip()
             if testo:
+                logger.info(f"[_cf_leggi_foto] risposta da {model}: {len(testo)} char")
                 return testo
             ultimo = "risposta vuota"
+            logger.warning(f"[_cf_leggi_foto] {model}: risposta vuota")
         except Exception as e:
             ultimo = str(e)[:200]
+            logger.warning(f"[_cf_leggi_foto] {model} fallito: {ultimo}")
             continue
     raise RuntimeError(ultimo or "lettura foto fallita")
 
@@ -876,7 +873,6 @@ async def _get_image_b64(update: Update, max_dim=1280, quality=80):
     # entro i limiti di Cloudflare Workers AI. Usa Pillow se disponibile,
     # altrimenti usa una risoluzione intermedia di Telegram.
     photos = update.message.photo
-    # Usa la foto più grande disponibile
     photo = photos[-1]
     f = await photo.get_file()
     raw = bytes(await f.download_as_bytearray())
@@ -894,6 +890,13 @@ async def _get_image_b64(update: Update, max_dim=1280, quality=80):
         raw = buf.getvalue()
     except ImportError:
         # Pillow non disponibile: usa una risoluzione più piccola di Telegram
+        if len(photos) >= 2:
+            photo = photos[-2]
+            f = await photo.get_file()
+            raw = bytes(await f.download_as_bytearray())
+    except Exception as e:
+        # Errore durante l'elaborazione con Pillow: usa l'immagine originale
+        logger.warning(f"_get_image_b64: errore Pillow, uso immagine originale: {e}")
         if len(photos) >= 2:
             photo = photos[-2]
             f = await photo.get_file()
@@ -1064,6 +1067,16 @@ async def leggi_ordine_foto(update: Update):
     return out
 
 async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    try:
+        await _gestisci_foto_impl(update, context)
+    except Exception as e:
+        logger.error(f"Errore imprevisto in gestisci_foto: {e}", exc_info=True)
+        await update.message.reply_text(
+            f"😵 Si è verificato un errore imprevisto.\nErrore: {str(e)[:400]}\n"
+            "Riprova con una foto più nitida o scrivimi i codici manualmente."
+        )
+
+async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
     st["ordine_foto"] = None
     st["foto_attesa"] = None
