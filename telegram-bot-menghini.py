@@ -127,9 +127,16 @@ TASTIERA = ReplyKeyboardMarkup([
 
 def normalizza_codice(q):
     q = q.strip().upper().replace(" ", "")
+    # Prima cerca corrispondenza esatta (senza trattini)
     for k in list(CATALOGO.keys()) + list(NETTI.keys()):
         if k.replace("-", "") == q:
             return k
+    # Fallback: prova a scambiare U↔V (errore comune di trascrizione vocale/OCR)
+    q_uv = q.replace("U", "\x00").replace("V", "U").replace("\x00", "V")
+    if q_uv != q:
+        for k in list(CATALOGO.keys()) + list(NETTI.keys()):
+            if k.replace("-", "") == q_uv:
+                return k
     return q
 
 def estrai_codice_quantita(testo):
@@ -704,6 +711,7 @@ async def _cf_trascrivi(raw):
     initial_prompt = (
         "Ordine di acquisto in italiano. "
         "Codici prodotto alfanumerici tipo DCG418T2-QW, DCD996P3-QW, D25133K-QS. "
+        "Distinguere bene la lettera U dalla lettera V nei codici. "
         "Quantità come numeri o parole: tre, due, cinque, uno."
     )
     ultimo = None
@@ -913,6 +921,7 @@ async def leggi_foglio_foto(update: Update):
         "spesso con lettere e numeri separati da trattino) e una QUANTITÀ (numero intero di pezzi, "
         "spesso scritto come cifra o parola: 1, 2, 3, uno, due, tre). "
         "Effettua una lettura OCR accurata del testo scritto a mano. "
+        "Distinguere bene la lettera U dalla lettera V nei codici. "
         "Rispondi SOLO con un array JSON, senza altro testo, nel formato: "
         '[{"codice": "DCG418T2-QW", "quantita": 3}]. '
         "Se una quantità non è indicata usa 1. Ignora intestazioni e righe non di prodotto. "
@@ -989,6 +998,7 @@ async def leggi_ordine_foto(update: Update):
         "PREZZO UNITARIO (numero, es. 86,87000 oppure 0), SCONTI (es. '35,0 15,0' oppure vuoto), "
         "CONSEGNA (data, es. 01/12/2026). "
         "Effettua una lettura OCR accurata di OGNI riga della tabella, rispettando le colonne. "
+        "Distinguere bene la lettera U dalla lettera V nei codici. "
         "Rispondi SOLO con un array JSON, senza altro testo, nel formato: "
         '[{"riga": "10", "codice": "", "descrizione": ".VALIGETTA DWST83342-1", "um": "NR", '
         '"quantita": "1,0", "prezzo_unitario": "0", "sconti": "", "consegna": "01/12/2026"}]. '
