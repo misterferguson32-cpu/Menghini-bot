@@ -1146,17 +1146,13 @@ async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE,
         ws.append(["Codice cliente:", st["cliente"]["num"]])
     ws.append(["Data ordine:", oggi])
     ws.append([])
-    ws.append(["R.", "Codice", "Descrizione", "U.M.", "Quantità", "Prezzo unitario", "Sconti", "Consegna"])
+    ws.append(["Codice", "Quantità"])
     for r in righe:
         qta = r["quantita"]
         # Intero se non ha decimali
         if float(qta).is_integer():
             qta = int(qta)
-        prezzo = r["prezzo_unitario"]
-        ws.append([
-            r["riga"], r["codice"], r["descrizione"], r["um"],
-            qta, prezzo, r["sconti"], r["consegna"],
-        ])
+        ws.append([r["codice"], qta])
     # Blocca le righe di intestazione (intestazione tabella = riga 5)
     ws.freeze_panes = "A6"
     _autofit_columns(ws)
