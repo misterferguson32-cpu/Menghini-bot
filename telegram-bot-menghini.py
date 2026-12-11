@@ -154,10 +154,15 @@ def normalizza_codice(q, fuzzy=True):
             if k_nodash == q_uv:
                 return k
     # Fallback suffisso regionale: se il codice è stato scritto senza suffisso
-    # (es. "DCS386H2T" invece di "DCS386H2T-QW") o con suffisso sbagliato, cerca
-    # nel catalogo una variante con la stessa base (parte prima dell'ultimo trattino).
+    # (es. "DCS386H2T" invece di "DCS386H2T-QW") o con suffisso sbagliato di sole
+    # lettere (es. "DCS386H2T-QZ"), cerca nel catalogo una variante con la stessa
+    # base (parte prima dell'ultimo trattino). Si escludono i suffissi con numeri
+    # per evitare di consumare la quantità attaccata (es. "DCG405P2-QW3" non deve
+    # matchare "DCG405P2-QW" perdendo il "3").
     base = q.rsplit("-", 1)[0] if "-" in q else q
-    if len(base) >= 6 and any(ch.isdigit() for ch in base):
+    suffisso_query = q.rsplit("-", 1)[1] if "-" in q else ""
+    suffisso_valido = (not suffisso_query) or suffisso_query.isalpha()
+    if suffisso_valido and len(base) >= 6 and any(ch.isdigit() for ch in base):
         candidati_suff = []
         for _, k in tutte:
             if "-" in k and k.rsplit("-", 1)[0] == base:
@@ -451,8 +456,9 @@ _PATTERN_CODICE = re.compile(
 )
 
 def _sembra_codice(tok):
-    """Restituisce True se il token assomiglia a un codice prodotto."""
-    return bool(_PATTERN_CODICE.match(tok))
+    """Restituisce True se il token assomiglia a un codice prodotto.
+    Richiede almeno un numero per evitare falsi positivi su parole come 'STAI'."""
+    return bool(_PATTERN_CODICE.match(tok)) and any(ch.isdigit() for ch in tok)
 
 def estrai_multipli_codici(testo):
     """Estrae una lista di (codice, quantita) da un messaggio con più codici.
@@ -1014,6 +1020,58 @@ async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE,
         caption=f"✅ Excel ordine pronto - {len(righe)} righe\nCliente: {cliente_info}\nData: {oggi}",
         parse_mode="Markdown")
 
+def _aggiungi_codici_a_ordine_anteprima(st, testo):
+    """Estrae codici dal testo e li aggiunge all'anteprima ordine (ordine_foto).
+    Restituisce la lista dei codici aggiunti (lista di tuple (codice, qta)),
+    oppure lista vuota se nessun codice valido è stato trovato."""
+    multipli = estrai_multipli_codici(testo)
+    if not multipli:
+        return []
+    ultimi = 0
+    for r in st["ordine_foto"]:
+        try:
+            ultimi = max(ultimi, int(r["riga"]))
+        except Exception:
+            pass
+    aggiunti = []
+    for cod, qta in multipli:
+        desc = CATALOGO.get(cod) or NETTI.get(cod, {}).get("desc", "")
+        prezzo = ""
+        if cod in NETTI:
+            prezzo = NETTI[cod].get("f0") or ""
+        elif cod in PREZZI_LISTINO:
+            prezzo = PREZZI_LISTINO[cod]
+        ultimi += 1
+        st["ordine_foto"].append({
+            "riga": str(ultimi),
+            "codice": cod,
+            "descrizione": desc,
+            "um": "PZ",
+            "quantita": qta,
+            "prezzo_unitario": prezzo,
+            "sconti": "",
+            "consegna": "",
+        })
+        aggiunti.append((cod, qta))
+    return aggiunti
+
+def _aggiungi_codici_a_foto_attesa(st, testo):
+    """Estrae codici dal testo e li aggiunge all'anteprima foto (foto_attesa).
+    Restituisce la lista dei nuovi elementi aggiunti."""
+    multipli = estrai_multipli_codici(testo)
+    if not multipli:
+        return []
+    nuovi = []
+    for cod, qta in multipli:
+        trovato = cod in CATALOGO or cod in NETTI
+        desc = ""
+        if trovato:
+            desc = CATALOGO.get(cod) or NETTI.get(cod, {}).get("desc", "")
+        el = {"codice": cod, "qta": qta, "trovato": trovato, "letto": cod, "desc": desc}
+        st["foto_attesa"].append(el)
+        nuovi.append(el)
+    return nuovi
+
 async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     testo = (update.message.text or "").strip()
     if not testo:
@@ -1036,6 +1094,28 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             st["ordine_foto"] = None
             await update.message.reply_text("Ok, ordine annullato. Nessun file generato.")
             return
+        # Se non è OK/ANNULLA, prova a interpretare come codici da aggiungere a mano
+        codici_aggiunti = _aggiungi_codici_a_ordine_anteprima(st, testo)
+        if codici_aggiunti:
+            # Mostra anteprima aggiornata
+            righe_txt = []
+            for r in st["ordine_foto"]:
+                cod = r["codice"] or "—"
+                in_catalogo = cod in CATALOGO or cod in NETTI
+                marker = "✅" if in_catalogo else "❓"
+                qta = r["quantita"]
+                if float(qta).is_integer():
+                    qta = int(qta)
+                riga = f"• `{r['riga']}` {marker} `{cod}` | x{qta}"
+                if r["descrizione"]:
+                    riga += f"\n  {r['descrizione'][:70]}"
+                righe_txt.append(riga)
+            txt = f"✅ Aggiunti {len(codici_aggiunti)} codici a mano.\n\n📋 *Anteprima ordine aggiornata:*\n" + "\n".join(righe_txt)
+            txt += f"\n\nTotale: {len(st['ordine_foto'])} righe."
+            txt += "\nRispondi *OK* per generare l'Excel, scrivi altri codici per aggiungerli, oppure *ANNULLA*."
+            await update.message.reply_text(txt, parse_mode="Markdown")
+            return
+        # Testo non riconosciuto come codici
         st["ordine_foto"] = None  # altro testo: prosegui con il flusso normale
     # Conferma della lettura foto (anteprima in attesa)
     if st.get("foto_attesa"):
@@ -1057,6 +1137,22 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if t in ["ANNULLA", "NO", "CANCELLA"]:
             st["foto_attesa"] = None
             await update.message.reply_text("Ok, lettura foto annullata. Nessuna riga aggiunta.")
+            return
+        # Se non è OK/ANNULLA, prova a interpretare come codici da aggiungere a mano
+        nuovi = _aggiungi_codici_a_foto_attesa(st, testo)
+        if nuovi:
+            righe_txt = []
+            for p in st["foto_attesa"]:
+                if p["trovato"]:
+                    righe_txt.append(f"• ✅ `{p['codice']}` x {p['qta']}" + (f" - {p['desc'][:45]}" if p["desc"] else ""))
+                else:
+                    righe_txt.append(f"• ❓ `{p['letto']}` x {p['qta']} (non trovato, letto: {p['letto']})")
+            ok = [p for p in st["foto_attesa"] if p["trovato"]]
+            ko = [p for p in st["foto_attesa"] if not p["trovato"]]
+            txt = f"✅ Aggiunti {len(nuovi)} codici a mano.\n\n📷 *Anteprima aggiornata:*\n" + "\n".join(righe_txt)
+            txt += f"\n\n{len(ok)} validi" + (f", {len(ko)} da verificare" if ko else "") + "."
+            txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), scrivi altri codici per aggiungerli, oppure *ANNULLA*."
+            await update.message.reply_text(txt, parse_mode="Markdown")
             return
         st["foto_attesa"] = None  # altro testo: prosegui con il flusso normale
     # Comandi di modifica/rimozione righe lista
@@ -1818,7 +1914,7 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
             righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
         txt = "📋 *Ho letto un ordine dalla foto:*\n" + "\n".join(righe_txt)
         txt += f"\n\nTotale: {len(righe_ordine)} righe | ✅ {trovati} codici nel catalogo."
-        txt += "\nRispondi *OK* per generare l'Excel ordine, oppure *ANNULLA*."
+        txt += "\nRispondi *OK* per generare l'Excel ordine, scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
         await update.message.reply_text(txt, parse_mode="Markdown")
         return
     # 2) Fallback: foglio scritto a mano (codice + quantità)
@@ -1858,7 +1954,7 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
             righe_txt.append(f"• ❓ `{p['letto']}` x {p['qta']} (non trovato, letto: {p['letto']})")
     txt = "📷 *Ho letto dalla foto:*\n" + "\n".join(righe_txt)
     txt += f"\n\n{len(ok)} validi" + (f", {len(ko)} da verificare" if ko else "") + "."
-    txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), oppure *ANNULLA*."
+    txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
     await update.message.reply_text(txt, parse_mode="Markdown")
 
 async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE):
