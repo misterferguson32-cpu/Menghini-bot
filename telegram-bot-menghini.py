@@ -753,6 +753,7 @@ async def lista_utenti(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ws.append(["Codice Cliente", "Nome Cliente", "Località", "Indirizzo", "Sales Office"])
     for c in CLIENTI:
         ws.append([c["num"], c["nome"], c["localita"], c["indirizzo"], c["office"]])
+    _autofit_columns(ws)
     buf = io.BytesIO(); wb.save(buf); buf.seek(0)
     await update.message.reply_document(document=buf, filename="Lista_Utenti_Codici_Nomi.xlsx", caption=f"Lista utenti completa - {len(CLIENTI)} utenti con codici e nomi")
 
@@ -925,6 +926,22 @@ async def svuota_lista(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st["ordine_foto"] = None
     await update.message.reply_text("🗑️ Lista svuotata completamente. Puoi ripartire da zero.")
 
+def _autofit_columns(ws, min_width=10, max_width=60):
+    """Imposta la larghezza di ogni colonna in base al contenuto più lungo.
+    Utile per far vedere l'intero codice/descrizione senza dover allargare
+    manualmente, specialmente su iPhone."""
+    from openpyxl.utils import get_column_letter
+    for col_idx, column_cells in enumerate(ws.columns, start=1):
+        max_len = 0
+        for cell in column_cells:
+            if cell.value is not None:
+                # considera la riga più lunga se il valore contiene a capo
+                line_len = max(len(line) for line in str(cell.value).split('\n'))
+                if line_len > max_len:
+                    max_len = line_len
+        width = min(max(max_len + 2, min_width), max_width)
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
+
 async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
     if not st["lista"]:
@@ -941,6 +958,9 @@ async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ws.append(["Codice", "Quantità"])
     for c, q in st["lista"]:
         ws.append([c, q])
+    # Blocca le righe di intestazione (intestazione tabella = riga 5)
+    ws.freeze_panes = "A6"
+    _autofit_columns(ws)
     buf = io.BytesIO(); wb.save(buf); buf.seek(0)
     if st["cliente"]:
         nome = f"Ordine_{st['cliente']['nome'].replace(' ', '_')}_{oggi}.xlsx"
@@ -980,6 +1000,9 @@ async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE,
             r["riga"], r["codice"], r["descrizione"], r["um"],
             qta, prezzo, r["sconti"], r["consegna"],
         ])
+    # Blocca le righe di intestazione (intestazione tabella = riga 5)
+    ws.freeze_panes = "A6"
+    _autofit_columns(ws)
     buf = io.BytesIO(); wb.save(buf); buf.seek(0)
     if st["cliente"]:
         nome = f"Ordine_{st['cliente']['nome'].replace(' ', '_')}_{oggi}.xlsx"
