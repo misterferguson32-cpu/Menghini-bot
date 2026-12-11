@@ -243,7 +243,7 @@ def calcola_totale_ordine(st):
     Restituisce (totale, dettagli) dove dettagli è una lista di dict."""
     totale = 0.0
     dettagli = []
-    for codice, qta in st["lista"]:
+    for codice, qta, costo in st["lista"]:
         prezzo_unitario = None
         fascia_usata = None
         if codice in NETTI:
@@ -320,7 +320,7 @@ def salva_ordine_memoria(cliente, lista):
     if not key:
         return
     oggi = datetime.now().strftime("%Y-%m-%d %H:%M")
-    codici = [{"codice": c, "quantita": q} for c, q in lista]
+    codici = [{"codice": c, "quantita": q, "costo": costo} for c, q, costo in lista]
     if key not in mem["ordini"]:
         mem["ordini"][key] = []
     mem["ordini"][key].append({"data": oggi, "articoli": codici})
@@ -411,29 +411,60 @@ def _cerca_codice_tra_token(tokens, max_lun=5):
     return None, 0, 0
 
 def estrai_codice_quantita(testo):
-    """Estrae (codice, quantita) accettando vari formati:
-    'CODICE 3', 'CODICE x3', '3 CODICE', 'CODICE 3 PZ', 'CODICE' (qta=1)."""
+    """Estrae (codice, quantita, costo) accettando vari formati:
+    'CODICE 3', 'CODICE x3', '3 CODICE', 'CODICE 3 PZ', 'CODICE' (qta=1).
+    Costo opzionale dopo la quantita: 'CODICE 3 FOC' o 'CODICE 3 80'."""
     t = testo.upper().strip()
     # Correzione errori comuni di trascrizione vocale
     t = t.replace("À", "A").replace("È", "E").replace("É", "E")
     t = t.replace("Ì", "I").replace("Ò", "O").replace("Ù", "U")
     # Codice STANLEY numerico spezzato da spazi: '0 30 697' -> '0-30-697'
     t = re.sub(r'\b(\d)\s+(\d{2})\s+(\d{3})\b', r'\1-\2-\3', t)
+    # Converti decimali con virgola in punto (es. "150,50" -> "150.50") prima del tokenizing
+    t = re.sub(r'(\d),(\d{1,2})\b', r'\1.\2', t)
     # 'x3' / 'x 3' -> ' 3 '
     t = re.sub(r'\bX\s*(\d{1,3})\b', r' \1 ', t)
     # '3 PZ' / '3 PEZZI' / '3 QT' / '3 QUANTITA' -> ' 3 '
     t = re.sub(r'\b(\d{1,3})\s*(PZ|PEZZI|PEZ|QT|QTA|QUANTITA)\b', r' \1 ', t)
     qta = 1
     codice = None
+    costo = None
+    cod_idx = -1
     tokens = [tok.strip() for tok in re.split(r'[\s,;:]+', t) if tok.strip()]
-    # Prima passata: cerca un token che assomiglia a un codice prodotto
-    for tok in tokens:
-        if tok.lstrip('-').isdigit():
-            n = int(tok)
+    # Cerca il primo token che non è un numero: sarà il codice (ancora per la posizione)
+    for i, tok in enumerate(tokens):
+        if not tok.lstrip('-').isdigit() and codice is None:
+            codice = tok
+            cod_idx = i
+            break
+    # Quantità: cerca prima subito DOPO il codice, poi PRIMA (formato '3 CODICE')
+    if codice is not None:
+        dopo = cod_idx + 1
+        if dopo < len(tokens) and tokens[dopo].lstrip('-').isdigit():
+            n = int(tokens[dopo])
             if 0 < n <= 999:
                 qta = n
-        elif codice is None:
-            codice = tok
+                # Costo: token subito dopo la quantità (formato CODICE QTA COSTO)
+                c_idx = dopo + 1
+                if c_idx < len(tokens):
+                    costo = _leggi_costo(tokens[c_idx])
+        else:
+            prima = cod_idx - 1
+            if prima >= 0 and tokens[prima].lstrip('-').isdigit():
+                n = int(tokens[prima])
+                if 0 < n <= 999:
+                    qta = n
+    # Fallback: se non abbiamo trovato un codice non-numerico, riprova la scansione
+    # completa (mantiene compatibilità con casi in cui il codice contiene solo cifre
+    # o è formattato in modo particolare)
+    if codice is None:
+        for tok in tokens:
+            if tok.lstrip('-').isdigit():
+                n = int(tok)
+                if 0 < n <= 999:
+                    qta = n
+            elif codice is None:
+                codice = tok
     # Seconda passata: se il codice non è nel catalogo, prova a unire token adiacenti
     # (es. la trascrizione spezza "DCG418T2-QW" in "DCG 418 T2 QW", o
     # "SFMCBLC 730B-XJ" con un carattere di troppo -> SFMCBL730B-XJ via fuzzy)
@@ -444,8 +475,8 @@ def estrai_codice_quantita(testo):
             if trovato:
                 codice = trovato
     if codice is None:
-        return None, qta
-    return normalizza_codice(codice), qta
+        return None, qta, costo
+    return normalizza_codice(codice), qta, costo
 
 # Pattern per riconoscere token che sembrano codici prodotto
 # (DEWALT, STANLEY, USAG, ecc.) anche se non presenti nel catalogo
@@ -463,6 +494,17 @@ def _sembra_codice(tok):
     Richiede almeno un numero per evitare falsi positivi su parole come 'STAI'."""
     return bool(_PATTERN_CODICE.match(tok)) and any(ch.isdigit() for ch in tok)
 
+def _leggi_costo(tok):
+    """Se il token è un costo (parola FOC/free o un numero), lo restituisce.
+    'FOC' rimane stringa, i numeri diventano float. Altrimenti None."""
+    t = tok.strip().upper()
+    if t in ("FOC", "FREE", "GRATIS", "OMAGGIO", "OMAG", "GRATUITO"):
+        return "FOC"
+    m = re.match(r'^(\d+(?:[.,]\d+)?)$', t)
+    if m:
+        return float(m.group(1).replace(",", "."))
+    return None
+
 def estrai_multipli_codici(testo):
     """Estrae una lista di (codice, quantita) da un messaggio con più codici.
     Esempio: 'DT9445-QZ 1 DCE530N-XJ 1 DCD708D2T-QW 1'
@@ -473,6 +515,8 @@ def estrai_multipli_codici(testo):
     t = t.replace("Ì", "I").replace("Ò", "O").replace("Ù", "U")
     # Codice STANLEY numerico spezzato da spazi: '0 30 697' -> '0-30-697'
     t = re.sub(r'\b(\d)\s+(\d{2})\s+(\d{3})\b', r'\1-\2-\3', t)
+    # Converti decimali con virgola in punto (es. "150,50" -> "150.50") prima del tokenizing
+    t = re.sub(r'(\d),(\d{1,2})\b', r'\1.\2', t)
     # 'x3' / 'x 3' -> ' 3 '
     t = re.sub(r'\bX\s*(\d{1,3})\b', r' \1 ', t)
     # '3 PZ' / '3 PEZZI' -> ' 3 '
@@ -513,13 +557,19 @@ def estrai_multipli_codici(testo):
             # lista (con quantità dal token successivo) così compare nell'Excel.
             if _sembra_codice(tok):
                 qta = 1
+                costo = None
                 j = i + 1
                 if j < len(tokens) and tokens[j].lstrip('-').isdigit():
                     n = int(tokens[j])
                     if 0 < n <= 999:
                         qta = n
                         j += 1
-                risultato.append((tok, qta))
+                        if j < len(tokens):
+                            c = _leggi_costo(tokens[j])
+                            if c is not None:
+                                costo = c
+                                j += 1
+                risultato.append((tok, qta, costo))
                 i = j
                 continue
             # Token non riconoscibile: salta
@@ -527,13 +577,19 @@ def estrai_multipli_codici(testo):
             continue
         # Controlla il token successivo per la quantità
         qta = 1
+        costo = None
         j = i + start_off + lunghezza_usata
         if j < len(tokens) and tokens[j].lstrip('-').isdigit():
             n = int(tokens[j])
             if 0 < n <= 999:
                 qta = n
                 j += 1
-        risultato.append((codice_trovato, qta))
+                if j < len(tokens):
+                    c = _leggi_costo(tokens[j])
+                    if c is not None:
+                        costo = c
+                        j += 1
+        risultato.append((codice_trovato, qta, costo))
         i = j
     return risultato
 
@@ -564,8 +620,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "2️⃣ Ti dico cos'è + i 3 netti e ti chiedo conferma\n"
         "3️⃣ Rispondi `SI` (usa la quantità proposta), `SI 5` per cambiarla, oppure `NO`\n"
         "4️⃣ Ripeti per ogni articolo\n"
-        "5️⃣ Alla fine tocca 📥 *Excel* per il file (2 colonne: Codice, Quantità)\n\n"
+        "5️⃣ Alla fine tocca 📥 *Excel* per il file (3 colonne: Codice, Quantità, Costo)\n\n"
         "Formati quantità: `CODICE 3`, `CODICE x3`, `3 CODICE`.\n"
+        "💶 Costo opzionale dopo la quantità: `CODICE 3 FOC` (gratis) o `CODICE 3 80` (costo 80).\n"
         "📷 Puoi anche mandare la FOTO di un foglio scritto a mano (codici + quantità): li leggo e te li faccio confermare con `OK`.\n"
         "📋 Mandami la FOTO di una tabella/ordine stampato: leggo tutte le colonne (codice, descrizione, quantità, prezzo, sconti, consegna) e genero direttamente l'Excel ordine con `OK`.\n\n"
         "*Funzionalità intelligenti:*\n"
@@ -611,15 +668,16 @@ async def diagnostica(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(testo)
 
 # --- NUOVO: mostra info + netti e chiede conferma ---
-async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE, codice_raw: str, qta_proposta: int = 1):
+async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE, codice_raw: str, qta_proposta: int = 1, costo_proposta=None):
     codice = normalizza_codice(codice_raw)
     st = get_state(context)
+    costo_txt = f"\n💰 Costo proposto: {costo_proposta}" if costo_proposta not in (None, "") else ""
     if codice not in CATALOGO and codice not in NETTI:
         # Codice non in catalogo: chiedi quanti pezzi, poi aggiungi
-        st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta, "non_trovato": True}
+        st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta, "costo_proposta": costo_proposta, "non_trovato": True}
         await update.message.reply_text(
             f"⚠️ Codice *{codice}* non nel catalogo.\n\n"
-            f"Quanti pezzi vuoi aggiungere?\n"
+            f"Quanti pezzi vuoi aggiungere?{costo_txt}\n"
             f"Rispondi con un numero (es. *3*), oppure *SI* per aggiungerne {qta_proposta}, oppure *NO* per annullare.",
             parse_mode="Markdown")
         return
@@ -632,9 +690,9 @@ async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE,
         netto_txt = f"\n\n💶 Prezzo listino: {PREZZI_LISTINO[codice]}"
     else:
         netto_txt = "\n\n💶 Netto non presente nei Netti 3 Fasce per questo codice."
-    st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta}
+    st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta, "costo_proposta": costo_proposta}
     await update.message.reply_text(
-        f"📦 *{codice}*\n{desc}{netto_txt}\n\n"
+        f"📦 *{codice}*\n{desc}{netto_txt}{costo_txt}\n\n"
         f"Vuoi aggiungere alla lista?\n"
         f"Quantità proposta: {qta_proposta}\n"
         f"Rispondi: *SI {qta_proposta}* per aggiungere {qta_proposta} pezzi, oppure *SI 5* per 5 pezzi, oppure *NO* per non aggiungere.",
@@ -648,7 +706,7 @@ async def _prossima_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if coda:
         prossimo = coda.pop(0)
         st["in_attesa"] = prossimo
-        await mostra_info_codice(update, context, prossimo["codice"], prossimo["qta_proposta"])
+        await mostra_info_codice(update, context, prossimo["codice"], prossimo["qta_proposta"], prossimo.get("costo_proposta"))
         return True
     st["in_attesa"] = None
     return False
@@ -671,19 +729,22 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
     if m:
         qta = int(m.group(2)) if m.group(2) else attesa["qta_proposta"]
         cod = attesa["codice"]
+        costo = attesa.get("costo_proposta")
         # Verifica se il codice è già nella lista (avviso doppione)
         gia_presente = False
         qta_precedente = 0
-        for i, (c, q) in enumerate(st["lista"]):
+        for i, (c, q, co) in enumerate(st["lista"]):
             if c == cod:
                 gia_presente = True
                 qta_precedente = q
-                st["lista"][i] = (c, q + qta)
+                st["lista"][i] = (c, q + qta, co)
                 break
         else:
-            st["lista"].append((cod, qta))
+            st["lista"].append((cod, qta, costo))
         st["in_attesa"] = None
         msg = f"✅ Aggiunto: *{cod}* x {qta}"
+        if costo not in (None, ""):
+            msg += f" - costo: {costo}"
         if gia_presente:
             msg += f"\n⚠️ Codice già presente: aggiornata quantità da {qta_precedente} a {qta_precedente + qta}"
         # Avviso se il codice non è nel catalogo
@@ -697,18 +758,21 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
     if re.match(r'^\d+$', t):
         qta = int(t)
         cod = attesa["codice"]
+        costo = attesa.get("costo_proposta")
         gia_presente = False
         qta_precedente = 0
-        for i, (c, q) in enumerate(st["lista"]):
+        for i, (c, q, co) in enumerate(st["lista"]):
             if c == cod:
                 gia_presente = True
                 qta_precedente = q
-                st["lista"][i] = (c, q + qta)
+                st["lista"][i] = (c, q + qta, co)
                 break
         else:
-            st["lista"].append((cod, qta))
+            st["lista"].append((cod, qta, costo))
         st["in_attesa"] = None
         msg = f"✅ Aggiunto: *{cod}* x {qta}"
+        if costo not in (None, ""):
+            msg += f" - costo: {costo}"
         if gia_presente:
             msg += f"\n⚠️ Codice già presente: aggiornata quantità da {qta_precedente} a {qta_precedente + qta}"
         if cod not in CATALOGO and cod not in NETTI:
@@ -724,9 +788,9 @@ async def cerca_codice(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if testo == "🔍 Cerca codice":
         await update.message.reply_text("Scrivimi il codice. Es. DCG418T2-QW")
         return
-    codice, qta = estrai_codice_quantita(testo)
+    codice, qta, costo = estrai_codice_quantita(testo)
     if codice:
-        await mostra_info_codice(update, context, codice, qta)
+        await mostra_info_codice(update, context, codice, qta, costo)
     else:
         await update.message.reply_text("Scrivimi il codice. Es. DCG418T2-QW")
 
@@ -761,9 +825,9 @@ async def netto(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if testo == "💶 Netto 3 fasce":
         await update.message.reply_text("Scrivimi il codice per il netto. Es. DCG418T2-QW")
         return
-    codice, qta = estrai_codice_quantita(testo)
+    codice, qta, costo = estrai_codice_quantita(testo)
     if codice:
-        await mostra_info_codice(update, context, codice, qta)
+        await mostra_info_codice(update, context, codice, qta, costo)
 
 async def lista_utenti(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Mostra utenti con codici e nomi - primi 20 + invito a cercare
@@ -822,7 +886,10 @@ async def mostra_lista(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text("Lista vuota. Metti un codice per iniziare.")
         return
     cliente_txt = f"Cliente: {st['cliente']['nome']} (Cod. {st['cliente']['num']})\n\n" if st["cliente"] else ""
-    righe = "\n".join([f"{i+1}. `{c}` x {q}" for i, (c, q) in enumerate(st["lista"])])
+    righe = "\n".join([
+        f"{i+1}. `{c}` x {q}" + (f" - costo: {costo}" if costo not in (None, "") else "")
+        for i, (c, q, costo) in enumerate(st["lista"])
+    ])
     txt = cliente_txt + "📋 Lista:\n" + righe + "\n\nPer modificare una riga: `modifica 2 NUOVO_CODICE 5`\nPer rimuovere una riga: `rimuovi 2`\nPer annullare l'ultima: `annulla`"
     await update.message.reply_text(txt, parse_mode="Markdown")
 
@@ -915,7 +982,7 @@ async def rimuovi_riga(update: Update, context: ContextTypes.DEFAULT_TYPE, num_r
     if num_riga < 1 or num_riga > len(st["lista"]):
         await update.message.reply_text(f"Numero riga non valido. Ci sono {len(st['lista'])} righe.")
         return
-    codice, qta = st["lista"][num_riga - 1]
+    codice, qta, costo = st["lista"][num_riga - 1]
     del st["lista"][num_riga - 1]
     await update.message.reply_text(f"🗑️ Rimossa riga {num_riga}: `{codice}` x {qta}\n\nRimaste {len(st['lista'])} righe.", parse_mode="Markdown")
 
@@ -927,10 +994,10 @@ async def modifica_riga(update: Update, context: ContextTypes.DEFAULT_TYPE, num_
     if num_riga < 1 or num_riga > len(st["lista"]):
         await update.message.reply_text(f"Numero riga non valido. Ci sono {len(st['lista'])} righe.")
         return
-    vecchio_codice, vecchia_qta = st["lista"][num_riga - 1]
+    vecchio_codice, vecchia_qta, vecchio_costo = st["lista"][num_riga - 1]
     codice = normalizza_codice(nuovo_codice) if nuovo_codice else vecchio_codice
     qta = nuova_qta if nuova_qta is not None else vecchia_qta
-    st["lista"][num_riga - 1] = (codice, qta)
+    st["lista"][num_riga - 1] = (codice, qta, vecchio_costo)
     await update.message.reply_text(
         f"✏️ Riga {num_riga} modificata:\n"
         f"Prima: `{vecchio_codice}` x {vecchia_qta}\n"
@@ -942,7 +1009,7 @@ async def annulla_ultima(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not st["lista"]:
         await update.message.reply_text("Lista vuota.")
         return
-    codice, qta = st["lista"].pop()
+    codice, qta, costo = st["lista"].pop()
     await update.message.reply_text(f"↩️ Annullata ultima riga: `{codice}` x {qta}\n\nRimaste {len(st['lista'])} righe.", parse_mode="Markdown")
 
 async def svuota_lista(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -982,9 +1049,9 @@ async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ws.append(["Codice cliente:", st["cliente"]["num"]])
     ws.append(["Data ordine:", oggi])
     ws.append([])  # riga vuota di separazione
-    ws.append(["Codice", "Quantità"])
-    for c, q in st["lista"]:
-        ws.append([c, q])
+    ws.append(["Codice", "Quantità", "Costo"])
+    for c, q, costo in st["lista"]:
+        ws.append([c, q, costo if costo not in (None, "") else ""])
     # Blocca le righe di intestazione (intestazione tabella = riga 5)
     ws.freeze_panes = "A6"
     _autofit_columns(ws)
@@ -1055,7 +1122,7 @@ def _aggiungi_codici_a_ordine_anteprima(st, testo):
         except Exception:
             pass
     aggiunti = []
-    for cod, qta in multipli:
+    for cod, qta, costo in multipli:
         desc = CATALOGO.get(cod) or NETTI.get(cod, {}).get("desc", "")
         prezzo = ""
         if cod in NETTI:
@@ -1083,7 +1150,7 @@ def _aggiungi_codici_a_foto_attesa(st, testo):
     if not multipli:
         return []
     nuovi = []
-    for cod, qta in multipli:
+    for cod, qta, costo in multipli:
         trovato = cod in CATALOGO or cod in NETTI
         desc = ""
         if trovato:
@@ -1146,11 +1213,11 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             for p in st["foto_attesa"]:
                 if not p["trovato"]:
                     continue
-                for i, (c, q) in enumerate(st["lista"]):
+                for i, (c, q, co) in enumerate(st["lista"]):
                     if c == p["codice"]:
-                        st["lista"][i] = (c, q + p["qta"]); break
+                        st["lista"][i] = (c, q + p["qta"], co); break
                 else:
-                    st["lista"].append((p["codice"], p["qta"]))
+                    st["lista"].append((p["codice"], p["qta"], None))
                 aggiunti += 1
             st["foto_attesa"] = None
             await update.message.reply_text(f"✅ Aggiunte {aggiunti} righe dalla foto.\nTotale lista: {len(st['lista'])} righe. Tocca 📥 Excel per il file.", parse_mode="Markdown")
@@ -1245,26 +1312,29 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             # i non riconosciuti vanno messi in coda e chiesti uno per uno.
             st = get_state(context)
             st["coda_conferme"] = []  # azzera eventuali code precedenti
-            riconosciuti = [(c, q) for c, q in multipli if c in CATALOGO or c in NETTI]
-            non_riconosciuti = [(c, q) for c, q in multipli if c not in CATALOGO and c not in NETTI]
+            riconosciuti = [(c, q, co) for c, q, co in multipli if c in CATALOGO or c in NETTI]
+            non_riconosciuti = [(c, q, co) for c, q, co in multipli if c not in CATALOGO and c not in NETTI]
             aggiunti = []
-            for cod, qta in riconosciuti:
+            for cod, qta, costo in riconosciuti:
                 trovato = False
-                for i, (c, q) in enumerate(st["lista"]):
+                for i, (c, q, co) in enumerate(st["lista"]):
                     if c == cod:
-                        st["lista"][i] = (c, q + qta)
+                        st["lista"][i] = (c, q + qta, co)
                         trovato = True
                         break
                 if not trovato:
-                    st["lista"].append((cod, qta))
-                aggiunti.append((cod, qta, True))
+                    st["lista"].append((cod, qta, costo))
+                aggiunti.append((cod, qta, costo, True))
             # Costruisci coda per i non riconosciuti
             if non_riconosciuti:
-                st["coda_conferme"] = [{"codice": c, "qta_proposta": q, "non_trovato": True} for c, q in non_riconosciuti]
+                st["coda_conferme"] = [{"codice": c, "qta_proposta": q, "costo_proposta": co, "non_trovato": True} for c, q, co in non_riconosciuti]
             # Mostra i riconosciuti aggiunti direttamente
             righe = []
-            for cod, qta, in_cat in aggiunti:
-                righe.append(f"• ✅ `{cod}` x {qta}")
+            for cod, qta, costo, in_cat in aggiunti:
+                riga = f"• ✅ `{cod}` x {qta}"
+                if costo not in (None, ""):
+                    riga += f" - costo: {costo}"
+                righe.append(riga)
             if aggiunti:
                 await update.message.reply_text(
                     f"✅ Aggiunte {len(aggiunti)} righe alla lista:\n" + "\n".join(righe) +
@@ -1273,7 +1343,7 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
             # Mostra il primo non riconosciuto in attesa di conferma
             if st["coda_conferme"]:
                 st["in_attesa"] = st["coda_conferme"].pop(0)
-                await mostra_info_codice(update, context, st["in_attesa"]["codice"], st["in_attesa"]["qta_proposta"])
+                await mostra_info_codice(update, context, st["in_attesa"]["codice"], st["in_attesa"]["qta_proposta"], st["in_attesa"].get("costo_proposta"))
             else:
                 st["in_attesa"] = None
                 await update.message.reply_text(
@@ -1281,10 +1351,10 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     parse_mode="Markdown")
             return
         # Un solo codice: usa il flusso normale
-        codice, qta = estrai_codice_quantita(testo)
+        codice, qta, costo = estrai_codice_quantita(testo)
         if codice:
             get_state(context)["coda_conferme"] = []  # azzera code precedenti
-            await mostra_info_codice(update, context, codice, qta)
+            await mostra_info_codice(update, context, codice, qta, costo)
             return
     # PRIORITA' 2: prova a interpretare come domanda sul catalogo in linguaggio naturale
     # (es. "ho bisogno di un trapano a percussione", "quali punte da 8mm avete?")
@@ -1578,9 +1648,9 @@ async def gestisci_vocale(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Il vocale può anche essere la conferma (SI/NO/quantità) di un codice in attesa
     if await gestisci_conferma(update, context, testo):
         return
-    codice, qta = estrai_codice_quantita(testo)
+    codice, qta, costo = estrai_codice_quantita(testo)
     if codice:
-        await mostra_info_codice(update, context, codice, qta)
+        await mostra_info_codice(update, context, codice, qta, costo)
     else:
         await update.message.reply_text("Non ho riconosciuto un codice. Riprova o scrivimi il codice.")
 
