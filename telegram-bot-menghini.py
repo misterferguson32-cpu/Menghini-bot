@@ -179,16 +179,67 @@ def normalizza_codice(q, fuzzy=True):
     # Disattivabile (fuzzy=False) per i loop di combinazione token, dove si vuole
     # la corrispondenza esatta della combinazione.
     if fuzzy and len(q_no_dash) >= 7:
+        # Prova prima la corrispondenza approssimata con get_close_matches
         candidati = [kn for kn, _ in tutte]
-        # Cutoff alto (0.92) per catturare solo typo di trasposizione/inserimento
-        # (es. "SFMCBLC730BXJ" -> "SFMCBL730BXJ", ratio 0.96) ed evitare falsi positivi
-        # su codici con cifre diverse (es. "DCS386P2QW" vs "DCS367P2QW", ratio 0.90).
         vicini = difflib.get_close_matches(q_no_dash, candidati, n=1, cutoff=0.92)
         if vicini:
             for kn, k in tutte:
                 if kn == vicini[0]:
                     return k
+        # Fallback Levenshtein: se c'È UN SOLO codice a distanza 1, usalo
+        # (es. OCR confonde '6' con 'G', '4' con '9', ecc.)
+        simili = _cerca_codici_simili(q, max_dist=1, max_candidati=2)
+        if len(simili) == 1:
+            return simili[0]
     return q
+
+# ========== RICERCA CODICI SIMILI (FUZZY / OCR) ==========
+_FUZZY_SIMILI_CACHE = {}
+
+def _distanza_edit(a, b):
+    """Distanza di Levenshtein tra due stringhe.
+    Per stessa lunghezza usa la distanza di Hamming (più veloce)."""
+    if a == b:
+        return 0
+    la, lb = len(a), len(b)
+    if la == 0:
+        return lb
+    if lb == 0:
+        return la
+    if la == lb:
+        return sum(c1 != c2 for c1, c2 in zip(a, b))
+    prev = list(range(lb + 1))
+    for i, ca in enumerate(a, 1):
+        curr = [i]
+        for j, cb in enumerate(b, 1):
+            curr.append(min(
+                prev[j] + 1,
+                curr[j - 1] + 1,
+                prev[j - 1] + (ca != cb)
+            ))
+        prev = curr
+    return prev[-1]
+
+def _cerca_codici_simili(codice, max_dist=1, max_candidati=5):
+    """Restituisce i codici nel catalogo a distanza di edit <= max_dist.
+    Restituisce una lista ordinata per distanza crescente (max max_candidati).
+    Usa caching per efficienza."""
+    q = codice.strip().upper().replace(" ", "").replace("-", "")
+    cache_key = (q, max_dist)
+    if cache_key in _FUZZY_SIMILI_CACHE:
+        return _FUZZY_SIMILI_CACHE[cache_key]
+    risultati = []
+    for k in CATALOGO:
+        kn = k.replace("-", "")
+        if abs(len(kn) - len(q)) > max_dist:
+            continue
+        d = _distanza_edit(q, kn)
+        if d <= max_dist:
+            risultati.append((d, k))
+    risultati.sort(key=lambda x: (x[0], x[1]))
+    out = [k for d, k in risultati[:max_candidati]]
+    _FUZZY_SIMILI_CACHE[cache_key] = out
+    return out
 
 # ========== RICERCA SEMANTICA NEL CATALOGO ==========
 def _tokenize(s):
@@ -673,10 +724,15 @@ async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE,
     st = get_state(context)
     costo_txt = f"\n💰 Costo proposto: {costo_proposta}" if costo_proposta not in (None, "") else ""
     if codice not in CATALOGO and codice not in NETTI:
+        # Cerca codici simili (errore OCR/dettatura) e proponili
+        suggerimenti = _cerca_codici_simili(codice, max_dist=2, max_candidati=4)
+        suggerimenti_txt = ""
+        if suggerimenti:
+            suggerimenti_txt = "\n\n🔎 Forse intendevi:\n" + "\n".join(f"  • `{s}`" for s in suggerimenti) + "\n\nScrivi il codice corretto per sostituirlo."
         # Codice non in catalogo: chiedi quanti pezzi, poi aggiungi
         st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta, "costo_proposta": costo_proposta, "non_trovato": True}
         await update.message.reply_text(
-            f"⚠️ Codice *{codice}* non nel catalogo.\n\n"
+            f"⚠️ Codice *{codice}* non nel catalogo.{suggerimenti_txt}\n\n"
             f"Quanti pezzi vuoi aggiungere?{costo_txt}\n"
             f"Rispondi con un numero (es. *3*), oppure *SI* per aggiungerne {qta_proposta}, oppure *NO* per annullare.",
             parse_mode="Markdown")
@@ -2015,6 +2071,10 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
                 riga += f" | cons. {r['consegna']}"
             if r["descrizione"]:
                 riga += f"\n  {r['descrizione'][:70]}"
+            if not in_catalogo:
+                simili = _cerca_codici_simili(cod, max_dist=2, max_candidati=3)
+                if simili:
+                    riga += f"\n  🔎 forse: {', '.join(f'`{s}`' for s in simili)}"
             righe_txt.append(riga)
         if len(righe_ordine) > 12:
             righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
