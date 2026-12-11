@@ -417,6 +417,8 @@ def estrai_codice_quantita(testo):
     # Correzione errori comuni di trascrizione vocale
     t = t.replace("À", "A").replace("È", "E").replace("É", "E")
     t = t.replace("Ì", "I").replace("Ò", "O").replace("Ù", "U")
+    # Codice STANLEY numerico spezzato da spazi: '0 30 697' -> '0-30-697'
+    t = re.sub(r'\b(\d)\s+(\d{2})\s+(\d{3})\b', r'\1-\2-\3', t)
     # 'x3' / 'x 3' -> ' 3 '
     t = re.sub(r'\bX\s*(\d{1,3})\b', r' \1 ', t)
     # '3 PZ' / '3 PEZZI' / '3 QT' / '3 QUANTITA' -> ' 3 '
@@ -452,6 +454,7 @@ _PATTERN_CODICE = re.compile(
     r'D[A-Z]{1,4}\d{2,5}[A-Z0-9]*\-?[A-Z0-9]*'           # DEWALT: DCD708, DCG418T2-QW
     r'|U\d{6,8}[A-Z]?'                                    # USAG: U02760409
     r'|(?:FM|ST|SFMC|SFME|SFMST|STA|STHT|STMT|STST|STZ)[A-Z0-9]*\-?[A-Z0-9]*'  # STANLEY
+    r'|\d-\d{2}-\d{3}'                                    # STANLEY numerico: 0-30-697
     r')$'
 )
 
@@ -468,6 +471,8 @@ def estrai_multipli_codici(testo):
     # Correzione errori comuni
     t = t.replace("À", "A").replace("È", "E").replace("É", "E")
     t = t.replace("Ì", "I").replace("Ò", "O").replace("Ù", "U")
+    # Codice STANLEY numerico spezzato da spazi: '0 30 697' -> '0-30-697'
+    t = re.sub(r'\b(\d)\s+(\d{2})\s+(\d{3})\b', r'\1-\2-\3', t)
     # 'x3' / 'x 3' -> ' 3 '
     t = re.sub(r'\bX\s*(\d{1,3})\b', r' \1 ', t)
     # '3 PZ' / '3 PEZZI' -> ' 3 '
