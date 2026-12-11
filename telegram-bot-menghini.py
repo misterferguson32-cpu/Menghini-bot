@@ -8,9 +8,9 @@ NON mettere il token nel codice. Usa variabile d'ambiente BOT_TOKEN.
 
 import os, csv, io, re, base64, logging, threading, http.server, socketserver, difflib
 from datetime import datetime
-from telegram import Update, ReplyKeyboardMarkup, KeyboardButton
+from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from telegram.error import Conflict
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, TypeHandler, ApplicationHandlerStop, ContextTypes, filters
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, TypeHandler, ApplicationHandlerStop, ContextTypes, filters, CallbackQueryHandler
 from openpyxl import Workbook
 
 logging.basicConfig(level=logging.INFO)
@@ -1147,12 +1147,19 @@ async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE,
     ws.append(["Data ordine:", oggi])
     ws.append([])
     ws.append(["Codice", "Quantità"])
+    scartati = 0
     for r in righe:
+        # Includi solo i codici presenti nel catalogo (evita codici sbagliati
+        # non corretti dai pulsanti "forse:"
+        cod = r["codice"] or ""
+        if cod not in CATALOGO and cod not in NETTI:
+            scartati += 1
+            continue
         qta = r["quantita"]
         # Intero se non ha decimali
         if float(qta).is_integer():
             qta = int(qta)
-        ws.append([r["codice"], qta])
+        ws.append([cod, qta])
     # Blocca le righe di intestazione (intestazione tabella = riga 5)
     ws.freeze_panes = "A6"
     _autofit_columns(ws)
@@ -1162,9 +1169,14 @@ async def manda_excel_ordine(update: Update, context: ContextTypes.DEFAULT_TYPE,
     else:
         nome = f"Ordine_MENGHINI_{oggi}.xlsx"
     cliente_info = st["cliente"]["nome"] if st["cliente"] else "Non scelto"
+    incluse = len(righe) - scartati
+    caption = f"✅ Excel ordine pronto - {incluse} righe"
+    if scartati:
+        caption += f"\n⚠️ Scartati {scartati} codici non nel catalogo"
+    caption += f"\nCliente: {cliente_info}\nData: {oggi}"
     await update.message.reply_document(
         document=buf, filename=nome,
-        caption=f"✅ Excel ordine pronto - {len(righe)} righe\nCliente: {cliente_info}\nData: {oggi}",
+        caption=caption,
         parse_mode="Markdown")
 
 def _aggiungi_codici_a_ordine_anteprima(st, testo):
@@ -1244,23 +1256,9 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Se non è OK/ANNULLA, prova a interpretare come codici da aggiungere a mano
         codici_aggiunti = _aggiungi_codici_a_ordine_anteprima(st, testo)
         if codici_aggiunti:
-            # Mostra anteprima aggiornata
-            righe_txt = []
-            for r in st["ordine_foto"]:
-                cod = r["codice"] or "—"
-                in_catalogo = cod in CATALOGO or cod in NETTI
-                marker = "✅" if in_catalogo else "❓"
-                qta = r["quantita"]
-                if float(qta).is_integer():
-                    qta = int(qta)
-                riga = f"• `{r['riga']}` {marker} `{cod}` | x{qta}"
-                if r["descrizione"]:
-                    riga += f"\n  {r['descrizione'][:70]}"
-                righe_txt.append(riga)
-            txt = f"✅ Aggiunti {len(codici_aggiunti)} codici a mano.\n\n📋 *Anteprima ordine aggiornata:*\n" + "\n".join(righe_txt)
-            txt += f"\n\nTotale: {len(st['ordine_foto'])} righe."
-            txt += "\nRispondi *OK* per generare l'Excel, scrivi altri codici per aggiungerli, oppure *ANNULLA*."
-            await update.message.reply_text(txt, parse_mode="Markdown")
+            txt, reply_markup = _render_ordine_preview(st)
+            msg = await update.message.reply_text(txt, parse_mode="Markdown", reply_markup=reply_markup)
+            st["ordine_preview_msg"] = msg.message_id
             return
         # Testo non riconosciuto come codici
         st["ordine_foto"] = None  # altro testo: prosegui con il flusso normale
@@ -1288,18 +1286,10 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Se non è OK/ANNULLA, prova a interpretare come codici da aggiungere a mano
         nuovi = _aggiungi_codici_a_foto_attesa(st, testo)
         if nuovi:
-            righe_txt = []
-            for p in st["foto_attesa"]:
-                if p["trovato"]:
-                    righe_txt.append(f"• ✅ `{p['codice']}` x {p['qta']}" + (f" - {p['desc'][:45]}" if p["desc"] else ""))
-                else:
-                    righe_txt.append(f"• ❓ `{p['letto']}` x {p['qta']} (non trovato, letto: {p['letto']})")
-            ok = [p for p in st["foto_attesa"] if p["trovato"]]
-            ko = [p for p in st["foto_attesa"] if not p["trovato"]]
-            txt = f"✅ Aggiunti {len(nuovi)} codici a mano.\n\n📷 *Anteprima aggiornata:*\n" + "\n".join(righe_txt)
-            txt += f"\n\n{len(ok)} validi" + (f", {len(ko)} da verificare" if ko else "") + "."
-            txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), scrivi altri codici per aggiungerli, oppure *ANNULLA*."
-            await update.message.reply_text(txt, parse_mode="Markdown")
+            txt, reply_markup = _render_foto_preview(st)
+            txt = f"✅ Aggiunti {len(nuovi)} codici a mano.\n\n" + txt
+            msg = await update.message.reply_text(txt, parse_mode="Markdown", reply_markup=reply_markup)
+            st["foto_preview_msg"] = msg.message_id
             return
         st["foto_attesa"] = None  # altro testo: prosegui con il flusso normale
     # Comandi di modifica/rimozione righe lista
@@ -2029,6 +2019,136 @@ async def gestisci_foto(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
         await update.message.reply_text(testo)
 
+def _render_ordine_preview(st):
+    """Renderizza l'anteprima dell'ordine letto da foto.
+    Restituisce (testo, reply_markup). I codici non riconosciuti hanno pulsanti
+    inline con i suggerimenti 'forse:' per sostituirli con un tap."""
+    righe_ordine = st.get("ordine_foto") or []
+    righe_txt = []
+    trovati = 0
+    keyboard = []
+    for r in righe_ordine[:12]:
+        cod = r["codice"] or "—"
+        in_catalogo = cod in CATALOGO or cod in NETTI
+        if in_catalogo:
+            trovati += 1
+        marker = "✅" if in_catalogo else "❓"
+        qta = r["quantita"]
+        if float(qta).is_integer():
+            qta = int(qta)
+        riga = f"• `{r['riga']}` {marker} `{cod}` | x{qta}"
+        if r.get("prezzo_unitario"):
+            riga += f" | € {r['prezzo_unitario']}"
+        if r.get("sconti"):
+            riga += f" | sconti {r['sconti']}"
+        if r.get("consegna"):
+            riga += f" | cons. {r['consegna']}"
+        if r.get("descrizione"):
+            riga += f"\n  {r['descrizione'][:70]}"
+        if not in_catalogo:
+            simili = _cerca_codici_simili(cod, max_dist=2, max_candidati=3)
+            if simili:
+                riga += f"\n  🔎 forse: {', '.join(f'`{s}`' for s in simili)}"
+                # Pulsanti inline per ogni suggerimento
+                riga_num = str(r["riga"])
+                row_btns = [
+                    InlineKeyboardButton(
+                        f"{riga_num}→{s}",
+                        callback_data=f"fixord:{riga_num}:{s}"
+                    ) for s in simili
+                ]
+                keyboard.append(row_btns)
+        righe_txt.append(riga)
+    if len(righe_ordine) > 12:
+        righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
+    txt = "📋 *Ho letto un ordine dalla foto:*\n" + "\n".join(righe_txt)
+    txt += f"\n\nTotale: {len(righe_ordine)} righe | ✅ {trovati} codici nel catalogo."
+    txt += "\nRispondi *OK* per generare l'Excel ordine, scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
+    reply_markup = InlineKeyboardMarkup(keyboard) if keyboard else None
+    return txt, reply_markup
+
+def _render_foto_preview(st):
+    """Renderizza l'anteprima del foglio scritto a mano letto da foto.
+    Restituisce (testo, reply_markup) con pulsanti inline per i suggerimenti."""
+    preview = st.get("foto_attesa") or []
+    ok = [p for p in preview if p["trovato"]]
+    ko = [p for p in preview if not p["trovato"]]
+    righe_txt = []
+    keyboard = []
+    for idx, p in enumerate(preview):
+        if p["trovato"]:
+            righe_txt.append(f"• ✅ `{p['codice']}` x {p['qta']}" + (f" - {p['desc'][:45]}" if p["desc"] else ""))
+        else:
+            simili = _cerca_codici_simili(p["letto"], max_dist=2, max_candidati=3)
+            riga = f"• ❓ `{p['letto']}` x {p['qta']} (non trovato)"
+            if simili:
+                riga += f"\n  🔎 forse: {', '.join(f'`{s}`' for s in simili)}"
+                row_btns = [
+                    InlineKeyboardButton(f"{s}", callback_data=f"fixfoto:{idx}:{s}")
+                    for s in simili
+                ]
+                keyboard.append(row_btns)
+            righe_txt.append(riga)
+    txt = "📷 *Ho letto dalla foto:*\n" + "\n".join(righe_txt)
+    txt += f"\n\n{len(ok)} validi" + (f", {len(ko)} da verificare" if ko else "") + "."
+    txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
+    reply_markup = InlineKeyboardMarkup(keyboard) if keyboard else None
+    return txt, reply_markup
+
+async def on_callback_fix(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Gestisce il tap sui pulsanti 'forse:' per sostituire un codice sbagliato
+    letto da foto con uno dei suggerimenti nel catalogo."""
+    query = update.callback_query
+    await query.answer()
+    data = query.data or ""
+    st = get_state(context)
+    # fixord:<riga>:<codice>  (ordine tabellare)
+    if data.startswith("fixord:"):
+        parti = data.split(":", 2)
+        if len(parti) != 3:
+            return
+        riga_target, nuovo_codice = parti[1], parti[2]
+        righe = st.get("ordine_foto") or []
+        for r in righe:
+            if str(r.get("riga")) == riga_target:
+                r["codice"] = nuovo_codice
+                if nuovo_codice in CATALOGO:
+                    r["descrizione"] = CATALOGO[nuovo_codice]
+                break
+        txt, reply_markup = _render_ordine_preview(st)
+        msg_id = st.get("ordine_preview_msg")
+        if msg_id:
+            try:
+                await context.bot.edit_message_text(
+                    chat_id=query.message.chat_id, message_id=msg_id,
+                    text=txt, parse_mode="Markdown", reply_markup=reply_markup)
+            except Exception as e:
+                logger.warning(f"edit_message fallito: {e}")
+        return
+    # fixfoto:<idx>:<codice>  (foglio scritto a mano)
+    if data.startswith("fixfoto:"):
+        parti = data.split(":", 2)
+        if len(parti) != 3:
+            return
+        idx = int(parti[1])
+        nuovo_codice = parti[2]
+        preview = st.get("foto_attesa") or []
+        if idx < len(preview):
+            p = preview[idx]
+            p["codice"] = nuovo_codice
+            p["letto"] = nuovo_codice
+            p["trovato"] = True
+            p["desc"] = CATALOGO.get(nuovo_codice) or NETTI.get(nuovo_codice, {}).get("desc", "")
+        txt, reply_markup = _render_foto_preview(st)
+        msg_id = st.get("foto_preview_msg")
+        if msg_id:
+            try:
+                await context.bot.edit_message_text(
+                    chat_id=query.message.chat_id, message_id=msg_id,
+                    text=txt, parse_mode="Markdown", reply_markup=reply_markup)
+            except Exception as e:
+                logger.warning(f"edit_message fallito: {e}")
+
 async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
     st["ordine_foto"] = None
@@ -2052,39 +2172,9 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
     )
     if is_ordine:
         st["ordine_foto"] = righe_ordine
-        # Anteprima compatta (prime 12 righe)
-        righe_txt = []
-        trovati = 0
-        for r in righe_ordine[:12]:
-            cod = r["codice"] or "—"
-            # Controlla se il codice è nel catalogo
-            in_catalogo = cod in CATALOGO or cod in NETTI
-            if in_catalogo:
-                trovati += 1
-            marker = "✅" if in_catalogo else "❓"
-            qta = r["quantita"]
-            if float(qta).is_integer():
-                qta = int(qta)
-            riga = f"• `{r['riga']}` {marker} `{cod}` | x{qta}"
-            if r["prezzo_unitario"]:
-                riga += f" | € {r['prezzo_unitario']}"
-            if r["sconti"]:
-                riga += f" | sconti {r['sconti']}"
-            if r["consegna"]:
-                riga += f" | cons. {r['consegna']}"
-            if r["descrizione"]:
-                riga += f"\n  {r['descrizione'][:70]}"
-            if not in_catalogo:
-                simili = _cerca_codici_simili(cod, max_dist=2, max_candidati=3)
-                if simili:
-                    riga += f"\n  🔎 forse: {', '.join(f'`{s}`' for s in simili)}"
-            righe_txt.append(riga)
-        if len(righe_ordine) > 12:
-            righe_txt.append(f"... e altre {len(righe_ordine) - 12} righe")
-        txt = "📋 *Ho letto un ordine dalla foto:*\n" + "\n".join(righe_txt)
-        txt += f"\n\nTotale: {len(righe_ordine)} righe | ✅ {trovati} codici nel catalogo."
-        txt += "\nRispondi *OK* per generare l'Excel ordine, scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
-        await update.message.reply_text(txt, parse_mode="Markdown")
+        txt, reply_markup = _render_ordine_preview(st)
+        msg = await update.message.reply_text(txt, parse_mode="Markdown", reply_markup=reply_markup)
+        st["ordine_preview_msg"] = msg.message_id
         return
     # 2) Fallback: foglio scritto a mano (codice + quantità)
     msg_fallback = "📝 Non sembra una tabella ordine."
@@ -2113,18 +2203,9 @@ async def _gestisci_foto_impl(update: Update, context: ContextTypes.DEFAULT_TYPE
             desc = CATALOGO.get(cod) or NETTI.get(cod, {}).get("desc", "")
         preview.append({"codice": cod, "qta": it["quantita"], "trovato": trovato, "letto": it["codice"], "desc": desc})
     st["foto_attesa"] = preview
-    ok = [p for p in preview if p["trovato"]]
-    ko = [p for p in preview if not p["trovato"]]
-    righe_txt = []
-    for p in preview:
-        if p["trovato"]:
-            righe_txt.append(f"• ✅ `{p['codice']}` x {p['qta']}" + (f" - {p['desc'][:45]}" if p["desc"] else ""))
-        else:
-            righe_txt.append(f"• ❓ `{p['letto']}` x {p['qta']} (non trovato, letto: {p['letto']})")
-    txt = "📷 *Ho letto dalla foto:*\n" + "\n".join(righe_txt)
-    txt += f"\n\n{len(ok)} validi" + (f", {len(ko)} da verificare" if ko else "") + "."
-    txt += "\nRispondi *OK* per aggiungere alla lista (solo i validi), scrivi altri codici per aggiungerli a mano, oppure *ANNULLA*."
-    await update.message.reply_text(txt, parse_mode="Markdown")
+    txt, reply_markup = _render_foto_preview(st)
+    msg = await update.message.reply_text(txt, parse_mode="Markdown", reply_markup=reply_markup)
+    st["foto_preview_msg"] = msg.message_id
 
 async def on_error(update: object, context: ContextTypes.DEFAULT_TYPE):
     # Logga gli errori senza far riavviare il bot in loop.
@@ -2213,6 +2294,7 @@ def main():
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, gestisci_testo))
+    app.add_handler(CallbackQueryHandler(on_callback_fix))
     print("MENGHINI Bot Telegram avviato - NUOVO FLUSSO")
     # Nessun drop_pending_updates: i messaggi arrivati mentre il bot era offline
     # vengono elaborati e ricevono risposta al riavvio.
