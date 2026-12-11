@@ -635,6 +635,19 @@ async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE,
         f"Rispondi: *SI {qta_proposta}* per aggiungere {qta_proposta} pezzi, oppure *SI 5* per 5 pezzi, oppure *NO* per non aggiungere.",
         parse_mode="Markdown")
 
+async def _prossima_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Se c'è una coda di codici non riconosciuti in attesa, mostra il prossimo.
+    Altrimenti azzera in_attesa. Ritorna True se ha mostrato un nuovo codice."""
+    st = get_state(context)
+    coda = st.get("coda_conferme") or []
+    if coda:
+        prossimo = coda.pop(0)
+        st["in_attesa"] = prossimo
+        await mostra_info_codice(update, context, prossimo["codice"], prossimo["qta_proposta"])
+        return True
+    st["in_attesa"] = None
+    return False
+
 async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, testo: str):
     st = get_state(context)
     attesa = st.get("in_attesa")
@@ -645,7 +658,8 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
     if t in ["NO", "N", "NO GRAZIE"]:
         cod = attesa["codice"]
         st["in_attesa"] = None
-        await update.message.reply_text(f"Ok, {cod} non aggiunto. Dimmi un altro codice.")
+        if not await _prossima_conferma(update, context):
+            await update.message.reply_text(f"Ok, {cod} non aggiunto. Dimmi un altro codice.")
         return True
     # SI / SÌ + quantità
     m = re.match(r'^(SI|SÌ|SI\B|SÌ\B|YES)\s*(\d+)?', t)
@@ -670,7 +684,8 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
         # Avviso se il codice non è nel catalogo
         if cod not in CATALOGO and cod not in NETTI:
             msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
-        msg += f"\nTotale righe in lista: {len(st['lista'])}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file."
+        if not await _prossima_conferma(update, context):
+            msg += f"\nTotale righe in lista: {len(st['lista'])}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file."
         await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     # solo numero = quantità per codice in attesa
@@ -693,7 +708,8 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
             msg += f"\n⚠️ Codice già presente: aggiornata quantità da {qta_precedente} a {qta_precedente + qta}"
         if cod not in CATALOGO and cod not in NETTI:
             msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
-        msg += f"\nTotale righe: {len(st['lista'])}"
+        if not await _prossima_conferma(update, context):
+            msg += f"\nTotale righe: {len(st['lista'])}"
         await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     return False
@@ -1220,10 +1236,14 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         # Prova a estrarre più codici dal messaggio
         multipli = estrai_multipli_codici(testo)
         if len(multipli) > 1:
-            # Più codici: aggiungili tutti direttamente alla lista
+            # Più codici: i riconosciuti vanno aggiunti direttamente,
+            # i non riconosciuti vanno messi in coda e chiesti uno per uno.
             st = get_state(context)
+            st["coda_conferme"] = []  # azzera eventuali code precedenti
+            riconosciuti = [(c, q) for c, q in multipli if c in CATALOGO or c in NETTI]
+            non_riconosciuti = [(c, q) for c, q in multipli if c not in CATALOGO and c not in NETTI]
             aggiunti = []
-            for cod, qta in multipli:
+            for cod, qta in riconosciuti:
                 trovato = False
                 for i, (c, q) in enumerate(st["lista"]):
                     if c == cod:
@@ -1232,22 +1252,33 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         break
                 if not trovato:
                     st["lista"].append((cod, qta))
-                in_cat = cod in CATALOGO or cod in NETTI
-                aggiunti.append((cod, qta, in_cat))
-            st["in_attesa"] = None
+                aggiunti.append((cod, qta, True))
+            # Costruisci coda per i non riconosciuti
+            if non_riconosciuti:
+                st["coda_conferme"] = [{"codice": c, "qta_proposta": q, "non_trovato": True} for c, q in non_riconosciuti]
+            # Mostra i riconosciuti aggiunti direttamente
             righe = []
             for cod, qta, in_cat in aggiunti:
-                icona = "✅" if in_cat else "⚠️"
-                righe.append(f"• {icona} `{cod}` x {qta}")
-            await update.message.reply_text(
-                f"✅ Aggiunte {len(aggiunti)} righe alla lista:\n" + "\n".join(righe) +
-                f"\n\nTotale lista: {len(st['lista'])} righe.\n"
-                f"Dimmi altri codici, oppure tocca 📥 Excel per il file.",
-                parse_mode="Markdown")
+                righe.append(f"• ✅ `{cod}` x {qta}")
+            if aggiunti:
+                await update.message.reply_text(
+                    f"✅ Aggiunte {len(aggiunti)} righe alla lista:\n" + "\n".join(righe) +
+                    f"\n\nTotale lista: {len(st['lista'])} righe.",
+                    parse_mode="Markdown")
+            # Mostra il primo non riconosciuto in attesa di conferma
+            if st["coda_conferme"]:
+                st["in_attesa"] = st["coda_conferme"].pop(0)
+                await mostra_info_codice(update, context, st["in_attesa"]["codice"], st["in_attesa"]["qta_proposta"])
+            else:
+                st["in_attesa"] = None
+                await update.message.reply_text(
+                    "Dimmi altri codici, oppure tocca 📥 Excel per il file.",
+                    parse_mode="Markdown")
             return
         # Un solo codice: usa il flusso normale
         codice, qta = estrai_codice_quantita(testo)
         if codice:
+            get_state(context)["coda_conferme"] = []  # azzera code precedenti
             await mostra_info_codice(update, context, codice, qta)
             return
     # PRIORITA' 2: prova a interpretare come domanda sul catalogo in linguaggio naturale
