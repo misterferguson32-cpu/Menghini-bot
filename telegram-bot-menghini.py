@@ -1105,9 +1105,16 @@ async def manda_excel(update: Update, context: ContextTypes.DEFAULT_TYPE):
         ws.append(["Codice cliente:", st["cliente"]["num"]])
     ws.append(["Data ordine:", oggi])
     ws.append([])  # riga vuota di separazione
-    ws.append(["Codice", "Quantità", "Costo"])
-    for c, q, costo in st["lista"]:
-        ws.append([c, q, costo if costo not in (None, "") else ""])
+    # La colonna Costo compare solo se almeno una riga ha un costo (FOC o prezzo)
+    ha_costo = any(costo not in (None, "") for _, _, costo in st["lista"])
+    if ha_costo:
+        ws.append(["Codice", "Quantità", "Costo"])
+        for c, q, costo in st["lista"]:
+            ws.append([c, q, costo if costo not in (None, "") else ""])
+    else:
+        ws.append(["Codice", "Quantità"])
+        for c, q, costo in st["lista"]:
+            ws.append([c, q])
     # Blocca le righe di intestazione (intestazione tabella = riga 5)
     ws.freeze_panes = "A6"
     _autofit_columns(ws)
