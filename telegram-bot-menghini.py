@@ -153,6 +153,21 @@ def normalizza_codice(q, fuzzy=True):
         for k_nodash, k in tutte:
             if k_nodash == q_uv:
                 return k
+    # Fallback suffisso regionale: se il codice è stato scritto senza suffisso
+    # (es. "DCS386H2T" invece di "DCS386H2T-QW") o con suffisso sbagliato, cerca
+    # nel catalogo una variante con la stessa base (parte prima dell'ultimo trattino).
+    base = q.rsplit("-", 1)[0] if "-" in q else q
+    if len(base) >= 6 and any(ch.isdigit() for ch in base):
+        candidati_suff = []
+        for _, k in tutte:
+            if "-" in k and k.rsplit("-", 1)[0] == base:
+                candidati_suff.append(k)
+        if candidati_suff:
+            # Preferisci quello presente anche nei netti, altrimenti il primo
+            for c in candidati_suff:
+                if c in NETTI:
+                    return c
+            return candidati_suff[0]
     # Fallback fuzzy: corrispondenza approssimata (errori OCR/trascrizione,
     # es. "SFMCBLC730BXJ" -> "SFMCBL730BXJ"). Solo per codici lunghi >= 7 caratteri
     # per evitare falsi positivi su codici corti.
