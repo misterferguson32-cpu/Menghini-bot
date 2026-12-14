@@ -1888,13 +1888,13 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             import time as _time
             output_path = None
             last_text = ""
-            max_tentativi = 15  # fino a ~75 secondi
+            max_tentativi = 5  # massimo ~15 secondi, poi fallback
             for tentativo in range(max_tentativi):
                 try:
                     r2 = client.get(
                         f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
                         headers={"Accept": "text/event-stream"},
-                        timeout=30,
+                        timeout=10,
                     )
                     r2.raise_for_status()
                     last_text = r2.text
@@ -1932,7 +1932,7 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
                     pass
                 if output_path:
                     break
-                _time.sleep(3)
+                _time.sleep(2)
 
             if not output_path:
                 # Mostra cosa abbiamo ricevuto per debug
@@ -1944,7 +1944,7 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             r3.raise_for_status()
             return r3.content
 
-    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=120)
+    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=30)
 
 async def _tts_google(testo: str, lingua: str = "it") -> bytes:
     """TTS vocale gratuito via Google Translate (nessuna dipendenza, no API key).
