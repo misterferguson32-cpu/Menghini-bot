@@ -644,6 +644,54 @@ def estrai_multipli_codici(testo):
         i = j
     return risultato
 
+FRASI_MOTIVAZIONALI = [
+    "Oggi è un nuovo inizio: fallo valere. 💪",
+    "Piccoli passi ogni giorno portano a grandi risultati. 🚀",
+    "La costanza è la chiave del successo. Non mollare! 🔑",
+    "Ogni ordine è un'opportunità: coglila al volo. 🎯",
+    "Credi in te stessa: sei capace di più di quanto pensi. ✨",
+    "Il successo appartiene a chi osa. Osa oggi! 🌟",
+    "Un sorriso apre più porte di qualsiasi chiave. 😊",
+    "Fai del tuo meglio e il resto verrà da sé. 🌱",
+    "Oggi pianti i semi di domani. Coltiva con cura. 🌻",
+    "La tua dedizione si vede nei risultati. Continua così! 👏",
+    "Anche le strade più lunghe iniziano con un passo. 🚶‍♀️",
+    "L'entusiasmo è contagioso: diffondilo! 🎉",
+    "Impara da ieri, vivi oggi, spera in domani. 🌅",
+    "Nessun traguardo è troppo lontano per chi crede. ⭐",
+    "La tua forza è nel non arrenderti mai. 💪",
+    "Ogni sfida è un'occasione per crescere. 🧗‍♀️",
+    "Ridi spesso, lavora sodo, ama tanto. ❤️",
+    "Il futuro appartiene a chi crede nei propri sogni. 🌈",
+    "Sii la ragione per cui oggi qualcuno sorride. 😃",
+    "La perseveranza vince quando la forza non basta. 🏆",
+    "Non contare i giorni, fai contare i giorni. 📅",
+    "Piccole cose fatte bene cambiano tutto. ✨",
+    "La tua grinta è il tuo superpotere. ⚡",
+    "Oggi scegli di essere felice e produttivo. 😎",
+    "Gli ostacoli sono opportunità travestite. 🎭",
+    "Coraggio: anche ieri l'hai fatta! 🦁",
+    "La tua passione è il motore di tutto. 🔥",
+    "Sii orgogliosa di ciò che costruisci ogni giorno. 🏗️",
+    "Il successo è la somma di piccoli sforzi ripetuti. 📈",
+    "Tranquilla: ce la fai, e anche bene! 💛",
+    "La gentilezza non costa niente e vale tutto. 💝",
+    "Oggi fai qualcosa di cui essere fieri domani. 🎖️",
+    "Se puoi sognarlo, puoi farlo. 💫",
+    "La tua determinazione è ammirevole. Vai avanti! 🔥",
+    "Le idee migliori nascono dalla voglia di fare. 💡",
+    "Un passo alla volta, ma sempre avanti. 👣",
+    "Sei la persona giusta nel posto giusto oggi. 🎯",
+    "L'impegno di oggi è il successo di domani. 🌱",
+    "Non temere la fatica: porta frutti dolci. 🍎",
+    "La tua energia positiva muove montagne. ⛰️",
+]
+
+def _frase_motivazionale_oggi():
+    """Restituisce una frase motivazionale diversa ogni giorno."""
+    giorno_anno = datetime.now().timetuple().tm_yday
+    return FRASI_MOTIVAZIONALI[giorno_anno % len(FRASI_MOTIVAZIONALI)]
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
 
@@ -653,6 +701,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if ultimo_saluto != oggi:
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
+        await update.message.reply_text(_frase_motivazionale_oggi())
 
     # Auto-riconoscimento cliente: se l'utente ha già scelto un cliente in passato,
     # lo pre-selezioniamo automaticamente
@@ -1240,6 +1289,7 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if context.bot_data.get("ultimo_saluto", "") != oggi:
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
+        await update.message.reply_text(_frase_motivazionale_oggi())
     # Conferma dell'ordine letto da foto (anteprima in attesa)
     st = get_state(context)
     if st.get("ordine_foto"):
