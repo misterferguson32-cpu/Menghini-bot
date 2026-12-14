@@ -1960,131 +1960,81 @@ async def _tts_google(testo: str, lingua: str = "it") -> bytes:
         return r.content
 
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
-    """Invia un messaggio vocale. Prova prima F5-TTS (voce clonata),
-    poi Edge TTS come fallback. Se la conversione OGG fallisce, invia come audio.
-    Se tutto fallisce, invia il testo."""
+    """Invia un messaggio vocale. Strategia:
+    1. Prova F5-TTS (voce clonata) per ~12 secondi
+    2. Se non finisce, invia subito Google TTS e continua F5-TTS in background
+    3. Quando F5-TTS finisce, invia il vocale clonato come versione migliore"""
     st = get_state(context)
     audio_ref = st.get("voce_riferimento") or _voce_default()
     testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
 
-    # Raccoglie l'audio generato e il formato (mp3 o wav)
-    audio_raw = None
-    audio_fmt = None
-    fonte = ""
-    # Tracking errori per diagnosi
-    f5_ok = False
     f5_err = ""
-    se_ok = False
-    se_err = ""
-    edge_ok = False
-    edge_err = ""
-    ogg_err = ""
-    audio_err = ""
 
-    # Prova 1: F5-TTS con voce clonata (via HTTP diretto, nessuna dipendenza)
+    # Prova F5-TTS con voce clonata
     if audio_ref:
+        f5_task = asyncio.create_task(_tts_f5tts(testo, audio_ref, testo_rif))
         try:
-            f5_task = asyncio.create_task(_tts_f5tts(testo, audio_ref, testo_rif))
-            # Attendi fino a 15 secondi; se non finisce, avvisa l'utente
-            try:
-                f5_wav = await asyncio.wait_for(asyncio.shield(f5_task), timeout=15)
-            except asyncio.TimeoutError:
-                # F5-TTS sta ancora lavorando, avvisa l'utente
-                await update.message.reply_text("⏳ Sto clonando la voce, potrebbe volerci un minuto...")
-                try:
-                    f5_wav = await asyncio.wait_for(f5_task, timeout=75)
-                except asyncio.TimeoutError:
-                    f5_task.cancel()
-                    f5_wav = None
-                    f5_exc = TimeoutError("F5-TTS troppo lento (>90s)")
-                except Exception as e:
-                    f5_wav = None
-                    f5_exc = e
-            else:
-                f5_exc = None
-            if f5_wav is not None:
-                audio_raw = f5_wav
-                audio_fmt = "wav"
-                fonte = "F5-TTS (voce clonata)"
-                f5_ok = True
-            elif f5_exc is not None:
-                raise f5_exc
+            f5_wav = await asyncio.wait_for(asyncio.shield(f5_task), timeout=12)
+            await _invia_audio(update, f5_wav, "wav", "F5-TTS (voce clonata)")
+            return
+        except asyncio.TimeoutError:
+            pass
         except Exception as e:
             f5_err = f"{type(e).__name__}: {str(e)[:120]}"
             logger.warning(f"F5-TTS fallito: {e}")
 
-    # Prova 2: Google Translate TTS (voce italiana, HTTP diretto, gratuito)
-    if audio_raw is None:
-        try:
-            mp3 = await _tts_google(testo)
-            audio_raw = mp3
-            audio_fmt = "mp3"
-            fonte = "Google TTS (voce generica)"
-            se_ok = True
-        except Exception as e:
-            se_err = str(e)[:120]
-            logger.warning(f"Google TTS fallito: {e}")
+        # Se F5-TTS sta ancora lavorando, invia Google TTS subito e continua in background
+        if not f5_task.done():
+            try:
+                mp3 = await _tts_google(testo)
+                await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)")
+            except Exception as e:
+                logger.warning(f"Google TTS fallito: {e}")
 
-    # Prova 3: Edge TTS (solo se la libreria è installata)
-    if audio_raw is None:
-        try:
-            import edge_tts  # noqa: F401
-            mp3 = await _tts_edge(testo)
-            audio_raw = mp3
-            audio_fmt = "mp3"
-            edge_ok = True
-        except ImportError:
-            pass
-        except Exception as e:
-            edge_err = str(e)[:120]
-            logger.warning(f"Edge TTS fallito: {e}")
-
-    # Se abbiamo l'audio, proviamo a inviarlo
-    if audio_raw:
-        # Tentativo A: come messaggio vocale OGG (richiede ffmpeg)
-        try:
-            if audio_fmt == "mp3":
-                ogg = _mp3_a_ogg(audio_raw)
-            else:
-                ogg = _wav_a_ogg(audio_raw)
-            await update.message.reply_voice(voice=io.BytesIO(ogg))
-            dettaglio = f"🎙️ Fonte: {fonte}"
-            if f5_err and not f5_ok:
-                dettaglio += f"\n⚠️ F5-TTS fallito: {f5_err}"
-            await update.message.reply_text(dettaglio)
+            async def _invia_f5_quando_pronto():
+                try:
+                    wav = await asyncio.wait_for(f5_task, timeout=90)
+                    await _invia_audio(update, wav, "wav", "F5-TTS (voce clonata)", "🎙️ Voce clonata pronta!")
+                except Exception as e:
+                    logger.warning(f"F5-TTS background fallito: {e}")
+            asyncio.create_task(_invia_f5_quando_pronto())
             return
-        except Exception as e:
-            ogg_err = str(e)[:120]
-            logger.warning(f"Conversione OGG fallita, provo invio come audio: {e}")
-        # Tentativo B: come file audio (MP3/WAV diretto, non richiede ffmpeg)
-        try:
-            ext = audio_fmt
-            nome_file = f"vocale_menghini.{ext}"
-            await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title=f"Vocale ({fonte})")
-            return
-        except Exception as e:
-            audio_err = str(e)[:120]
-            logger.warning(f"Invio audio fallito: {e}")
 
-    # Fallback finale: testo + dettaglio errori (per diagnosi)
+    # Fallback: Google TTS
+    try:
+        mp3 = await _tts_google(testo)
+        await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)")
+        return
+    except Exception as e:
+        logger.warning(f"Google TTS fallito: {e}")
+
+    # Ultimo fallback: testo
     if fallback_text:
-        errori = []
-        if not audio_ref:
-            errori.append("nessun audio di riferimento")
-        if not f5_ok:
-            errori.append(f"F5-TTS: {f5_err}" if f5_err else "F5-TTS fallito")
-        if not se_ok:
-            errori.append(f"Google-TTS: {se_err}" if se_err else "Google TTS fallito")
-        if edge_err:
-            errori.append(f"Edge-TTS: {edge_err}")
-        if ogg_err:
-            errori.append(f"OGG: {ogg_err}")
-        if audio_err:
-            errori.append(f"audio: {audio_err}")
         msg = testo
-        if errori:
-            msg += "\n\n⚠️ Audio non disponibile: " + " | ".join(errori)
+        if f5_err:
+            msg += f"\n\n⚠️ F5-TTS: {f5_err}"
         await update.message.reply_text(msg)
+
+async def _invia_audio(update, audio_bytes: bytes, fmt: str, fonte: str, messaggio_extra: str = ""):
+    """Invia audio come messaggio vocale OGG, o come file audio se OGG fallisce."""
+    import io
+    try:
+        if fmt == "mp3":
+            ogg = _mp3_a_ogg(audio_bytes)
+        else:
+            ogg = _wav_a_ogg(audio_bytes)
+        await update.message.reply_voice(voice=io.BytesIO(ogg))
+        if messaggio_extra:
+            await update.message.reply_text(f"{messaggio_extra}\n🎙️ Fonte: {fonte}")
+        else:
+            await update.message.reply_text(f"🎙️ Fonte: {fonte}")
+        return
+    except Exception as e:
+        logger.warning(f"Conversione OGG fallita: {e}")
+    try:
+        await update.message.reply_audio(audio=io.BytesIO(audio_bytes), filename=f"vocale.{fmt}", title=f"Vocale ({fonte})")
+    except Exception as e:
+        logger.warning(f"Invio audio fallito: {e}")
 
 def _wav_a_ogg(wav_bytes: bytes) -> bytes:
     """Converte WAV in OGG/OPUS per Telegram."""
