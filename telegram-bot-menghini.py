@@ -1884,36 +1884,41 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             r = client.post(f"{URL}/gradio_api/queue/join", json=payload)
             r.raise_for_status()
 
-            # 3. Queue data (SSE stream) - aspetta process_completed
+            # 3. Queue data (SSE) - legge l'intera risposta (più affidabile dello streaming)
             output_path = None
-            buffer = ""
-            with client.stream("GET", f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
-                               headers={"Accept": "text/event-stream"}) as r2:
-                for line in r2.iter_lines():
-                    if not line:
+            r2 = client.get(
+                f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
+                headers={"Accept": "text/event-stream"},
+                timeout=120,
+            )
+            r2.raise_for_status()
+            # Parsa tutti gli eventi SSE dalla risposta completa
+            for block in r2.text.split("\n\n"):
+                for line in block.split("\n"):
+                    if not line.startswith("data:"):
                         continue
-                    if line.startswith("data:"):
-                        data_str = line[5:].strip()
-                        if not data_str:
-                            continue
-                        try:
-                            d = _json.loads(data_str)
-                            msg = d.get("msg")
-                            if msg == "process_completed":
-                                out_data = d.get("output", {}).get("data", [])
-                                if out_data:
-                                    o = out_data[0]
-                                    output_path = o.get("path") if isinstance(o, dict) else o
-                                    if output_path:
-                                        break
-                            elif msg == "process_failed":
-                                err = d.get("error") or d.get("output", {}).get("error")
-                                raise RuntimeError(f"F5-TTS fallito: {err}")
-                        except Exception as parse_err:
-                            if isinstance(parse_err, RuntimeError):
-                                raise
-                            # ignora errori di parsing di eventi intermedi
-                            pass
+                    data_str = line[5:].strip()
+                    if not data_str:
+                        continue
+                    try:
+                        d = _json.loads(data_str)
+                        msg = d.get("msg")
+                        if msg == "process_completed":
+                            out_data = d.get("output", {}).get("data", [])
+                            if out_data:
+                                o = out_data[0]
+                                output_path = o.get("path") if isinstance(o, dict) else o
+                                if output_path:
+                                    break
+                        elif msg == "process_failed":
+                            err = d.get("error") or d.get("output", {}).get("error")
+                            raise RuntimeError(f"F5-TTS fallito: {err}")
+                    except RuntimeError:
+                        raise
+                    except Exception:
+                        pass
+                if output_path:
+                    break
 
             if not output_path:
                 raise RuntimeError("F5-TTS: nessun output ricevuto")
@@ -1949,6 +1954,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # Raccoglie l'audio generato e il formato (mp3 o wav)
     audio_raw = None
     audio_fmt = None
+    fonte = ""
     # Tracking errori per diagnosi
     f5_ok = False
     f5_err = ""
@@ -1965,6 +1971,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             wav = await _tts_f5tts(testo, audio_ref, testo_rif)
             audio_raw = wav
             audio_fmt = "wav"
+            fonte = "F5-TTS (voce clonata)"
             f5_ok = True
         except Exception as e:
             f5_err = str(e)[:120]
@@ -1976,6 +1983,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             mp3 = await _tts_google(testo)
             audio_raw = mp3
             audio_fmt = "mp3"
+            fonte = "Google TTS (voce generica)"
             se_ok = True
         except Exception as e:
             se_err = str(e)[:120]
@@ -2004,6 +2012,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             else:
                 ogg = _wav_a_ogg(audio_raw)
             await update.message.reply_voice(voice=io.BytesIO(ogg))
+            await update.message.reply_text(f"🎙️ Fonte: {fonte}")
             return
         except Exception as e:
             ogg_err = str(e)[:120]
@@ -2012,7 +2021,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         try:
             ext = audio_fmt
             nome_file = f"vocale_menghini.{ext}"
-            await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title="Vocale Menghini")
+            await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title=f"Vocale ({fonte})")
             return
         except Exception as e:
             audio_err = str(e)[:120]
