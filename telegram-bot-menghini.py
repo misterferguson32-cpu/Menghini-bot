@@ -1896,17 +1896,28 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # Raccoglie l'audio generato e il formato (mp3 o wav)
     audio_raw = None
     audio_fmt = None
+    # Tracking errori per diagnosi
+    gradio_disponibile = False
+    f5_ok = False
+    f5_err = ""
+    edge_ok = False
+    edge_err = ""
+    ogg_err = ""
+    audio_err = ""
 
     # Prova 1: F5-TTS con voce clonata (solo se gradio_client è disponibile)
     if audio_ref:
         try:
             import gradio_client  # noqa: F401
+            gradio_disponibile = True
             wav = await _tts_f5tts(testo, audio_ref, testo_rif)
             audio_raw = wav
             audio_fmt = "wav"
+            f5_ok = True
         except ImportError:
             logger.info("gradio_client non installato, provo Edge TTS")
         except Exception as e:
+            f5_err = str(e)[:100]
             logger.warning(f"F5-TTS fallito: {e}")
 
     # Prova 2: Edge TTS (fallback) se F5-TTS non ha prodotto audio
@@ -1915,7 +1926,9 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             mp3 = await _tts_edge(testo)
             audio_raw = mp3
             audio_fmt = "mp3"
+            edge_ok = True
         except Exception as e:
+            edge_err = str(e)[:100]
             logger.warning(f"Edge TTS fallito: {e}")
 
     # Se abbiamo l'audio, proviamo a inviarlo
@@ -1929,6 +1942,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             await update.message.reply_voice(voice=io.BytesIO(ogg))
             return
         except Exception as e:
+            ogg_err = str(e)[:100]
             logger.warning(f"Conversione OGG fallita, provo invio come audio: {e}")
         # Tentativo B: come file audio (MP3/WAV diretto, non richiede ffmpeg)
         try:
@@ -1937,11 +1951,29 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title="Vocale Menghini")
             return
         except Exception as e:
+            audio_err = str(e)[:100]
             logger.warning(f"Invio audio fallito: {e}")
 
-    # Fallback finale: testo
+    # Fallback finale: testo + dettaglio errori (per diagnosi)
     if fallback_text:
-        await update.message.reply_text(testo)
+        errori = []
+        if not audio_ref:
+            errori.append("nessun audio di riferimento")
+        else:
+            if not gradio_disponibile:
+                errori.append("gradio_client non installato")
+            if not f5_ok:
+                errori.append(f"F5-TTS: {f5_err}")
+        if not edge_ok:
+            errori.append(f"Edge-TTS: {edge_err}")
+        if ogg_err:
+            errori.append(f"conversione OGG: {ogg_err}")
+        if audio_err:
+            errori.append(f"invio audio: {audio_err}")
+        msg = testo
+        if errori:
+            msg += "\n\n⚠️ Audio non disponibile: " + " | ".join(errori)
+        await update.message.reply_text(msg)
 
 def _wav_a_ogg(wav_bytes: bytes) -> bytes:
     """Converte WAV in OGG/OPUS per Telegram."""
