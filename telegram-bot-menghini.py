@@ -1853,37 +1853,79 @@ async def _tts_edge(testo: str, voce: str = "it-IT-ElsaNeural") -> bytes:
 TESTO_RIFERIMENTO_DEFAULT = "Ciao a tutti, questa è la mia voce, come state?"
 
 async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: str = TESTO_RIFERIMENTO_DEFAULT) -> bytes:
-    """Genera audio clonando la voce di riferimento usando F5-TTS.
-    Supporta italiano e multilingua. Restituisce i byte WAV.
-    Esegue la chiamata sincrona in un thread per non bloccare l'event loop."""
-    import asyncio
-    import tempfile, os
+    """Genera audio clonando la voce di riferimento usando F5-TTS via HTTP diretto.
+    Non richiede la libreria gradio_client. Restituisce i byte WAV."""
+    import uuid, json as _json
+
+    URL = "https://joshuacse-voice-cloner-f5-tts.hf.space"
 
     def _genera():
-        from gradio_client import Client, handle_file
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-            f.write(audio_riferimento)
-            tmp_path = f.name
-        try:
-            client = Client("JOSHUACSE/voice-cloner-f5-tts", verbose=False)
-            result = client.predict(
-                reference_audio=handle_file(tmp_path),
-                reference_text=testo_riferimento,
-                target_text=testo,
-                api_name="/generate"
+        import httpx
+        with httpx.Client(timeout=120) as client:
+            # 1. Upload audio di riferimento
+            r = client.post(
+                f"{URL}/gradio_api/upload",
+                files={"files": ("voce.wav", audio_riferimento, "audio/wav")}
             )
-            if isinstance(result, str) and os.path.exists(result):
-                with open(result, "rb") as f:
-                    return f.read()
-            raise RuntimeError(f"F5-TTS risultato non valido: {result}")
-        finally:
-            try:
-                os.unlink(tmp_path)
-            except:
-                pass
+            r.raise_for_status()
+            path = r.json()[0]
 
-    # Timeout di 20 secondi per F5-TTS (poi fallback a Edge TTS)
-    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=20)
+            # 2. Queue join
+            session_hash = uuid.uuid4().hex
+            payload = {
+                "data": [
+                    {"path": path, "orig_name": "voce.wav", "meta": {"_type": "gradio.FileData"}},
+                    testo_riferimento,
+                    testo,
+                ],
+                "session_hash": session_hash,
+                "fn_index": 0,
+            }
+            r = client.post(f"{URL}/gradio_api/queue/join", json=payload)
+            r.raise_for_status()
+
+            # 3. Queue data (SSE stream) - aspetta process_completed
+            output_path = None
+            with client.stream("GET", f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
+                               headers={"Accept": "text/event-stream"}) as r2:
+                buffer = ""
+                for chunk in r2.iter_text():
+                    buffer += chunk
+                    while "\n\n" in buffer:
+                        block, buffer = buffer.split("\n\n", 1)
+                        if block.startswith("data:"):
+                            try:
+                                d = _json.loads(block[5:].strip())
+                                if d.get("msg") == "process_completed":
+                                    out_data = d.get("output", {}).get("data", [])
+                                    if out_data:
+                                        o = out_data[0]
+                                        output_path = o.get("path") if isinstance(o, dict) else o
+                                        break
+                            except Exception:
+                                pass
+                    if output_path:
+                        break
+
+            if not output_path:
+                raise RuntimeError("F5-TTS: nessun output ricevuto")
+
+            # 4. Download audio generato
+            r3 = client.get(f"{URL}/gradio_api/file={output_path}")
+            r3.raise_for_status()
+            return r3.content
+
+    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=90)
+
+async def _tts_streamelements(testo: str, voce: str = "it-IT") -> bytes:
+    """TTS vocale italiano gratuito via StreamElements (nessuna dipendenza).
+    Restituisce byte MP3."""
+    import httpx, urllib.parse
+    url = f"https://api.streamelements.com/kappa/v2/speech?voice={voce}&text={urllib.parse.quote(testo)}"
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.get(url)
+        r.raise_for_status()
+        return r.content
 
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
     """Invia un messaggio vocale. Prova prima F5-TTS (voce clonata),
@@ -1897,38 +1939,49 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     audio_raw = None
     audio_fmt = None
     # Tracking errori per diagnosi
-    gradio_disponibile = False
     f5_ok = False
     f5_err = ""
+    se_ok = False
+    se_err = ""
     edge_ok = False
     edge_err = ""
     ogg_err = ""
     audio_err = ""
 
-    # Prova 1: F5-TTS con voce clonata (solo se gradio_client è disponibile)
+    # Prova 1: F5-TTS con voce clonata (via HTTP diretto, nessuna dipendenza)
     if audio_ref:
         try:
-            import gradio_client  # noqa: F401
-            gradio_disponibile = True
             wav = await _tts_f5tts(testo, audio_ref, testo_rif)
             audio_raw = wav
             audio_fmt = "wav"
             f5_ok = True
-        except ImportError:
-            logger.info("gradio_client non installato, provo Edge TTS")
         except Exception as e:
-            f5_err = str(e)[:100]
+            f5_err = str(e)[:120]
             logger.warning(f"F5-TTS fallito: {e}")
 
-    # Prova 2: Edge TTS (fallback) se F5-TTS non ha prodotto audio
+    # Prova 2: StreamElements TTS (voce italiana, HTTP diretto)
     if audio_raw is None:
         try:
+            mp3 = await _tts_streamelements(testo)
+            audio_raw = mp3
+            audio_fmt = "mp3"
+            se_ok = True
+        except Exception as e:
+            se_err = str(e)[:120]
+            logger.warning(f"StreamElements fallito: {e}")
+
+    # Prova 3: Edge TTS (solo se la libreria è installata)
+    if audio_raw is None:
+        try:
+            import edge_tts  # noqa: F401
             mp3 = await _tts_edge(testo)
             audio_raw = mp3
             audio_fmt = "mp3"
             edge_ok = True
+        except ImportError:
+            pass
         except Exception as e:
-            edge_err = str(e)[:100]
+            edge_err = str(e)[:120]
             logger.warning(f"Edge TTS fallito: {e}")
 
     # Se abbiamo l'audio, proviamo a inviarlo
@@ -1942,7 +1995,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             await update.message.reply_voice(voice=io.BytesIO(ogg))
             return
         except Exception as e:
-            ogg_err = str(e)[:100]
+            ogg_err = str(e)[:120]
             logger.warning(f"Conversione OGG fallita, provo invio come audio: {e}")
         # Tentativo B: come file audio (MP3/WAV diretto, non richiede ffmpeg)
         try:
@@ -1951,7 +2004,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title="Vocale Menghini")
             return
         except Exception as e:
-            audio_err = str(e)[:100]
+            audio_err = str(e)[:120]
             logger.warning(f"Invio audio fallito: {e}")
 
     # Fallback finale: testo + dettaglio errori (per diagnosi)
@@ -1959,17 +2012,16 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         errori = []
         if not audio_ref:
             errori.append("nessun audio di riferimento")
-        else:
-            if not gradio_disponibile:
-                errori.append("gradio_client non installato")
-            if not f5_ok:
-                errori.append(f"F5-TTS: {f5_err}")
-        if not edge_ok:
+        if not f5_ok:
+            errori.append(f"F5-TTS: {f5_err}" if f5_err else "F5-TTS fallito")
+        if not se_ok:
+            errori.append(f"StreamElements: {se_err}" if se_err else "StreamElements fallito")
+        if edge_err:
             errori.append(f"Edge-TTS: {edge_err}")
         if ogg_err:
-            errori.append(f"conversione OGG: {ogg_err}")
+            errori.append(f"OGG: {ogg_err}")
         if audio_err:
-            errori.append(f"invio audio: {audio_err}")
+            errori.append(f"audio: {audio_err}")
         msg = testo
         if errori:
             msg += "\n\n⚠️ Audio non disponibile: " + " | ".join(errori)
