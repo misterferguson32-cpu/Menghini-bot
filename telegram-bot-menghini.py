@@ -1888,7 +1888,7 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             import time as _time
             output_path = None
             last_text = ""
-            max_tentativi = 5  # massimo ~15 secondi, poi fallback
+            max_tentativi = 18  # massimo ~90 secondi per completare la generazione
             for tentativo in range(max_tentativi):
                 try:
                     r2 = client.get(
@@ -1944,7 +1944,7 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             r3.raise_for_status()
             return r3.content
 
-    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=30)
+    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=120)
 
 async def _tts_google(testo: str, lingua: str = "it") -> bytes:
     """TTS vocale gratuito via Google Translate (nessuna dipendenza, no API key).
