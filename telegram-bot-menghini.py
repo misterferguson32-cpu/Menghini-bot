@@ -1984,11 +1984,31 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # Prova 1: F5-TTS con voce clonata (via HTTP diretto, nessuna dipendenza)
     if audio_ref:
         try:
-            wav = await _tts_f5tts(testo, audio_ref, testo_rif)
-            audio_raw = wav
-            audio_fmt = "wav"
-            fonte = "F5-TTS (voce clonata)"
-            f5_ok = True
+            f5_task = asyncio.create_task(_tts_f5tts(testo, audio_ref, testo_rif))
+            # Attendi fino a 15 secondi; se non finisce, avvisa l'utente
+            try:
+                f5_wav = await asyncio.wait_for(asyncio.shield(f5_task), timeout=15)
+            except asyncio.TimeoutError:
+                # F5-TTS sta ancora lavorando, avvisa l'utente
+                await update.message.reply_text("⏳ Sto clonando la voce, potrebbe volerci un minuto...")
+                try:
+                    f5_wav = await asyncio.wait_for(f5_task, timeout=75)
+                except asyncio.TimeoutError:
+                    f5_task.cancel()
+                    f5_wav = None
+                    f5_exc = TimeoutError("F5-TTS troppo lento (>90s)")
+                except Exception as e:
+                    f5_wav = None
+                    f5_exc = e
+            else:
+                f5_exc = None
+            if f5_wav is not None:
+                audio_raw = f5_wav
+                audio_fmt = "wav"
+                fonte = "F5-TTS (voce clonata)"
+                f5_ok = True
+            elif f5_exc is not None:
+                raise f5_exc
         except Exception as e:
             f5_err = f"{type(e).__name__}: {str(e)[:120]}"
             logger.warning(f"F5-TTS fallito: {e}")
