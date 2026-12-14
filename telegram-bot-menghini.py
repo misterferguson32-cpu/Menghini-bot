@@ -1854,32 +1854,36 @@ TESTO_RIFERIMENTO_DEFAULT = "Ciao a tutti, questa è la mia voce, come state?"
 
 async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: str = TESTO_RIFERIMENTO_DEFAULT) -> bytes:
     """Genera audio clonando la voce di riferimento usando F5-TTS.
-    Supporta italiano e multilingua. Restituisce i byte WAV."""
-    from gradio_client import Client, handle_file
+    Supporta italiano e multilingua. Restituisce i byte WAV.
+    Esegue la chiamata sincrona in un thread per non bloccare l'event loop."""
+    import asyncio
     import tempfile, os
 
-    # Salva l'audio di riferimento in un file temporaneo
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-        f.write(audio_riferimento)
-        tmp_path = f.name
-    try:
-        client = Client("JOSHUACSE/voice-cloner-f5-tts", verbose=False)
-        result = client.predict(
-            reference_audio=handle_file(tmp_path),
-            reference_text=testo_riferimento,
-            target_text=testo,
-            api_name="/generate"
-        )
-        if isinstance(result, str) and os.path.exists(result):
-            with open(result, "rb") as f:
-                return f.read()
-        else:
-            raise RuntimeError(f"F5-TTS risultato non valido: {result}")
-    finally:
+    def _genera():
+        from gradio_client import Client, handle_file
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+            f.write(audio_riferimento)
+            tmp_path = f.name
         try:
-            os.unlink(tmp_path)
-        except:
-            pass
+            client = Client("JOSHUACSE/voice-cloner-f5-tts", verbose=False)
+            result = client.predict(
+                reference_audio=handle_file(tmp_path),
+                reference_text=testo_riferimento,
+                target_text=testo,
+                api_name="/generate"
+            )
+            if isinstance(result, str) and os.path.exists(result):
+                with open(result, "rb") as f:
+                    return f.read()
+            raise RuntimeError(f"F5-TTS risultato non valido: {result}")
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except:
+                pass
+
+    # Timeout di 20 secondi per F5-TTS (poi fallback a Edge TTS)
+    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=20)
 
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
     """Invia un messaggio vocale. Prova prima F5-TTS (voce clonata),
