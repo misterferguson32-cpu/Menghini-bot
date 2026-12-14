@@ -1884,51 +1884,67 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
             r = client.post(f"{URL}/gradio_api/queue/join", json=payload)
             r.raise_for_status()
 
-            # 3. Queue data (SSE) - legge l'intera risposta (più affidabile dello streaming)
+            # 3. Queue data (SSE) - polling ripetuto (Render potrebbe interrompere la connessione)
+            import time as _time
             output_path = None
-            r2 = client.get(
-                f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
-                headers={"Accept": "text/event-stream"},
-                timeout=120,
-            )
-            r2.raise_for_status()
-            # Parsa tutti gli eventi SSE dalla risposta completa
-            for block in r2.text.split("\n\n"):
-                for line in block.split("\n"):
-                    if not line.startswith("data:"):
-                        continue
-                    data_str = line[5:].strip()
-                    if not data_str:
-                        continue
-                    try:
-                        d = _json.loads(data_str)
-                        msg = d.get("msg")
-                        if msg == "process_completed":
-                            out_data = d.get("output", {}).get("data", [])
-                            if out_data:
-                                o = out_data[0]
-                                output_path = o.get("path") if isinstance(o, dict) else o
-                                if output_path:
-                                    break
-                        elif msg == "process_failed":
-                            err = d.get("error") or d.get("output", {}).get("error")
-                            raise RuntimeError(f"F5-TTS fallito: {err}")
-                    except RuntimeError:
-                        raise
-                    except Exception:
-                        pass
+            last_text = ""
+            max_tentativi = 15  # fino a ~75 secondi
+            for tentativo in range(max_tentativi):
+                try:
+                    r2 = client.get(
+                        f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
+                        headers={"Accept": "text/event-stream"},
+                        timeout=30,
+                    )
+                    r2.raise_for_status()
+                    last_text = r2.text
+                    # Parsa tutti gli eventi SSE dalla risposta
+                    for block in r2.text.split("\n\n"):
+                        for line in block.split("\n"):
+                            if not line.startswith("data:"):
+                                continue
+                            data_str = line[5:].strip()
+                            if not data_str:
+                                continue
+                            try:
+                                d = _json.loads(data_str)
+                                msg = d.get("msg")
+                                if msg == "process_completed":
+                                    out_data = d.get("output", {}).get("data", [])
+                                    if out_data:
+                                        o = out_data[0]
+                                        output_path = o.get("path") if isinstance(o, dict) else o
+                                        if output_path:
+                                            break
+                                elif msg == "process_failed":
+                                    err = d.get("error") or d.get("output", {}).get("error")
+                                    raise RuntimeError(f"F5-TTS fallito: {err}")
+                            except RuntimeError:
+                                raise
+                            except Exception:
+                                pass
+                        if output_path:
+                            break
+                except RuntimeError:
+                    raise
+                except Exception as e:
+                    # Ignora errori temporanei, riprova
+                    pass
                 if output_path:
                     break
+                _time.sleep(3)
 
             if not output_path:
-                raise RuntimeError("F5-TTS: nessun output ricevuto")
+                # Mostra cosa abbiamo ricevuto per debug
+                debug = last_text[:200].replace("\n", " ") if last_text else "risposta vuota"
+                raise RuntimeError(f"nessun output ricevuto (ultima risposta: {debug})")
 
             # 4. Download audio generato
             r3 = client.get(f"{URL}/gradio_api/file={output_path}")
             r3.raise_for_status()
             return r3.content
 
-    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=90)
+    return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=120)
 
 async def _tts_google(testo: str, lingua: str = "it") -> bytes:
     """TTS vocale gratuito via Google Translate (nessuna dipendenza, no API key).
