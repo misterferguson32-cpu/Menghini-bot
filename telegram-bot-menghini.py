@@ -6,7 +6,7 @@ MENGHINI Bot per Telegram - DETTATURA CODICI CATALOGO - NUOVO FLUSSO
 NON mettere il token nel codice. Usa variabile d'ambiente BOT_TOKEN.
 """
 
-import os, csv, io, re, base64, logging, threading, http.server, socketserver, difflib
+import os, csv, io, re, base64, logging, threading, http.server, socketserver, difflib, asyncio
 from datetime import datetime
 from telegram import Update, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from telegram.error import Conflict
@@ -1280,6 +1280,52 @@ def _aggiungi_codici_a_foto_attesa(st, testo):
         nuovi.append(el)
     return nuovi
 
+async def _canta_rap(update: Update):
+    """Risponde con un rap in rima sugli attrezzi della ferramenta."""
+    strofe = [
+        "🎤 *RAP DELLA FERRAMENTA* 🎤\n\n"
+        "Yeah yeah, Menghini style, ascolta il beat,\n"
+        "tra martelli e trapani io mi sento in heat!\n"
+        "Prendo il *cacciavite* e giro con precisione,\n"
+        "vite su, vite giù, che gran soddisfazione!\n\n"
+        "Il *trapano* canta quando fa 'brrr',\n"
+        "buco nel muro, non c'è problema che non può star.\n"
+        "Con la *batteria* carica come un leone,\n"
+        "faccio fori perfetti in ogni situazione! 🔋",
+
+        "🎤 *STROFA 2* 🎤\n\n"
+        "Il *martello* demolitore è il re del cantiere,\n"
+        "spazza via tutto, non c'è muro che gli tiene.\n"
+        "Poi la *smerigliatrice* che fa scintille,\n"
+        "taglia il ferro, amico, e non si ferma alle pigne!\n\n"
+        "Il *livella laser* fa la linea perfetta,\n"
+        "dritta come un raggio, che figura perfetta!\n"
+        "E la *morsa* stringe forte, non molla mai,\n"
+        "tiene fermo il pezzo mentre lavori, oh yeah!",
+
+        "🎤 *STROFA 3* 🎤\n\n"
+        "Le *punte* da trapano sono di ogni misura,\n"
+        "per legno, ferro e muro, che gran creatura!\n"
+        "Le *graffette* volano via con la spillatrice,\n"
+        "fissano tutto in un attimo, che meraviglia!\n\n"
+        "Il *cutter* taglia netto, il *metro* misura,\n"
+        "la *sega circolare* fa la sua avventura.\n"
+        "Dalla *colla* al *nastro* isolante, tutto qua,\n"
+        "nella ferramenta Menghini trovi tutto, sai com'è!",
+
+        "🎤 *RITORNELLO* 🎤\n\n"
+        "Oh oh, attrezzi in mano e il sole che brilla,\n"
+        "ogni lavoro è facile con la squadra che filla!\n"
+        "Trapani, martelli, pinze e cacciavite,\n"
+        "con Menghini al tuo fianco tutto si risolve! 💪🔥\n\n"
+        "🎶 *Mic drop!* 🎶\n\n"
+        "Se vuoi un'altra strofa scrivimi ancora 'cantami una canzone'!",
+    ]
+    await update.message.reply_text(strofe[0], parse_mode="Markdown")
+    for s in strofe[1:]:
+        await asyncio.sleep(3)
+        await update.message.reply_text(s, parse_mode="Markdown")
+
 async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     testo = (update.message.text or "").strip()
     if not testo:
@@ -1290,6 +1336,10 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
         await update.message.reply_text(_frase_motivazionale_oggi())
+    # Cantami una canzone: rap sulla ferramenta
+    if "cantami una canzone" in testo.lower():
+        await _canta_rap(update)
+        return
     # Conferma dell'ordine letto da foto (anteprima in attesa)
     st = get_state(context)
     if st.get("ordine_foto"):
