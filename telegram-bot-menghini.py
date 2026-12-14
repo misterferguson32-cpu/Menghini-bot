@@ -1470,15 +1470,15 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     # Non è un codice, non è un cliente: rispondi con l'AI generale
     try:
-        await update.message.reply_text("🤔 Lascia che pensi...")
+        await update.message.reply_text("🤔 Dammi un attimo che ci penso...")
         risposta = await rispondi_ai_generale(testo)
         if risposta:
             await update.message.reply_text(risposta)
         else:
-            await update.message.reply_text("Non sono riuscito a rispondere. Riprova o scrivimi un codice prodotto.")
+            await update.message.reply_text("Ups, non ho trovato una risposta! 😅 Scrivimi un codice prodotto, ti aiuto subito.")
     except Exception as e:
         logger.error(f"Errore risposta AI generale: {e}")
-        await update.message.reply_text(f"Scusa, non sono riuscito a rispondere alla domanda.\nErrore: {str(e)[:150]}\n\nPuoi anche scrivermi un codice prodotto o una domanda sul catalogo.")
+        await update.message.reply_text(f"Ops, qualcosa è andato storto! 😅\nErrore: {str(e)[:150]}\n\nScrivimi un codice prodotto o una domanda sul catalogo, ci riprovo!")
 
 def _cf_config():
     # Ritorna (account_id, api_token) se Cloudflare Workers AI è configurato, altrimenti None.
@@ -1676,9 +1676,13 @@ async def rispondi_ai_generale(domanda: str) -> str:
     import httpx
     system_prompt = (
         "Sei l'assistente personale di Menghini, un'azienda di ferramenta e utensili. "
-        "Rispondi in modo chiaro, diretto e in italiano. Se la domanda riguarda prodotti, "
-        "prezzi o ordini, dai consigli utili. Se non conosci una risposta, dillo onestamente. "
-        "Mantieni le risposte concise ma complete."
+        "Rispondi in italiano con un tono AMICHEVOLE, DIVERTENTE e SOLARE, come un collega "
+        "simpatico e pieno di energia. Usa emoji con moderazione, battute leggere e frasi "
+        "incoraggianti. Non essere troppo formale: parla come parli con un amico. "
+        "Se la domanda riguarda prodotti, prezzi o ordini, dai consigli utili ma sempre "
+        "con il sorriso. Se non conosci una risposta, dillo onestamente ma in modo "
+        "spiritoso. Mantieni le risposte concise ma complete, e se l'utente si arrabbia "
+        "o è stanco, confortalo con una frase carina."
     )
     # Prova prima Gemini
     try:
