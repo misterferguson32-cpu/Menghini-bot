@@ -1892,13 +1892,16 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     audio_ref = st.get("voce_riferimento") or _voce_default()
     testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
 
-    # Prova 1: F5-TTS con voce clonata
+    # Prova 1: F5-TTS con voce clonata (solo se gradio_client è disponibile)
     if audio_ref:
         try:
+            import gradio_client  # noqa: F401
             wav = await _tts_f5tts(testo, audio_ref, testo_rif)
             ogg = _wav_a_ogg(wav)
             await update.message.reply_voice(voice=io.BytesIO(ogg))
             return
+        except ImportError:
+            logger.info("gradio_client non installato, uso Edge TTS")
         except Exception as e:
             logger.warning(f"F5-TTS fallito, provo Edge TTS: {e}")
 
@@ -2001,7 +2004,11 @@ async def on_testvoce(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Invia un messaggio vocale di prova."""
     frase_prova = "Ciao! Questa è una prova vocale. Se mi senti, funziona tutto! 🎙️"
     await update.message.reply_text("🎙️ Genero il vocale di prova...")
-    await _invia_voce(update, context, frase_prova, fallback_text=True)
+    try:
+        await _invia_voce(update, context, frase_prova, fallback_text=True)
+    except Exception as e:
+        logger.error(f"testvoce fallito: {e}", exc_info=True)
+        await update.message.reply_text(f"❌ Errore durante la generazione vocale: {e}")
 
 async def trascrivi_vocale(update: Update) -> str:
     # Trascrive un vocale. Usa Cloudflare (gratis) se configurato, altrimenti Gemini o Groq/OpenAI.
