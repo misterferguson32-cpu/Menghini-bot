@@ -1774,17 +1774,35 @@ def _hf_token():
     """Restituisce il token Hugging Face dalla variabile d'ambiente."""
     return os.getenv("HF_TOKEN", "").strip() or os.getenv("HUGGINGFACE_TOKEN", "").strip() or os.getenv("HUGGING_FACE_HUB_TOKEN", "").strip()
 
+def _ffmpeg_path():
+    """Restituisce il percorso di ffmpeg."""
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return "ffmpeg"
+
 def _converti_in_ogg(wav_bytes: bytes) -> bytes:
-    """Converte un audio WAV in OGG/OPUS (formato vocale Telegram)."""
-    from pydub import AudioSegment
-    import imageio_ffmpeg
-    AudioSegment.converter = imageio_ffmpeg.get_ffmpeg_exe()
-    AudioSegment.ffprobe = imageio_ffmpeg.get_ffmpeg_exe()
-    audio = AudioSegment.from_file(io.BytesIO(wav_bytes), format="wav")
-    buf = io.BytesIO()
-    audio.export(buf, format="ogg", codec="libopus")
-    buf.seek(0)
-    return buf.read()
+    """Converte un audio WAV in OGG/OPUS (formato vocale Telegram) usando ffmpeg."""
+    import subprocess
+    proc = subprocess.run(
+        [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0", "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", "pipe:1"],
+        input=wav_bytes, capture_output=True
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg WAV->OGG fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+    return proc.stdout
+
+def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
+    """Converte un audio OGG in WAV mono 16kHz usando ffmpeg."""
+    import subprocess
+    proc = subprocess.run(
+        [_ffmpeg_path(), "-y", "-f", "ogg", "-i", "pipe:0", "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", "pipe:1"],
+        input=ogg_bytes, capture_output=True
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg OGG->WAV fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+    return proc.stdout
 
 async def _tts_openvoice(testo: str, audio_riferimento: bytes, lingua: str = "it") -> bytes:
     """Genera audio clonando la voce di riferimento usando OpenVoice su Hugging Face Space.
@@ -1836,7 +1854,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     """Invia un messaggio vocale usando la voce clonata dell'utente.
     Se non c'è una voce di riferimento o fallisce, invia il testo."""
     st = get_state(context)
-    audio_ref = st.get("voce_riferimento")
+    audio_ref = st.get("voce_riferimento") or _voce_default()
     if not audio_ref:
         if fallback_text:
             await update.message.reply_text(testo)
@@ -1850,6 +1868,22 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         if fallback_text:
             await update.message.reply_text(testo)
 
+_VOCE_DEFAULT_CACHE = None
+
+def _voce_default() -> bytes | None:
+    """Carica la voce di riferimento predefinita da voce_riferimento.wav (cache in memoria)."""
+    global _VOCE_DEFAULT_CACHE
+    if _VOCE_DEFAULT_CACHE is not None:
+        return _VOCE_DEFAULT_CACHE
+    percorso = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voce_riferimento.wav")
+    if os.path.exists(percorso):
+        with open(percorso, "rb") as f:
+            _VOCE_DEFAULT_CACHE = f.read()
+        logger.info(f"Voce di riferimento predefinita caricata ({len(_VOCE_DEFAULT_CACHE)} byte)")
+    else:
+        _VOCE_DEFAULT_CACHE = b""
+    return _VOCE_DEFAULT_CACHE or None
+
 async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Salva un vocale come voce di riferimento per il voice cloning."""
     st = get_state(context)
@@ -1859,17 +1893,9 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
         return
     f = await voce.get_file()
     raw = bytes(await f.download_as_bytearray())
-    # Converti OGG/OPUS di Telegram in WAV per OpenVoice
+    # Converti OGG/OPUS di Telegram in WAV mono 16kHz per OpenVoice
     try:
-        from pydub import AudioSegment
-        import imageio_ffmpeg
-        AudioSegment.converter = imageio_ffmpeg.get_ffmpeg_exe()
-        AudioSegment.ffprobe = imageio_ffmpeg.get_ffmpeg_exe()
-        audio = AudioSegment.from_file(io.BytesIO(raw), format="ogg")
-        wav_buf = io.BytesIO()
-        audio.export(wav_buf, format="wav")
-        wav_buf.seek(0)
-        st["voce_riferimento"] = wav_buf.read()
+        st["voce_riferimento"] = _ogg_a_wav(raw)
     except Exception as e:
         logger.warning(f"Conversione audio riferimento fallita: {e}, salvo il raw")
         st["voce_riferimento"] = raw
@@ -1882,10 +1908,10 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
 async def on_voce(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Attiva la modalità vocale: le risposte saranno inviate come messaggi vocali."""
     st = get_state(context)
-    if not st.get("voce_riferimento"):
+    if not st.get("voce_riferimento") and not _voce_default():
         await update.message.reply_text(
             "Prima di attivare la voce, mandami un 🎤 vocale di 15-30 secondi con la tua voce "
-            "come riferimento, poi scriverai di nuovo /voce."
+            "come riferimento (usa /salvavoce), oppure attendi che imposti la voce di default."
         )
         return
     st["modalita_vocale"] = True
@@ -1896,6 +1922,16 @@ async def on_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
     st["modalita_vocale"] = False
     await update.message.reply_text("📝 Modalità vocale disattivata. Torno a scriverti messaggi di testo.")
+
+async def on_testvoce(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Invia un messaggio vocale di prova con la voce clonata."""
+    st = get_state(context)
+    frase_prova = "Ciao! Questa è una prova della voce clonata. Se mi senti, funziona tutto! 🎙️"
+    if not st.get("voce_riferimento") and not _voce_default():
+        await update.message.reply_text("Nessuna voce di riferimento disponibile. Usa /salvavoce per impostarne una.")
+        return
+    await update.message.reply_text("🎙️ Genero il vocale di prova...")
+    await _invia_voce(update, context, frase_prova, fallback_text=True)
 
 async def trascrivi_vocale(update: Update) -> str:
     # Trascrive un vocale. Usa Cloudflare (gratis) se configurato, altrimenti Gemini o Groq/OpenAI.
@@ -2546,6 +2582,7 @@ def main():
     app.add_handler(CommandHandler("voce", on_voce))
     app.add_handler(CommandHandler("testo", on_testo))
     app.add_handler(CommandHandler("salvavoce", cmd_salva_voce))
+    app.add_handler(CommandHandler("testvoce", on_testvoce))
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, gestisci_testo))
