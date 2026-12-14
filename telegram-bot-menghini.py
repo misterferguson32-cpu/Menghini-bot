@@ -1984,11 +1984,14 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
     if not api_key:
         raise RuntimeError("Fish Audio API key non impostata")
     url = "https://api.fish.audio/v1/tts"
-    headers = {"Authorization": f"Bearer {api_key}"}
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "model": "s2.1-pro-free",
+    }
     form_data = {
         "text": testo,
         "reference_audio_text": testo_riferimento,
-        "latency": "ultralow",
+        "latency": "low",
         "chunk_length": "200",
     }
     files = {"reference_audio": ("ref.wav", audio_riferimento, "audio/wav")}
