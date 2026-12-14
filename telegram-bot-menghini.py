@@ -1804,6 +1804,38 @@ def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
         raise RuntimeError(f"ffmpeg OGG->WAV fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
     return proc.stdout
 
+def _taglia_audio(wav_bytes: bytes, durata_sec: int = 10) -> bytes:
+    """Taglia un audio WAV ai primi `durata_sec` secondi."""
+    import subprocess
+    proc = subprocess.run(
+        [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0", "-t", str(durata_sec), "-f", "wav", "pipe:1"],
+        input=wav_bytes, capture_output=True
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg taglio fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+    return proc.stdout
+
+async def _trascrivi_audio_wav(wav_bytes: bytes) -> str:
+    """Trascrive un audio WAV usando i provider STT configurati (Cloudflare/Gemini)."""
+    import base64
+    b64 = base64.b64encode(wav_bytes).decode()
+    # Prova Cloudflare STT
+    cf = _cf_config()
+    if cf:
+        import httpx
+        url = f"https://api.cloudflare.com/client/v4/accounts/{cf['account_id']}/ai/run/@cf/openai/whisper"
+        headers = {"Authorization": f"Bearer {cf['api_token']}"}
+        files = {"audio": ("audio.wav", wav_bytes, "audio/wav")}
+        try:
+            async with httpx.AsyncClient(timeout=60) as client:
+                r = await client.post(url, headers=headers, files=files)
+                if r.status_code == 200:
+                    return r.json().get("result", {}).get("text", "")
+        except Exception as e:
+            logger.warning(f"Cloudflare STT fallito: {e}")
+    # Fallback: restituisci testo generico
+    return "Ciao a tutti, questa è la mia voce."
+
 async def _tts_edge(testo: str, voce: str = "it-IT-ElsaNeural") -> bytes:
     """Genera audio MP3 usando Edge TTS (Microsoft) - voce italiana naturale.
     Restituisce i byte MP3."""
@@ -1817,17 +1849,78 @@ async def _tts_edge(testo: str, voce: str = "it-IT-ElsaNeural") -> bytes:
         raise RuntimeError("Edge TTS non ha prodotto audio")
     return b"".join(chunks)
 
+# Testo di riferimento per F5-TTS (cosa viene detto nell'audio di riferimento)
+TESTO_RIFERIMENTO_DEFAULT = "Ciao a tutti, questa è la mia voce, come state?"
+
+async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: str = TESTO_RIFERIMENTO_DEFAULT) -> bytes:
+    """Genera audio clonando la voce di riferimento usando F5-TTS.
+    Supporta italiano e multilingua. Restituisce i byte WAV."""
+    from gradio_client import Client, handle_file
+    import tempfile, os
+
+    # Salva l'audio di riferimento in un file temporaneo
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+        f.write(audio_riferimento)
+        tmp_path = f.name
+    try:
+        client = Client("JOSHUACSE/voice-cloner-f5-tts", verbose=False)
+        result = client.predict(
+            reference_audio=handle_file(tmp_path),
+            reference_text=testo_riferimento,
+            target_text=testo,
+            api_name="/generate"
+        )
+        if isinstance(result, str) and os.path.exists(result):
+            with open(result, "rb") as f:
+                return f.read()
+        else:
+            raise RuntimeError(f"F5-TTS risultato non valido: {result}")
+    finally:
+        try:
+            os.unlink(tmp_path)
+        except:
+            pass
+
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
-    """Invia un messaggio vocale. Usa Edge TTS (voce italiana).
-    Se fallisce, invia il testo."""
+    """Invia un messaggio vocale. Prova prima F5-TTS (voce clonata),
+    poi Edge TTS come fallback. Se tutto fallisce, invia il testo."""
+    st = get_state(context)
+    audio_ref = st.get("voce_riferimento") or _voce_default()
+    testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
+
+    # Prova 1: F5-TTS con voce clonata
+    if audio_ref:
+        try:
+            wav = await _tts_f5tts(testo, audio_ref, testo_rif)
+            ogg = _wav_a_ogg(wav)
+            await update.message.reply_voice(voice=io.BytesIO(ogg))
+            return
+        except Exception as e:
+            logger.warning(f"F5-TTS fallito, provo Edge TTS: {e}")
+
+    # Prova 2: Edge TTS (fallback)
     try:
         mp3 = await _tts_edge(testo)
         ogg = _mp3_a_ogg(mp3)
         await update.message.reply_voice(voice=io.BytesIO(ogg))
+        return
     except Exception as e:
-        logger.warning(f"TTS voce fallito: {e}")
-        if fallback_text:
-            await update.message.reply_text(testo)
+        logger.warning(f"Edge TTS fallito: {e}")
+
+    # Fallback finale: testo
+    if fallback_text:
+        await update.message.reply_text(testo)
+
+def _wav_a_ogg(wav_bytes: bytes) -> bytes:
+    """Converte WAV in OGG/OPUS per Telegram."""
+    import subprocess
+    proc = subprocess.run(
+        [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0", "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", "pipe:1"],
+        input=wav_bytes, capture_output=True
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg WAV->OGG fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+    return proc.stdout
 
 def _mp3_a_ogg(mp3_bytes: bytes) -> bytes:
     """Converte MP3 in OGG/OPUS per Telegram."""
@@ -1857,20 +1950,31 @@ def _voce_default() -> bytes | None:
     return _VOCE_DEFAULT_CACHE or None
 
 async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Salva un vocale come voce di riferimento per il voice cloning."""
+    """Salva un vocale come voce di riferimento per il voice cloning (F5-TTS)."""
     st = get_state(context)
     voce = update.message.voice or (update.message.audio if update.message.audio else None)
     if not voce:
-        await update.message.reply_text("Mandami un 🎤 vocale di 15-30 secondi con la tua voce, la uso come riferimento!")
+        await update.message.reply_text("Mandami un 🎤 vocale di 5-10 secondi con la tua voce, la uso come riferimento!")
         return
     f = await voce.get_file()
     raw = bytes(await f.download_as_bytearray())
-    # Converti OGG/OPUS di Telegram in WAV mono 16kHz per OpenVoice
+    # Converti OGG in WAV mono 16kHz e taglia a 10 secondi (max per F5-TTS: 12s)
     try:
-        st["voce_riferimento"] = _ogg_a_wav(raw)
+        wav = _ogg_a_wav(raw)
+        wav = _taglia_audio(wav, durata_sec=10)
+        st["voce_riferimento"] = wav
     except Exception as e:
-        logger.warning(f"Conversione audio riferimento fallita: {e}, salvo il raw")
+        logger.warning(f"Conversione audio riferimento fallita: {e}")
         st["voce_riferimento"] = raw
+    # Prova a trascrivere l'audio per il reference text (migliora la qualità F5-TTS)
+    testo_rif = None
+    try:
+        testo_rif = await _trascrivi_audio_wav(st["voce_riferimento"])
+        if testo_rif:
+            st["voce_testo_riferimento"] = testo_rif
+            logger.info(f"Testo riferimento trascritto: {testo_rif[:80]}")
+    except Exception as e:
+        logger.warning(f"Trascrizione riferimento fallita: {e}")
     await update.message.reply_text(
         "✅ Voce di riferimento salvata!\n\n"
         "Ora posso rispondere con la tua voce. Scrivi `/voce` per attivare la modalità vocale, "

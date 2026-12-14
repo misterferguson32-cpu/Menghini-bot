@@ -4,3 +4,4 @@ Pillow>=10.0.0
 httpx>=0.25.0
 imageio-ffmpeg>=0.4.9
 edge-tts>=6.1.0
+gradio_client>=1.0.0
