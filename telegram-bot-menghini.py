@@ -1887,32 +1887,57 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
 
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
     """Invia un messaggio vocale. Prova prima F5-TTS (voce clonata),
-    poi Edge TTS come fallback. Se tutto fallisce, invia il testo."""
+    poi Edge TTS come fallback. Se la conversione OGG fallisce, invia come audio.
+    Se tutto fallisce, invia il testo."""
     st = get_state(context)
     audio_ref = st.get("voce_riferimento") or _voce_default()
     testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
+
+    # Raccoglie l'audio generato e il formato (mp3 o wav)
+    audio_raw = None
+    audio_fmt = None
 
     # Prova 1: F5-TTS con voce clonata (solo se gradio_client è disponibile)
     if audio_ref:
         try:
             import gradio_client  # noqa: F401
             wav = await _tts_f5tts(testo, audio_ref, testo_rif)
-            ogg = _wav_a_ogg(wav)
+            audio_raw = wav
+            audio_fmt = "wav"
+        except ImportError:
+            logger.info("gradio_client non installato, provo Edge TTS")
+        except Exception as e:
+            logger.warning(f"F5-TTS fallito: {e}")
+
+    # Prova 2: Edge TTS (fallback) se F5-TTS non ha prodotto audio
+    if audio_raw is None:
+        try:
+            mp3 = await _tts_edge(testo)
+            audio_raw = mp3
+            audio_fmt = "mp3"
+        except Exception as e:
+            logger.warning(f"Edge TTS fallito: {e}")
+
+    # Se abbiamo l'audio, proviamo a inviarlo
+    if audio_raw:
+        # Tentativo A: come messaggio vocale OGG (richiede ffmpeg)
+        try:
+            if audio_fmt == "mp3":
+                ogg = _mp3_a_ogg(audio_raw)
+            else:
+                ogg = _wav_a_ogg(audio_raw)
             await update.message.reply_voice(voice=io.BytesIO(ogg))
             return
-        except ImportError:
-            logger.info("gradio_client non installato, uso Edge TTS")
         except Exception as e:
-            logger.warning(f"F5-TTS fallito, provo Edge TTS: {e}")
-
-    # Prova 2: Edge TTS (fallback)
-    try:
-        mp3 = await _tts_edge(testo)
-        ogg = _mp3_a_ogg(mp3)
-        await update.message.reply_voice(voice=io.BytesIO(ogg))
-        return
-    except Exception as e:
-        logger.warning(f"Edge TTS fallito: {e}")
+            logger.warning(f"Conversione OGG fallita, provo invio come audio: {e}")
+        # Tentativo B: come file audio (MP3/WAV diretto, non richiede ffmpeg)
+        try:
+            ext = audio_fmt
+            nome_file = f"vocale_menghini.{ext}"
+            await update.message.reply_audio(audio=io.BytesIO(audio_raw), filename=nome_file, title="Vocale Menghini")
+            return
+        except Exception as e:
+            logger.warning(f"Invio audio fallito: {e}")
 
     # Fallback finale: testo
     if fallback_text:
