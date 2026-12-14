@@ -1,5 +1,7 @@
 python-telegram-bot==20.7
 openpyxl==3.1.2
 Pillow>=10.0.0
-# opzionale per trascrizione vocale:
-# openai-whisper
+httpx>=0.25.0
+imageio-ffmpeg>=0.4.9
+edge-tts>=6.1.0
+gradio_client>=1.0.0
