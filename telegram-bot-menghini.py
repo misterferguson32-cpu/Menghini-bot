@@ -1850,7 +1850,7 @@ async def _tts_edge(testo: str, voce: str = "it-IT-ElsaNeural") -> bytes:
     return b"".join(chunks)
 
 # Testo di riferimento per F5-TTS (cosa viene detto nell'audio di riferimento)
-TESTO_RIFERIMENTO_DEFAULT = "Perchè tra le telefonate e le curve, devono ancora arrivare a Papullo, ma ci sono poi quasi, sono assata, tonino, sono quasi arrivata, grazie ad io. Va bene, va bene, non ci ho quasi in metà come sei messo."
+TESTO_RIFERIMENTO_DEFAULT = "tra le telefonate e le curve devo ancora arrivare a pavullo ma ci son poi quasi, sono a Sant antonino sono quasi arrivata grazie a dio"
 
 async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: str = TESTO_RIFERIMENTO_DEFAULT) -> bytes:
     """Genera audio clonando la voce di riferimento usando F5-TTS via HTTP diretto.
