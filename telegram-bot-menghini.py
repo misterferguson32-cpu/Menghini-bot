@@ -1990,7 +1990,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             fonte = "F5-TTS (voce clonata)"
             f5_ok = True
         except Exception as e:
-            f5_err = str(e)[:120]
+            f5_err = f"{type(e).__name__}: {str(e)[:120]}"
             logger.warning(f"F5-TTS fallito: {e}")
 
     # Prova 2: Google Translate TTS (voce italiana, HTTP diretto, gratuito)
