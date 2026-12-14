@@ -2012,7 +2012,10 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             else:
                 ogg = _wav_a_ogg(audio_raw)
             await update.message.reply_voice(voice=io.BytesIO(ogg))
-            await update.message.reply_text(f"🎙️ Fonte: {fonte}")
+            dettaglio = f"🎙️ Fonte: {fonte}"
+            if f5_err and not f5_ok:
+                dettaglio += f"\n⚠️ F5-TTS fallito: {f5_err}"
+            await update.message.reply_text(dettaglio)
             return
         except Exception as e:
             ogg_err = str(e)[:120]
