@@ -1959,18 +1959,68 @@ async def _tts_google(testo: str, lingua: str = "it") -> bytes:
         r.raise_for_status()
         return r.content
 
+
+# --- Fish Audio API (voce clonata VELOCE, free tier 100k char/mese) ---
+FISH_AUDIO_KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".fish_audio_key")
+
+def _fish_audio_key() -> str:
+    """Restituisce la API key di Fish Audio (da file o env)."""
+    key = os.getenv("FISH_AUDIO_API_KEY", "").strip()
+    if key:
+        return key
+    try:
+        if os.path.exists(FISH_AUDIO_KEY_FILE):
+            with open(FISH_AUDIO_KEY_FILE, "r", encoding="utf-8") as f:
+                return f.read().strip()
+    except Exception:
+        pass
+    return ""
+
+async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferimento: str) -> bytes:
+    """Voice cloning VELOCE via Fish Audio API (~1-2s).
+    Restituisce byte WAV. Richiede FISH_AUDIO_API_KEY."""
+    import httpx
+    api_key = _fish_audio_key()
+    if not api_key:
+        raise RuntimeError("Fish Audio API key non impostata")
+    url = "https://api.fish.audio/v1/tts"
+    headers = {"Authorization": f"Bearer {api_key}"}
+    form_data = {
+        "text": testo,
+        "reference_audio_text": testo_riferimento,
+        "latency": "ultralow",
+        "chunk_length": "200",
+    }
+    files = {"reference_audio": ("ref.wav", audio_riferimento, "audio/wav")}
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.post(url, headers=headers, data=form_data, files=files)
+        if r.status_code != 200:
+            raise RuntimeError(f"Fish Audio errore {r.status_code}: {r.text[:200]}")
+        return r.content
+
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
     """Invia un messaggio vocale. Strategia:
-    1. Prova F5-TTS (voce clonata) per ~12 secondi
-    2. Se non finisce, invia subito Google TTS e continua F5-TTS in background
-    3. Quando F5-TTS finisce, invia il vocale clonato come versione migliore"""
+    1. Fish Audio (voce clonata VELOCE ~1-2s) se API key impostata
+    2. Altrimenti F5-TTS (voce clonata lenta) con Google TTS istantaneo come fallback
+    3. Ultimo fallback: Google TTS"""
     st = get_state(context)
     audio_ref = st.get("voce_riferimento") or _voce_default()
     testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
 
-    f5_err = ""
+    err_msg = ""
 
-    # Prova F5-TTS con voce clonata
+    # --- 1. Fish Audio (VELOCE) ---
+    if _fish_audio_key() and audio_ref:
+        try:
+            wav = await _tts_fish_audio(testo, audio_ref, testo_rif)
+            await _invia_audio(update, wav, "wav", "Fish Audio (voce clonata)")
+            return
+        except Exception as e:
+            err_msg = f"Fish Audio: {type(e).__name__}: {str(e)[:120]}"
+            logger.warning(f"Fish Audio fallito: {e}")
+
+    # --- 2. F5-TTS (lento ma gratuito) ---
+    f5_err = ""
     if audio_ref:
         f5_task = asyncio.create_task(_tts_f5tts(testo, audio_ref, testo_rif))
         try:
@@ -2000,7 +2050,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             asyncio.create_task(_invia_f5_quando_pronto())
             return
 
-    # Fallback: Google TTS
+    # --- 3. Fallback: Google TTS ---
     try:
         mp3 = await _tts_google(testo)
         await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)")
@@ -2011,6 +2061,8 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # Ultimo fallback: testo
     if fallback_text:
         msg = testo
+        if err_msg:
+            msg += f"\n\n⚠️ {err_msg}"
         if f5_err:
             msg += f"\n\n⚠️ F5-TTS: {f5_err}"
         await update.message.reply_text(msg)
@@ -2777,6 +2829,45 @@ def main():
     app.add_handler(CommandHandler("voce", on_voce))
     app.add_handler(CommandHandler("testo", on_testo))
     app.add_handler(CommandHandler("testvoce", on_testvoce))
+
+    # Comandi Fish Audio
+    async def cmd_setfishkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Imposta la API key di Fish Audio per voice cloning veloce."""
+        testo = update.message.text.strip()
+        # Supporta sia /setfishkey <key> che /setfishkey <key>
+        parti = testo.split(maxsplit=1)
+        if len(parti) < 2:
+            await update.message.reply_text(
+                "🔑 Per impostare la chiave Fish Audio:\n"
+                "`/setfishkey LA_TUA_CHIAVE`\n\n"
+                "Ottienila gratis su https://fish.audio (free tier 100k caratteri/mese)",
+                parse_mode="Markdown",
+            )
+            return
+        chiave = parti[1].strip()
+        try:
+            with open(FISH_AUDIO_KEY_FILE, "w", encoding="utf-8") as f:
+                f.write(chiave)
+            await update.message.reply_text(
+                "✅ Chiave Fish Audio salvata! Ora la voce clonata sarà velocissima (~1-2 secondi).\n\n"
+                "Fai un test con `/testvoce`."
+            )
+        except Exception as e:
+            await update.message.reply_text(f"❌ Errore salvataggio chiave: {e}")
+
+    async def cmd_clearfishkey(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Rimuove la API key di Fish Audio."""
+        try:
+            if os.path.exists(FISH_AUDIO_KEY_FILE):
+                os.remove(FISH_AUDIO_KEY_FILE)
+                await update.message.reply_text("🗑️ Chiave Fish Audio rimossa. Tornerò a usare F5-TTS (lento) o Google TTS.")
+            else:
+                await update.message.reply_text("Nessuna chiave Fish Audio salvata.")
+        except Exception as e:
+            await update.message.reply_text(f"❌ Errore: {e}")
+
+    app.add_handler(CommandHandler("setfishkey", cmd_setfishkey))
+    app.add_handler(CommandHandler("clearfishkey", cmd_clearfishkey))
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, gestisci_testo))
