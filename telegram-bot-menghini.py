@@ -1804,69 +1804,41 @@ def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
         raise RuntimeError(f"ffmpeg OGG->WAV fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
     return proc.stdout
 
-async def _tts_openvoice(testo: str, audio_riferimento: bytes, lingua: str = "it") -> bytes:
-    """Genera audio clonando la voce di riferimento usando OpenVoice su Hugging Face Space.
-    Restituisce i byte WAV generati."""
-    import httpx
-    token = _hf_token()
-    # Usa lo Space pubblico di OpenVoice
-    url = "https://myshell-ai-openvoice.hf.space/run/predict"
-    headers = {}
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    # Codifica l'audio di riferimento in base64
-    b64_audio = base64.b64encode(audio_riferimento).decode()
-    payload = {
-        "data": [
-            testo,
-            {"name": "riferimento.wav", "data": f"data:audio/wav;base64,{b64_audio}"},
-            lingua,
-            1.0,  # speed
-        ]
-    }
-    async with httpx.AsyncClient(timeout=120) as client:
-        r = await client.post(url, json=payload, headers=headers)
-        if r.status_code >= 400:
-            raise RuntimeError(f"OpenVoice Space HTTP {r.status_code}: {r.text[:300]}")
-        data = r.json()
-    # Estrai l'audio generato
-    result = data.get("data", [])
-    if not result:
-        raise RuntimeError("OpenVoice non ha restituito audio")
-    audio_out = result[0]
-    # Può essere un path o un dict con data base64
-    if isinstance(audio_out, dict):
-        b64 = audio_out.get("data", "")
-        if b64.startswith("data:"):
-            b64 = b64.split(",", 1)[1]
-        return base64.b64decode(b64)
-    elif isinstance(audio_out, str) and audio_out.startswith("http"):
-        async with httpx.AsyncClient(timeout=60) as client:
-            r2 = await client.get(audio_out)
-            return r2.content
-    elif isinstance(audio_out, str):
-        # Path locale sul server dello Space - non accessibile direttamente
-        raise RuntimeError("OpenVoice ha restituito un path locale non accessibile")
-    else:
-        raise RuntimeError("Formato risposta OpenVoice non riconosciuto")
+async def _tts_edge(testo: str, voce: str = "it-IT-ElsaNeural") -> bytes:
+    """Genera audio MP3 usando Edge TTS (Microsoft) - voce italiana naturale.
+    Restituisce i byte MP3."""
+    import edge_tts
+    communicate = edge_tts.Communicate(testo, voce)
+    chunks = []
+    async for chunk in communicate.stream():
+        if chunk["type"] == "audio":
+            chunks.append(chunk["data"])
+    if not chunks:
+        raise RuntimeError("Edge TTS non ha prodotto audio")
+    return b"".join(chunks)
 
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
-    """Invia un messaggio vocale usando la voce clonata dell'utente.
-    Se non c'è una voce di riferimento o fallisce, invia il testo."""
-    st = get_state(context)
-    audio_ref = st.get("voce_riferimento") or _voce_default()
-    if not audio_ref:
-        if fallback_text:
-            await update.message.reply_text(testo)
-        return
+    """Invia un messaggio vocale. Usa Edge TTS (voce italiana).
+    Se fallisce, invia il testo."""
     try:
-        wav = await _tts_openvoice(testo, audio_ref)
-        ogg = _converti_in_ogg(wav)
+        mp3 = await _tts_edge(testo)
+        ogg = _mp3_a_ogg(mp3)
         await update.message.reply_voice(voice=io.BytesIO(ogg))
     except Exception as e:
         logger.warning(f"TTS voce fallito: {e}")
         if fallback_text:
             await update.message.reply_text(testo)
+
+def _mp3_a_ogg(mp3_bytes: bytes) -> bytes:
+    """Converte MP3 in OGG/OPUS per Telegram."""
+    import subprocess
+    proc = subprocess.run(
+        [_ffmpeg_path(), "-y", "-f", "mp3", "-i", "pipe:0", "-c:a", "libopus", "-b:a", "64k", "-f", "ogg", "pipe:1"],
+        input=mp3_bytes, capture_output=True
+    )
+    if proc.returncode != 0:
+        raise RuntimeError(f"ffmpeg MP3->OGG fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+    return proc.stdout
 
 _VOCE_DEFAULT_CACHE = None
 
@@ -1908,12 +1880,6 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
 async def on_voce(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Attiva la modalità vocale: le risposte saranno inviate come messaggi vocali."""
     st = get_state(context)
-    if not st.get("voce_riferimento") and not _voce_default():
-        await update.message.reply_text(
-            "Prima di attivare la voce, mandami un 🎤 vocale di 15-30 secondi con la tua voce "
-            "come riferimento (usa /salvavoce), oppure attendi che imposti la voce di default."
-        )
-        return
     st["modalita_vocale"] = True
     await update.message.reply_text("🎙️ Modalità vocale ATTIVATA! Le mie risposte saranno vocali. Scrivi /testo per disattivare.")
 
@@ -1924,12 +1890,8 @@ async def on_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("📝 Modalità vocale disattivata. Torno a scriverti messaggi di testo.")
 
 async def on_testvoce(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Invia un messaggio vocale di prova con la voce clonata."""
-    st = get_state(context)
-    frase_prova = "Ciao! Questa è una prova della voce clonata. Se mi senti, funziona tutto! 🎙️"
-    if not st.get("voce_riferimento") and not _voce_default():
-        await update.message.reply_text("Nessuna voce di riferimento disponibile. Usa /salvavoce per impostarne una.")
-        return
+    """Invia un messaggio vocale di prova."""
+    frase_prova = "Ciao! Questa è una prova vocale. Se mi senti, funziona tutto! 🎙️"
     await update.message.reply_text("🎙️ Genero il vocale di prova...")
     await _invia_voce(update, context, frase_prova, fallback_text=True)
 
@@ -2581,7 +2543,6 @@ def main():
     app.add_handler(CommandHandler("annulla", cmd_annulla))
     app.add_handler(CommandHandler("voce", on_voce))
     app.add_handler(CommandHandler("testo", on_testo))
-    app.add_handler(CommandHandler("salvavoce", cmd_salva_voce))
     app.add_handler(CommandHandler("testvoce", on_testvoce))
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
