@@ -1886,26 +1886,34 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
 
             # 3. Queue data (SSE stream) - aspetta process_completed
             output_path = None
+            buffer = ""
             with client.stream("GET", f"{URL}/gradio_api/queue/data?session_hash={session_hash}",
                                headers={"Accept": "text/event-stream"}) as r2:
-                buffer = ""
-                for chunk in r2.iter_text():
-                    buffer += chunk
-                    while "\n\n" in buffer:
-                        block, buffer = buffer.split("\n\n", 1)
-                        if block.startswith("data:"):
-                            try:
-                                d = _json.loads(block[5:].strip())
-                                if d.get("msg") == "process_completed":
-                                    out_data = d.get("output", {}).get("data", [])
-                                    if out_data:
-                                        o = out_data[0]
-                                        output_path = o.get("path") if isinstance(o, dict) else o
+                for line in r2.iter_lines():
+                    if not line:
+                        continue
+                    if line.startswith("data:"):
+                        data_str = line[5:].strip()
+                        if not data_str:
+                            continue
+                        try:
+                            d = _json.loads(data_str)
+                            msg = d.get("msg")
+                            if msg == "process_completed":
+                                out_data = d.get("output", {}).get("data", [])
+                                if out_data:
+                                    o = out_data[0]
+                                    output_path = o.get("path") if isinstance(o, dict) else o
+                                    if output_path:
                                         break
-                            except Exception:
-                                pass
-                    if output_path:
-                        break
+                            elif msg == "process_failed":
+                                err = d.get("error") or d.get("output", {}).get("error")
+                                raise RuntimeError(f"F5-TTS fallito: {err}")
+                        except Exception as parse_err:
+                            if isinstance(parse_err, RuntimeError):
+                                raise
+                            # ignora errori di parsing di eventi intermedi
+                            pass
 
             if not output_path:
                 raise RuntimeError("F5-TTS: nessun output ricevuto")
@@ -1917,12 +1925,15 @@ async def _tts_f5tts(testo: str, audio_riferimento: bytes, testo_riferimento: st
 
     return await asyncio.wait_for(asyncio.to_thread(_genera), timeout=90)
 
-async def _tts_streamelements(testo: str, voce: str = "it-IT") -> bytes:
-    """TTS vocale italiano gratuito via StreamElements (nessuna dipendenza).
+async def _tts_google(testo: str, lingua: str = "it") -> bytes:
+    """TTS vocale gratuito via Google Translate (nessuna dipendenza, no API key).
     Restituisce byte MP3."""
     import httpx, urllib.parse
-    url = f"https://api.streamelements.com/kappa/v2/speech?voice={voce}&text={urllib.parse.quote(testo)}"
-    async with httpx.AsyncClient(timeout=30) as client:
+    url = f"https://translate.google.com/translate_tts?ie=UTF-8&tl={lingua}&client=tw-ob&q={urllib.parse.quote(testo)}"
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    }
+    async with httpx.AsyncClient(timeout=30, headers=headers) as client:
         r = await client.get(url)
         r.raise_for_status()
         return r.content
@@ -1959,16 +1970,16 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
             f5_err = str(e)[:120]
             logger.warning(f"F5-TTS fallito: {e}")
 
-    # Prova 2: StreamElements TTS (voce italiana, HTTP diretto)
+    # Prova 2: Google Translate TTS (voce italiana, HTTP diretto, gratuito)
     if audio_raw is None:
         try:
-            mp3 = await _tts_streamelements(testo)
+            mp3 = await _tts_google(testo)
             audio_raw = mp3
             audio_fmt = "mp3"
             se_ok = True
         except Exception as e:
             se_err = str(e)[:120]
-            logger.warning(f"StreamElements fallito: {e}")
+            logger.warning(f"Google TTS fallito: {e}")
 
     # Prova 3: Edge TTS (solo se la libreria è installata)
     if audio_raw is None:
@@ -2015,7 +2026,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         if not f5_ok:
             errori.append(f"F5-TTS: {f5_err}" if f5_err else "F5-TTS fallito")
         if not se_ok:
-            errori.append(f"StreamElements: {se_err}" if se_err else "StreamElements fallito")
+            errori.append(f"Google-TTS: {se_err}" if se_err else "Google TTS fallito")
         if edge_err:
             errori.append(f"Edge-TTS: {edge_err}")
         if ogg_err:
