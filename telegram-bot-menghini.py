@@ -2064,7 +2064,7 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
         "references": [{"audio": audio_riferimento, "text": testo_riferimento}],
         "latency": "normal",
         "chunk_length": 200,
-        "temperature": 0.7,
+        "temperature": 0.5,
         "top_p": 0.7,
         "repetition_penalty": 1.2,
     }
