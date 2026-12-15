@@ -129,6 +129,161 @@ TASTIERA = ReplyKeyboardMarkup([
     [KeyboardButton("📦 Storico"), KeyboardButton("🗑️ Pulisci lista")],
 ], resize_keyboard=True)
 
+# ==================== METEO ====================
+# Posizione di default (Bologna) se l'utente non ne ha impostata una
+POSIZIONE_DEFAULT = {"lat": 44.4949, "lon": 11.3426, "nome": "Bologna"}
+POSIZIONI_FILE = "posizioni_utenti.json"
+
+def _carica_posizioni():
+    """Carica le posizioni salvate degli utenti da file JSON."""
+    try:
+        if os.path.exists(POSIZIONI_FILE):
+            with open(POSIZIONI_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+    except Exception:
+        pass
+    return {}
+
+def _salva_posizioni(posizioni):
+    """Salva le posizioni degli utenti su file JSON."""
+    try:
+        with open(POSIZIONI_FILE, "w", encoding="utf-8") as f:
+            json.dump(posizioni, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        logger.error(f"Errore salvataggio posizioni: {e}")
+
+def _get_posizione_utente(user_id):
+    """Restituisce la posizione dell'utente o quella di default."""
+    posizioni = _carica_posizioni()
+    pos = posizioni.get(str(user_id))
+    if pos and pos.get("lat") and pos.get("lon"):
+        return pos
+    return POSIZIONE_DEFAULT
+
+def _set_posizione_utente(user_id, lat, lon, nome=""):
+    """Salva la posizione di un utente."""
+    posizioni = _carica_posizioni()
+    posizioni[str(user_id)] = {"lat": lat, "lon": lon, "nome": nome}
+    _salva_posizioni(posizioni)
+
+def _descrizione_meteo(wmo_code):
+    """Converte il codice WMO in una descrizione in italiano."""
+    codici = {
+        0: "☀️ Cielo sereno",
+        1: "🌤️ Quasi sereno",
+        2: "⛅ Parzialmente nuvoloso",
+        3: "☁️ Nuvoloso",
+        45: "🌫️ Nebbia",
+        48: "🌫️ Nebbia brinata",
+        51: "🌦️ Pioggerella leggera",
+        53: "🌦️ Pioggerella",
+        55: "🌦️ Pioggerella intensa",
+        61: "🌧️ Pioggia leggera",
+        63: "🌧️ Pioggia",
+        65: "🌧️ Pioggia intensa",
+        71: "🌨️ Neve leggera",
+        73: "🌨️ Neve",
+        75: "❄️ Neve intensa",
+        80: "🌧️ Rovesci lievi",
+        81: "🌧️ Rovesci",
+        82: "⛈️ Rovesci violenti",
+        95: "⛈️ Temporale",
+        96: "⛈️ Temporale con grandine",
+        99: "⛈️ Temporale violento con grandine",
+    }
+    return codici.get(wmo_code, "🌤️ Tempo incerto")
+
+def _commento_temperatura(temp):
+    """Restituisce un commento divertente in base alla temperatura."""
+    if temp >= 35:
+        return "🥵 Caldo da fornace! Sei un pollo al girarrosto, idratati!"
+    if temp >= 30:
+        return "🔥 Fa caldissimo! Meglio lavorare nudo... scherzo, indossa qualcosa!"
+    if temp >= 25:
+        return "😎 Giornata da spiaggia, goditela tra un codice e l'altro!"
+    if temp >= 20:
+        return "👕 Temperatura perfetta, ti godi la giornata con stile!"
+    if temp >= 15:
+        return "🧥 Un po' freddino ma sopportabile, metti una felpa!"
+    if temp >= 10:
+        return "🥶 Brrr, inizia a farsi freddo! Il caffè è d'obbligo!"
+    if temp >= 5:
+        return "🧣 Freddo pungente! Copriti bene o ti congeli le dita sui codici!"
+    if temp >= 0:
+        return "❄️ Fa un freddo cane! L'unica cosa calda è il mio saluto!"
+    return "🧊 Sotto zero! Non scivolare tra i codici prodotto!"
+
+def _meteo_oggi(lat, lon):
+    """Recupera il meteo di oggi da Open-Meteo (API gratuita, senza chiave)."""
+    import httpx
+    url = (
+        f"https://api.open-meteo.com/v1/forecast"
+        f"?latitude={lat}&longitude={lon}"
+        f"&current=temperature_2m,weather_code"
+        f"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+        f"&timezone=Europe/Rome"
+    )
+    try:
+        r = httpx.get(url, timeout=10)
+        r.raise_for_status()
+        data = r.json()
+        current = data.get("current", {})
+        daily = data.get("daily", {})
+        temp = current.get("temperature_2m")
+        wmo = current.get("weather_code")
+        tmax = daily.get("temperature_2m_max", [None])[0]
+        tmin = daily.get("temperature_2m_min", [None])[0]
+        prob = daily.get("precipitation_probability_max", [0])[0] or 0
+        if temp is None or wmo is None:
+            return None
+        return {
+            "temp": round(temp, 1),
+            "tmax": round(tmax, 1) if tmax is not None else None,
+            "tmin": round(tmin, 1) if tmin is not None else None,
+            "prob_pioggia": int(prob),
+            "descrizione": _descrizione_meteo(wmo),
+        }
+    except Exception as e:
+        logger.error(f"Errore recupero meteo: {e}")
+        return None
+
+def _messaggio_meteo(user_id):
+    """Genera il messaggio meteo per l'utente."""
+    pos = _get_posizione_utente(user_id)
+    nome_citta = pos.get("nome", "la tua zona")
+    meteo = _meteo_oggi(pos["lat"], pos["lon"])
+    if meteo is None:
+        return None
+    righe = [f"🌤️ *Meteo {nome_citta}:* {meteo['descrizione']}"]
+    righe.append(f"🌡️ Ora: {meteo['temp']}°C")
+    if meteo['tmin'] is not None and meteo['tmax'] is not None:
+        righe.append(f"📊 Min/Max: {meteo['tmin']}° / {meteo['tmax']}°")
+    if meteo['prob_pioggia'] > 0:
+        righe.append(f"💧 Prob. pioggia: {meteo['prob_pioggia']}%")
+    righe.append(_commento_temperatura(meteo['temp']))
+    return "\n".join(righe)
+
+def _geocodifica(citta):
+    """Cerca le coordinate di una città tramite Open-Meteo Geocoding."""
+    import httpx
+    from urllib.parse import quote
+    url = f"https://geocoding-api.open-meteo.com/v1/search?name={quote(citta)}&count=1&language=it"
+    try:
+        r = httpx.get(url, timeout=10)
+        r.raise_for_status()
+        data = r.json()
+        results = data.get("results", [])
+        if results:
+            res = results[0]
+            return {
+                "lat": res.get("latitude"),
+                "lon": res.get("longitude"),
+                "nome": res.get("name", citta),
+            }
+    except Exception as e:
+        logger.error(f"Errore geocodifica: {e}")
+    return None
+
 # Cache per la corrispondenza fuzzy (codici senza trattini -> chiave originale)
 _CODICI_NODASH_CACHE = None
 
@@ -702,6 +857,11 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
         await update.message.reply_text(_frase_motivazionale_oggi())
+        # Previsione meteo in base alla posizione dell'utente
+        user_id = update.effective_user.id if update.effective_user else None
+        msg_meteo = _messaggio_meteo(user_id)
+        if msg_meteo:
+            await update.message.reply_text(msg_meteo, parse_mode="Markdown")
 
     # Auto-riconoscimento cliente: se l'utente ha già scelto un cliente in passato,
     # lo pre-selezioniamo automaticamente
@@ -1336,6 +1496,11 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
         await update.message.reply_text(_frase_motivazionale_oggi())
+        # Previsione meteo in base alla posizione dell'utente
+        user_id = update.effective_user.id if update.effective_user else None
+        msg_meteo = _messaggio_meteo(user_id)
+        if msg_meteo:
+            await update.message.reply_text(msg_meteo, parse_mode="Markdown")
     # Cantami una canzone: rap sulla ferramenta
     if "cantami una canzone" in testo.lower():
         await _canta_rap(update)
@@ -2393,13 +2558,63 @@ def main():
     async def cmd_annulla(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await annulla_ultima(update, context)
 
+    async def cmd_posizione(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Imposta la posizione dell'utente per il meteo."""
+        testo = (update.message.text or "").strip()
+        parti = testo.split(maxsplit=1)
+        if len(parti) < 2 or not parti[1].strip():
+            await update.message.reply_text(
+                "📍 Per impostare la tua posizione:\n"
+                "`/posizione NomeCittà`\n\n"
+                "Esempio: `/posizione Milano`\n\n"
+                "Oppure mandami direttamente la tua 📍 posizione da Telegram!",
+                parse_mode="Markdown"
+            )
+            return
+        citta = parti[1].strip()
+        coord = _geocodifica(citta)
+        if coord:
+            user_id = update.effective_user.id
+            _set_posizione_utente(user_id, coord["lat"], coord["lon"], coord["nome"])
+            await update.message.reply_text(
+                f"✅ Posizione impostata: *{coord['nome']}*\n"
+                f"Lat: {coord['lat']}, Lon: {coord['lon']}\n\n"
+                "Da ora il meteo del saluto sarà basato su questa città!",
+                parse_mode="Markdown"
+            )
+        else:
+            await update.message.reply_text(f"❌ Non riesco a trovare la città '{citta}'. Riprova con un altro nome.")
+
+    async def cmd_meteo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Mostra il meteo attuale per la posizione dell'utente."""
+        user_id = update.effective_user.id if update.effective_user else None
+        msg = _messaggio_meteo(user_id)
+        if msg:
+            await update.message.reply_text(msg, parse_mode="Markdown")
+        else:
+            await update.message.reply_text("❌ Non riesco a recuperare il meteo in questo momento. Riprova più tardi.")
+
+    async def gestisci_posizione(update: Update, context: ContextTypes.DEFAULT_TYPE):
+        """Salva la posizione condivisa dall'utente."""
+        user_id = update.effective_user.id
+        loc = update.message.location
+        if loc:
+            _set_posizione_utente(user_id, loc.latitude, loc.longitude, "la tua posizione")
+            await update.message.reply_text(
+                f"✅ Posizione salvata!\nLat: {loc.latitude}, Lon: {loc.longitude}\n\n"
+                "Da ora il meteo del saluto sarà basato su questa posizione!"
+            )
+
     app.add_handler(CommandHandler("rimuovi", cmd_rimuovi))
     app.add_handler(CommandHandler("modifica", cmd_modifica))
     app.add_handler(CommandHandler("annulla", cmd_annulla))
+    app.add_handler(CommandHandler("posizione", cmd_posizione))
+    app.add_handler(CommandHandler("meteo", cmd_meteo))
 
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
     app.add_handler(MessageHandler(filters.AUDIO & ~filters.VOICE, gestisci_vocale))
+    app.add_handler(MessageHandler(filters.LOCATION, gestisci_posizione))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, gestisci_testo))
     app.add_handler(CallbackQueryHandler(on_callback_fix))
     print("MENGHINI Bot Telegram avviato - NUOVO FLUSSO")
