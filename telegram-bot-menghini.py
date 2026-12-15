@@ -1971,7 +1971,9 @@ def _fish_audio_key() -> str:
     try:
         if os.path.exists(FISH_AUDIO_KEY_FILE):
             with open(FISH_AUDIO_KEY_FILE, "r", encoding="utf-8") as f:
-                return f.read().strip()
+                k = f.read().strip()
+                if k:
+                    return k
     except Exception:
         pass
     return ""
@@ -2748,6 +2750,32 @@ class _HealthHandler(http.server.BaseHTTPRequestHandler):
     # Risponde solo OK, senza servire file della cartella (evita di esporre
     # clienti.csv, catalogo, netti, listino... sull'URL pubblico di Render).
     def do_GET(self):
+        if self.path == "/debug_fish":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.end_headers()
+            import io as _io
+            out = _io.StringIO()
+            key = _fish_audio_key()
+            out.write(f"Fish Audio key: {'PRESENTE (' + key[:8] + '...)' if key else 'ASSENTE'}\n")
+            out.write(f"  (da env: {'si' if os.getenv('FISH_AUDIO_API_KEY','').strip() else 'no'})\n")
+            out.write(f"  (da file: {'si' if os.path.exists(FISH_AUDIO_KEY_FILE) else 'no'})\n")
+            audio = _voce_default()
+            out.write(f"Audio riferimento: {'PRESENTE (' + str(len(audio)) + ' byte)' if audio else 'ASSENTE'}\n")
+            # Test chiamata API
+            if key and audio:
+                try:
+                    import asyncio as _asyncio
+                    loop = _asyncio.new_event_loop()
+                    _asyncio.set_event_loop(loop)
+                    wav = loop.run_until_complete(_tts_fish_audio(
+                        "prova", audio, TESTO_RIFERIMENTO_DEFAULT
+                    ))
+                    out.write(f"API Fish Audio: OK ({len(wav)} byte)\n")
+                except Exception as e:
+                    out.write(f"API Fish Audio: ERRORE {type(e).__name__}: {str(e)[:300]}\n")
+            self.wfile.write(out.getvalue().encode("utf-8"))
+            return
         self.send_response(200)
         self.send_header("Content-Type", "text/plain; charset=utf-8")
         self.end_headers()
