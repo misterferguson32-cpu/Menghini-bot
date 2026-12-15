@@ -2072,6 +2072,30 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
             raise RuntimeError(f"Fish Audio errore {r.status_code}: {r.text[:200]}")
         return r.content
 
+def _pulisci_testo_per_tts(testo: str) -> str:
+    """Pulisce il testo per il TTS: rimuove markdown, emoji e caratteri speciali,
+    accorcia i testi troppo lunghi."""
+    import re
+    # Rimuovi markdown: **bold**, *italic*, `code`, # headings
+    t = re.sub(r'\*\*(.+?)\*\*', r'\1', testo)
+    t = re.sub(r'\*(.+?)\*', r'\1', t)
+    t = re.sub(r'`(.+?)`', r'\1', t)
+    t = re.sub(r'^#{1,6}\s*', '', t, flags=re.MULTILINE)
+    # Rimuovi link [testo](url) -> testo
+    t = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', t)
+    # Rimuovi emoji (lascia solo testo, spazi, punteggiatura base)
+    t = re.sub(r'[\U00010000-\U0010ffff]', '', t)
+    t = re.sub(r'[\u2600-\u27bf\u2190-\u21ff]', '', t)
+    # Rimuovi caratteri non supportati dal TTS
+    t = re.sub(r'[^\w\s.,!?;:()\'"àèéìòùÀÈÉÌÒÙ-]', ' ', t)
+    # Collassa spazi multipli
+    t = re.sub(r'\s+', ' ', t).strip()
+    # Limita lunghezza (Fish Audio gestisce ~500 char bene)
+    if len(t) > 500:
+        t = t[:500].rsplit(' ', 1)[0] + "..."
+    return t
+
+
 async def _invia_voce(update: Update, context, testo: str, fallback_text: bool = True):
     """Invia un messaggio vocale. Strategia:
     1. Fish Audio (voce clonata VELOCE ~1-2s) se API key impostata
@@ -2081,12 +2105,15 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     audio_ref = st.get("voce_riferimento") or _voce_default()
     testo_rif = st.get("voce_testo_riferimento") or TESTO_RIFERIMENTO_DEFAULT
 
+    # Pulisci il testo per il TTS (rimuovi markdown, emoji, caratteri speciali)
+    testo_tts = _pulisci_testo_per_tts(testo)
+
     err_msg = ""
 
     # --- 1. Fish Audio (VELOCE) ---
     if _fish_audio_key() and audio_ref:
         try:
-            wav = await _tts_fish_audio(testo, audio_ref, testo_rif)
+            wav = await _tts_fish_audio(testo_tts, audio_ref, testo_rif)
             await _invia_audio(update, wav, "wav", "Fish Audio (voce clonata)")
             return
         except Exception as e:
@@ -2098,7 +2125,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # --- 2. F5-TTS (lento ma gratuito) ---
     f5_err = ""
     if audio_ref:
-        f5_task = asyncio.create_task(_tts_f5tts(testo, audio_ref, testo_rif))
+        f5_task = asyncio.create_task(_tts_f5tts(testo_tts, audio_ref, testo_rif))
         try:
             f5_wav = await asyncio.wait_for(asyncio.shield(f5_task), timeout=12)
             await _invia_audio(update, f5_wav, "wav", "F5-TTS (voce clonata)")
@@ -2112,7 +2139,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         # Se F5-TTS sta ancora lavorando, invia Google TTS subito e continua in background
         if not f5_task.done():
             try:
-                mp3 = await _tts_google(testo)
+                mp3 = await _tts_google(testo_tts)
                 extra = f"⚠️ {err_msg}" if err_msg else ""
                 await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)", extra)
             except Exception as e:
@@ -2129,7 +2156,7 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
 
     # --- 3. Fallback: Google TTS ---
     try:
-        mp3 = await _tts_google(testo)
+        mp3 = await _tts_google(testo_tts)
         extra = f"⚠️ {err_msg}" if err_msg else ""
         await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)", extra)
         return
