@@ -1808,6 +1808,38 @@ def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
         raise RuntimeError(f"ffmpeg conversione fallita: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
     return proc.stdout
 
+def _durata_audio_wav(wav_bytes: bytes) -> float:
+    """Restituisce la durata in secondi di un file WAV."""
+    import struct
+    if len(wav_bytes) < 44:
+        return 0.0
+    # WAV header: bytes 24-27 = sample rate, bytes 34-35 = bits per sample, bytes 22-23 = channels
+    try:
+        sample_rate = struct.unpack("<I", wav_bytes[24:28])[0]
+        bits_per_sample = struct.unpack("<H", wav_bytes[34:36])[0]
+        channels = struct.unpack("<H", wav_bytes[22:24])[0]
+        byte_rate = sample_rate * channels * (bits_per_sample // 8)
+        data_size = len(wav_bytes) - 44
+        return data_size / byte_rate if byte_rate > 0 else 0.0
+    except Exception:
+        return 0.0
+
+def _normalizza_audio(wav_bytes: bytes) -> bytes:
+    """Normalizza l'audio: rimuove silenzi iniziali/finali e normalizza il volume."""
+    import subprocess
+    try:
+        proc = subprocess.run(
+            [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0",
+             "-af", "silenceremove=start_periods=1:start_silence=0.2:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_silence=0.2:start_threshold=-50dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11",
+             "-f", "wav", "pipe:1"],
+            input=wav_bytes, capture_output=True
+        )
+        if proc.returncode == 0 and len(proc.stdout) > 44:
+            return proc.stdout
+    except Exception:
+        pass
+    return wav_bytes
+
 def _taglia_audio(wav_bytes: bytes, durata_sec: int = 10) -> bytes:
     """Taglia un audio WAV ai primi `durata_sec` secondi."""
     import subprocess
@@ -2254,14 +2286,19 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
         return
     f = await voce.get_file()
     raw = bytes(await f.download_as_bytearray())
-    # Converti qualsiasi formato in WAV mono 16kHz e taglia a 30 secondi (Fish Audio gestisce bene fino a 30s)
+    # Converti qualsiasi formato in WAV mono 16kHz, normalizza e taglia a 25 secondi (limite Fish Audio)
     try:
         wav = _qualsiasi_audio_a_wav(raw)
-        wav = _taglia_audio(wav, durata_sec=30)
+        wav = _normalizza_audio(wav)
+        durata = _durata_audio_wav(wav)
+        if durata > 25:
+            wav = _taglia_audio(wav, durata_sec=25)
+            durata = 25.0
         st["voce_riferimento"] = wav
     except Exception as e:
         logger.warning(f"Conversione audio riferimento fallita: {e}")
         st["voce_riferimento"] = raw
+        durata = 0.0
     # Usa il testo fornito dall'utente con /salvavoce, altrimenti trascrivi (se disponibile)
     testo_rif = st.pop("testo_riferimento_da_usare", None)
     if not testo_rif:
@@ -2277,8 +2314,17 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
         logger.info(f"Testo riferimento fornito dall'utente: {testo_rif[:80]}")
 
     conferma = "✅ Voce di riferimento salvata!\n\n"
+    if durata > 0:
+        conferma += f"⏱️ Durata audio: {durata:.1f} secondi\n"
     if testo_rif:
-        conferma += f"📝 Testo di riferimento: {testo_rif[:100]}\n\n"
+        parole = len(testo_rif.split())
+        conferma += f"📝 Testo di riferimento ({parole} parole): {testo_rif[:120]}\n\n"
+        # Avvisa se il testo sembra troppo lungo per l'audio
+        if durata > 0 and parole > 0:
+            parole_per_sec = parole / durata
+            if parole_per_sec > 5:
+                conferma += "⚠️ ATTENZIONE: il testo sembra troppo lungo per l'audio. "
+                conferma += "Il testo deve corrispondere ESATTAMENTE a ciò che dici nell'audio.\n\n"
     else:
         conferma += "⚠️ Nessun testo di riferimento. Per una voce più fedele, usa `/salvavoce <testo esatto>`.\n\n"
     conferma += "Ora posso rispondere con questa voce. Scrivi `/voce` per attivare la modalità vocale."
