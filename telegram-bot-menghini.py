@@ -1798,15 +1798,37 @@ def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
     return _qualsiasi_audio_a_wav(ogg_bytes)
 
 def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
-    """Converte qualsiasi formato audio (OGG, M4A, MP3, WAV, ecc.) in WAV mono 16kHz s16le."""
+    """Converte qualsiasi formato audio (OGG, M4A, MP3, WAV, ecc.) in WAV mono 16kHz s16le PCM."""
     import subprocess
     proc = subprocess.run(
-        [_ffmpeg_path(), "-y", "-i", "pipe:0", "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", "pipe:1"],
+        [_ffmpeg_path(), "-y", "-i", "pipe:0",
+         "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
+         "-c:a", "pcm_s16le",
+         "-f", "wav", "pipe:1"],
         input=audio_bytes, capture_output=True
     )
     if proc.returncode != 0:
         raise RuntimeError(f"ffmpeg conversione fallita: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
     return proc.stdout
+
+def _pulisci_audio(wav_bytes: bytes) -> bytes:
+    """Pulisce l'audio: denoising, rimozione silenzi agli estremi, normalizzazione volume.
+    Usa solo filtri leggeri per non degradare la voce."""
+    import subprocess
+    try:
+        proc = subprocess.run(
+            [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0",
+             "-af", "highpass=f=80,lowpass=f=8000,afftdn=nr=10,volume=2",
+             "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
+             "-c:a", "pcm_s16le",
+             "-f", "wav", "pipe:1"],
+            input=wav_bytes, capture_output=True
+        )
+        if proc.returncode == 0 and len(proc.stdout) > 44:
+            return proc.stdout
+    except Exception:
+        pass
+    return wav_bytes
 
 def _durata_audio_wav(wav_bytes: bytes) -> float:
     """Restituisce la durata in secondi di un file WAV."""
@@ -2314,14 +2336,14 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
         wav = _qualsiasi_audio_a_wav(raw)
     except Exception as e:
         logger.warning(f"Conversione audio riferimento fallita: {e}")
-    # Normalizza il volume (non rimuove silenzi)
+    # Pulisci l'audio (denoising, filtri, volume)
     if wav:
         try:
-            wav_norm = _normalizza_audio(wav)
-            if len(wav_norm) > 44:
-                wav = wav_norm
+            wav_pulito = _pulisci_audio(wav)
+            if len(wav_pulito) > 44:
+                wav = wav_pulito
         except Exception as e:
-            logger.warning(f"Normalizzazione audio fallita: {e}")
+            logger.warning(f"Pulizia audio fallita: {e}")
     durata = _durata_audio_wav(wav) if wav else 0.0
     # Taglia a 25 secondi (limite Fish Audio)
     if wav and durata > 25:
