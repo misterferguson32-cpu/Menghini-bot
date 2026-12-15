@@ -130,8 +130,8 @@ TASTIERA = ReplyKeyboardMarkup([
 ], resize_keyboard=True)
 
 # ==================== METEO ====================
-# Posizione di default (Bologna) se l'utente non ne ha impostata una
-POSIZIONE_DEFAULT = {"lat": 44.4949, "lon": 11.3426, "nome": "Bologna"}
+# Posizione di default (Modena) se l'utente non ne ha impostata una
+POSIZIONE_DEFAULT = {"lat": 44.6471, "lon": 10.9252, "nome": "Modena"}
 POSIZIONI_FILE = "posizioni_utenti.json"
 
 def _carica_posizioni():
@@ -215,7 +215,6 @@ def _commento_temperatura(temp):
 
 def _meteo_oggi(lat, lon):
     """Recupera il meteo di oggi da Open-Meteo (API gratuita, senza chiave)."""
-    import httpx
     url = (
         f"https://api.open-meteo.com/v1/forecast"
         f"?latitude={lat}&longitude={lon}"
@@ -223,10 +222,27 @@ def _meteo_oggi(lat, lon):
         f"&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max"
         f"&timezone=Europe/Rome"
     )
+    data = None
+    # Primo tentativo con urllib (built-in, no dipendenze)
     try:
-        r = httpx.get(url, timeout=10)
-        r.raise_for_status()
-        data = r.json()
+        import urllib.request
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        logger.warning(f"urllib meteo fallito: {e}")
+        data = None
+    # Secondo tentativo con httpx
+    if data is None:
+        try:
+            import httpx
+            r = httpx.get(url, timeout=15)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            logger.error(f"Errore recupero meteo (anche httpx): {e}")
+            return None
+    try:
         current = data.get("current", {})
         daily = data.get("daily", {})
         temp = current.get("temperature_2m")
@@ -244,34 +260,65 @@ def _meteo_oggi(lat, lon):
             "descrizione": _descrizione_meteo(wmo),
         }
     except Exception as e:
-        logger.error(f"Errore recupero meteo: {e}")
+        logger.error(f"Errore parsing meteo: {e}")
         return None
 
+def _meteo_fallback_stagionale():
+    """Restituisce un messaggio meteo approssimativo basato sul mese, come fallback se l'API fallisce."""
+    mese = datetime.now().month
+    if mese in (12, 1, 2):
+        return ("❄️ Inverno a Modena: freddo e nebbia assicurati!",
+                "🧣 Copriti bene: fa un freddo cane! L'unica cosa calda è il mio saluto!")
+    if mese in (3, 4, 5):
+        return ("🌸 Primavera a Modena: giornate incerte, sole e pioggia a sorpresa!",
+                "🧥 Metti la giacca a vento, non si sa mai!")
+    if mese in (6, 7, 8):
+        return ("☀️ Estate a Modena: caldo umido da bollitore!",
+                "🔥 Idratati e lavora all'ombra, che qui si cucina!")
+    return ("🍂 Autunno a Modena: foglie gialle e temperature tiepide.",
+            "👕 Temperatura discreta, ti godi la giornata con stile!")
+
 def _messaggio_meteo(user_id):
-    """Genera il messaggio meteo per l'utente."""
+    """Genera il messaggio meteo per l'utente. Usa l'API Open-Meteo, fallback stagionale se fallisce."""
     pos = _get_posizione_utente(user_id)
     nome_citta = pos.get("nome", "la tua zona")
     meteo = _meteo_oggi(pos["lat"], pos["lon"])
-    if meteo is None:
-        return None
-    righe = [f"🌤️ *Meteo {nome_citta}:* {meteo['descrizione']}"]
-    righe.append(f"🌡️ Ora: {meteo['temp']}°C")
-    if meteo['tmin'] is not None and meteo['tmax'] is not None:
-        righe.append(f"📊 Min/Max: {meteo['tmin']}° / {meteo['tmax']}°")
-    if meteo['prob_pioggia'] > 0:
-        righe.append(f"💧 Prob. pioggia: {meteo['prob_pioggia']}%")
-    righe.append(_commento_temperatura(meteo['temp']))
-    return "\n".join(righe)
+    if meteo:
+        righe = [f"🌤️ *Meteo {nome_citta}:* {meteo['descrizione']}"]
+        righe.append(f"🌡️ Ora: {meteo['temp']}°C")
+        if meteo['tmin'] is not None and meteo['tmax'] is not None:
+            righe.append(f"📊 Min/Max: {meteo['tmin']}° / {meteo['tmax']}°")
+        if meteo['prob_pioggia'] > 0:
+            righe.append(f"💧 Prob. pioggia: {meteo['prob_pioggia']}%")
+        righe.append(_commento_temperatura(meteo['temp']))
+        return "\n".join(righe)
+    # Fallback: l'API non risponde, usiamo la stagione
+    descrizione, commento = _meteo_fallback_stagionale()
+    return f"🌤️ *Meteo {nome_citta}:* {descrizione}\n{commento}"
 
 def _geocodifica(citta):
     """Cerca le coordinate di una città tramite Open-Meteo Geocoding."""
-    import httpx
     from urllib.parse import quote
     url = f"https://geocoding-api.open-meteo.com/v1/search?name={quote(citta)}&count=1&language=it"
+    data = None
     try:
-        r = httpx.get(url, timeout=10)
-        r.raise_for_status()
-        data = r.json()
+        import urllib.request
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+    except Exception as e:
+        logger.warning(f"urllib geocodifica fallito: {e}")
+        data = None
+    if data is None:
+        try:
+            import httpx
+            r = httpx.get(url, timeout=15)
+            r.raise_for_status()
+            data = r.json()
+        except Exception as e:
+            logger.error(f"Errore geocodifica (anche httpx): {e}")
+            return None
+    try:
         results = data.get("results", [])
         if results:
             res = results[0]
@@ -281,7 +328,7 @@ def _geocodifica(citta):
                 "nome": res.get("name", citta),
             }
     except Exception as e:
-        logger.error(f"Errore geocodifica: {e}")
+        logger.error(f"Errore parsing geocodifica: {e}")
     return None
 
 # Cache per la corrispondenza fuzzy (codici senza trattini -> chiave originale)
