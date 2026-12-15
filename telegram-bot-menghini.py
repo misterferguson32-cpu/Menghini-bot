@@ -1829,7 +1829,8 @@ def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
                     pass
 
 def _pulisci_audio(wav_bytes: bytes) -> bytes:
-    """Pulisce l'audio: denoising, filtri, normalizzazione volume."""
+    """Pulisce l'audio: isola la voce con bandpass, denoising aggressivo, normalizzazione volume.
+    Rimuove musica di sottofondo e rumori."""
     import subprocess, tempfile, os
     tmp_in = None
     tmp_out = None
@@ -1841,7 +1842,7 @@ def _pulisci_audio(wav_bytes: bytes) -> bytes:
         os.close(fd_out)
         proc = subprocess.run(
             [_ffmpeg_path(), "-y", "-i", tmp_in,
-             "-af", "highpass=f=80,lowpass=f=8000,afftdn=nr=10,volume=2",
+             "-af", "highpass=f=100,lowpass=f=6000,afftdn=nr=15:tn=1,volume=3",
              "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
              "-c:a", "pcm_s16le", tmp_out],
             capture_output=True
@@ -2174,8 +2175,8 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
         "references": [{"audio": audio_riferimento, "text": testo_riferimento}],
         "latency": "normal",
         "chunk_length": 200,
-        "temperature": 0.5,
-        "top_p": 0.7,
+        "temperature": 0.3,
+        "top_p": 0.5,
         "repetition_penalty": 1.2,
     }
     body = _mp_obj(payload)
