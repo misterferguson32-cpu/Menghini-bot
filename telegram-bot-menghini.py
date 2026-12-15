@@ -1795,13 +1795,17 @@ def _converti_in_ogg(wav_bytes: bytes) -> bytes:
 
 def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
     """Converte un audio OGG in WAV mono 16kHz usando ffmpeg."""
+    return _qualsiasi_audio_a_wav(ogg_bytes)
+
+def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
+    """Converte qualsiasi formato audio (OGG, M4A, MP3, WAV, ecc.) in WAV mono 16kHz s16le."""
     import subprocess
     proc = subprocess.run(
-        [_ffmpeg_path(), "-y", "-f", "ogg", "-i", "pipe:0", "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", "pipe:1"],
-        input=ogg_bytes, capture_output=True
+        [_ffmpeg_path(), "-y", "-i", "pipe:0", "-ac", "1", "-ar", "16000", "-sample_fmt", "s16", "-f", "wav", "pipe:1"],
+        input=audio_bytes, capture_output=True
     )
     if proc.returncode != 0:
-        raise RuntimeError(f"ffmpeg OGG->WAV fallito: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+        raise RuntimeError(f"ffmpeg conversione fallita: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
     return proc.stdout
 
 def _taglia_audio(wav_bytes: bytes, durata_sec: int = 10) -> bytes:
@@ -2242,36 +2246,43 @@ def _voce_default() -> bytes | None:
     return _VOCE_DEFAULT_CACHE or None
 
 async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Salva un vocale come voce di riferimento per il voice cloning (F5-TTS)."""
+    """Salva un vocale/file audio come voce di riferimento per il voice cloning."""
     st = get_state(context)
     voce = update.message.voice or (update.message.audio if update.message.audio else None)
     if not voce:
-        await update.message.reply_text("Mandami un 🎤 vocale di 5-10 secondi con la tua voce, la uso come riferimento!")
+        await update.message.reply_text("Mandami un 🎤 vocale o un file audio (m4a/mp3/wav) di 15-30 secondi!")
         return
     f = await voce.get_file()
     raw = bytes(await f.download_as_bytearray())
-    # Converti OGG in WAV mono 16kHz e taglia a 10 secondi (max per F5-TTS: 12s)
+    # Converti qualsiasi formato in WAV mono 16kHz e taglia a 30 secondi (Fish Audio gestisce bene fino a 30s)
     try:
-        wav = _ogg_a_wav(raw)
-        wav = _taglia_audio(wav, durata_sec=10)
+        wav = _qualsiasi_audio_a_wav(raw)
+        wav = _taglia_audio(wav, durata_sec=30)
         st["voce_riferimento"] = wav
     except Exception as e:
         logger.warning(f"Conversione audio riferimento fallita: {e}")
         st["voce_riferimento"] = raw
-    # Prova a trascrivere l'audio per il reference text (migliora la qualità F5-TTS)
-    testo_rif = None
-    try:
-        testo_rif = await _trascrivi_audio_wav(st["voce_riferimento"])
-        if testo_rif:
-            st["voce_testo_riferimento"] = testo_rif
-            logger.info(f"Testo riferimento trascritto: {testo_rif[:80]}")
-    except Exception as e:
-        logger.warning(f"Trascrizione riferimento fallita: {e}")
-    await update.message.reply_text(
-        "✅ Voce di riferimento salvata!\n\n"
-        "Ora posso rispondere con la tua voce. Scrivi `/voce` per attivare la modalità vocale, "
-        "oppure `/testo` per tornare ai messaggi scritti."
-    )
+    # Usa il testo fornito dall'utente con /salvavoce, altrimenti trascrivi (se disponibile)
+    testo_rif = st.pop("testo_riferimento_da_usare", None)
+    if not testo_rif:
+        try:
+            testo_rif = await _trascrivi_audio_wav(st["voce_riferimento"])
+            if testo_rif:
+                st["voce_testo_riferimento"] = testo_rif
+                logger.info(f"Testo riferimento trascritto: {testo_rif[:80]}")
+        except Exception as e:
+            logger.warning(f"Trascrizione riferimento fallita: {e}")
+    else:
+        st["voce_testo_riferimento"] = testo_rif
+        logger.info(f"Testo riferimento fornito dall'utente: {testo_rif[:80]}")
+
+    conferma = "✅ Voce di riferimento salvata!\n\n"
+    if testo_rif:
+        conferma += f"📝 Testo di riferimento: {testo_rif[:100]}\n\n"
+    else:
+        conferma += "⚠️ Nessun testo di riferimento. Per una voce più fedele, usa `/salvavoce <testo esatto>`.\n\n"
+    conferma += "Ora posso rispondere con questa voce. Scrivi `/voce` per attivare la modalità vocale."
+    await update.message.reply_text(conferma)
 
 async def on_voce(update: Update, context: ContextTypes.DEFAULT_TYPE):
     """Attiva la modalità vocale: le risposte saranno inviate come messaggi vocali."""
@@ -2932,11 +2943,19 @@ def main():
 
     async def cmd_salva_voce(update: Update, context: ContextTypes.DEFAULT_TYPE):
         st = get_state(context)
+        testo = update.message.text.strip()
+        parti = testo.split(maxsplit=1)
+        # Se l'utente ha fornito il testo di riferimento, lo salviamo
+        if len(parti) >= 2:
+            st["testo_riferimento_da_usare"] = parti[1].strip()
         st["attendi_voce_riferimento"] = True
-        await update.message.reply_text(
-            "🎙️ Mandami ora un 🎤 vocale di 15-30 secondi con la tua voce (parla chiaramente, senza rumore di fondo).\n\n"
-            "La userò come riferimento per clonare la tua voce!"
-        )
+        msg = "🎙️ Mandami ora un 🎤 vocale o un file audio (m4a/mp3/wav) di 15-30 secondi con la tua voce.\n\n"
+        if st.get("testo_riferimento_da_usare"):
+            msg += f"✅ Userò questo testo di riferimento: {st['testo_riferimento_da_usare'][:100]}\n\n"
+        else:
+            msg += "💡 Consiglio: per una voce più fedele, fornisci anche il testo con `/salvavoce <testo esatto>`.\n\n"
+        msg += "La userò come riferimento per clonare la tua voce!"
+        await update.message.reply_text(msg)
 
     app.add_handler(CommandHandler("rimuovi", cmd_rimuovi))
     app.add_handler(CommandHandler("modifica", cmd_modifica))
@@ -2983,8 +3002,10 @@ def main():
 
     app.add_handler(CommandHandler("setfishkey", cmd_setfishkey))
     app.add_handler(CommandHandler("clearfishkey", cmd_clearfishkey))
+    app.add_handler(CommandHandler("salvavoce", cmd_salva_voce))
     app.add_handler(MessageHandler(filters.PHOTO, gestisci_foto))
     app.add_handler(MessageHandler(filters.VOICE, gestisci_vocale))
+    app.add_handler(MessageHandler(filters.AUDIO & ~filters.VOICE, gestisci_vocale))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, gestisci_testo))
     app.add_handler(CallbackQueryHandler(on_callback_fix))
     print("MENGHINI Bot Telegram avviato - NUOVO FLUSSO")
