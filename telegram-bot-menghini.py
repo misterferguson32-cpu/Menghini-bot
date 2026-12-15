@@ -2025,6 +2025,11 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
         else:
             return bytes([0xd1]) + i.to_bytes(2, "big", signed=True)
 
+    def _mp_float(f: float) -> bytes:
+        import struct
+        # float64: 0xCB + 8 byte big-endian
+        return bytes([0xcb]) + struct.pack(">d", f)
+
     def _mp_obj(o) -> bytes:
         if isinstance(o, str):
             return _mp_str(o)
@@ -2034,6 +2039,8 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
             return bytes([0xc3 if o else 0xc2])
         elif isinstance(o, int):
             return _mp_int(o)
+        elif isinstance(o, float):
+            return _mp_float(o)
         elif isinstance(o, list):
             n = len(o)
             head = bytes([0x90 | n]) if n <= 15 else (bytes([0xdc]) + n.to_bytes(2, "big"))
@@ -2055,8 +2062,11 @@ async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferiment
     payload = {
         "text": testo,
         "references": [{"audio": audio_riferimento, "text": testo_riferimento}],
-        "latency": "low",
+        "latency": "normal",
         "chunk_length": 200,
+        "temperature": 0.7,
+        "top_p": 0.7,
+        "repetition_penalty": 1.2,
     }
     body = _mp_obj(payload)
 
