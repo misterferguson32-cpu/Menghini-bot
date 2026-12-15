@@ -2025,6 +2025,8 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         except Exception as e:
             err_msg = f"Fish Audio: {type(e).__name__}: {str(e)[:120]}"
             logger.warning(f"Fish Audio fallito: {e}")
+            # Mostra subito l'errore all'utente
+            await update.message.reply_text(f"⚠️ {err_msg}")
 
     # --- 2. F5-TTS (lento ma gratuito) ---
     f5_err = ""
@@ -2044,7 +2046,8 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
         if not f5_task.done():
             try:
                 mp3 = await _tts_google(testo)
-                await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)")
+                extra = f"⚠️ {err_msg}" if err_msg else ""
+                await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)", extra)
             except Exception as e:
                 logger.warning(f"Google TTS fallito: {e}")
 
@@ -2060,7 +2063,8 @@ async def _invia_voce(update: Update, context, testo: str, fallback_text: bool =
     # --- 3. Fallback: Google TTS ---
     try:
         mp3 = await _tts_google(testo)
-        await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)")
+        extra = f"⚠️ {err_msg}" if err_msg else ""
+        await _invia_audio(update, mp3, "mp3", "Google TTS (voce generica)", extra)
         return
     except Exception as e:
         logger.warning(f"Google TTS fallito: {e}")
