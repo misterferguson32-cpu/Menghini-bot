@@ -1966,7 +1966,11 @@ FISH_AUDIO_KEY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 def _fish_audio_key() -> str:
     """Restituisce la API key di Fish Audio (da file o env), pulita da caratteri extra."""
     def _pulisci(k: str) -> str:
-        return k.strip().strip("'\"").strip().replace("\r", "").replace("\n", "")
+        k = k.strip().strip("'\"").strip().replace("\r", "").replace("\n", "")
+        # Aggiungi il prefisso sk-fish- se manca
+        if k and not k.startswith("sk-"):
+            k = "sk-fish-" + k
+        return k
     key = _pulisci(os.getenv("FISH_AUDIO_API_KEY", ""))
     if key:
         return key
