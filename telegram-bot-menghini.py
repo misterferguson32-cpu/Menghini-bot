@@ -1798,36 +1798,66 @@ def _ogg_a_wav(ogg_bytes: bytes) -> bytes:
     return _qualsiasi_audio_a_wav(ogg_bytes)
 
 def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
-    """Converte qualsiasi formato audio (OGG, M4A, MP3, WAV, ecc.) in WAV mono 16kHz s16le PCM."""
-    import subprocess
-    proc = subprocess.run(
-        [_ffmpeg_path(), "-y", "-i", "pipe:0",
-         "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
-         "-c:a", "pcm_s16le",
-         "-f", "wav", "pipe:1"],
-        input=audio_bytes, capture_output=True
-    )
-    if proc.returncode != 0:
-        raise RuntimeError(f"ffmpeg conversione fallita: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
-    return proc.stdout
+    """Converte qualsiasi formato audio (OGG, M4A, MP3, WAV, ecc.) in WAV mono 16kHz s16le PCM.
+    Usa file temporanei perché formati come M4A/MP4 richiedono seek e non funzionano da pipe."""
+    import subprocess, tempfile, os
+    tmp_in = None
+    tmp_out = None
+    try:
+        # Scrivi l'input in un file temporaneo (necessario per formati con seek come m4a/mp4)
+        fd_in, tmp_in = tempfile.mkstemp(suffix=".audio")
+        with os.fdopen(fd_in, "wb") as f:
+            f.write(audio_bytes)
+        fd_out, tmp_out = tempfile.mkstemp(suffix=".wav")
+        os.close(fd_out)
+        proc = subprocess.run(
+            [_ffmpeg_path(), "-y", "-i", tmp_in,
+             "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
+             "-c:a", "pcm_s16le", tmp_out],
+            capture_output=True
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(f"ffmpeg conversione fallita: {proc.stderr.decode('utf-8', errors='ignore')[:200]}")
+        with open(tmp_out, "rb") as f:
+            return f.read()
+    finally:
+        for path in (tmp_in, tmp_out):
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
 
 def _pulisci_audio(wav_bytes: bytes) -> bytes:
-    """Pulisce l'audio: denoising, rimozione silenzi agli estremi, normalizzazione volume.
-    Usa solo filtri leggeri per non degradare la voce."""
-    import subprocess
+    """Pulisce l'audio: denoising, filtri, normalizzazione volume."""
+    import subprocess, tempfile, os
+    tmp_in = None
+    tmp_out = None
     try:
+        fd_in, tmp_in = tempfile.mkstemp(suffix=".wav")
+        with os.fdopen(fd_in, "wb") as f:
+            f.write(wav_bytes)
+        fd_out, tmp_out = tempfile.mkstemp(suffix=".wav")
+        os.close(fd_out)
         proc = subprocess.run(
-            [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0",
+            [_ffmpeg_path(), "-y", "-i", tmp_in,
              "-af", "highpass=f=80,lowpass=f=8000,afftdn=nr=10,volume=2",
              "-ac", "1", "-ar", "16000", "-sample_fmt", "s16",
-             "-c:a", "pcm_s16le",
-             "-f", "wav", "pipe:1"],
-            input=wav_bytes, capture_output=True
+             "-c:a", "pcm_s16le", tmp_out],
+            capture_output=True
         )
-        if proc.returncode == 0 and len(proc.stdout) > 44:
-            return proc.stdout
+        if proc.returncode == 0 and os.path.getsize(tmp_out) > 44:
+            with open(tmp_out, "rb") as f:
+                return f.read()
     except Exception:
         pass
+    finally:
+        for path in (tmp_in, tmp_out):
+            if path and os.path.exists(path):
+                try:
+                    os.remove(path)
+                except Exception:
+                    pass
     return wav_bytes
 
 def _durata_audio_wav(wav_bytes: bytes) -> float:
