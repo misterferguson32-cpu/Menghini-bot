@@ -1810,27 +1810,49 @@ def _qualsiasi_audio_a_wav(audio_bytes: bytes) -> bytes:
 
 def _durata_audio_wav(wav_bytes: bytes) -> float:
     """Restituisce la durata in secondi di un file WAV."""
-    import struct
-    if len(wav_bytes) < 44:
-        return 0.0
-    # WAV header: bytes 24-27 = sample rate, bytes 34-35 = bits per sample, bytes 22-23 = channels
-    try:
-        sample_rate = struct.unpack("<I", wav_bytes[24:28])[0]
-        bits_per_sample = struct.unpack("<H", wav_bytes[34:36])[0]
-        channels = struct.unpack("<H", wav_bytes[22:24])[0]
-        byte_rate = sample_rate * channels * (bits_per_sample // 8)
-        data_size = len(wav_bytes) - 44
-        return data_size / byte_rate if byte_rate > 0 else 0.0
-    except Exception:
-        return 0.0
+    import struct, subprocess
+    durata = 0.0
+    # Prova a leggere dall'header WAV
+    if len(wav_bytes) >= 44:
+        try:
+            sample_rate = struct.unpack("<I", wav_bytes[24:28])[0]
+            bits_per_sample = struct.unpack("<H", wav_bytes[34:36])[0]
+            channels = struct.unpack("<H", wav_bytes[22:24])[0]
+            byte_rate = sample_rate * channels * (bits_per_sample // 8)
+            if byte_rate > 0:
+                data_start = wav_bytes.find(b"data", 36)
+                if data_start >= 0:
+                    data_size = struct.unpack("<I", wav_bytes[data_start+4:data_start+8])[0]
+                    durata = data_size / byte_rate
+                else:
+                    data_size = len(wav_bytes) - 44
+                    durata = data_size / byte_rate
+        except Exception:
+            durata = 0.0
+    # Fallback: usa ffmpeg per stimare la durata (analizza il flusso)
+    if durata <= 0.01 and len(wav_bytes) > 44:
+        try:
+            proc = subprocess.run(
+                [_ffmpeg_path(), "-i", "pipe:0", "-f", "null", "-"],
+                input=wav_bytes, capture_output=True
+            )
+            stderr = proc.stderr.decode("utf-8", errors="ignore")
+            # Cerca "Duration: HH:MM:SS.xx"
+            import re
+            m = re.search(r"Duration:\s*(\d+):(\d+):(\d+\.\d+)", stderr)
+            if m:
+                durata = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))
+        except Exception:
+            pass
+    return durata
 
 def _normalizza_audio(wav_bytes: bytes) -> bytes:
-    """Normalizza l'audio: rimuove silenzi iniziali/finali e normalizza il volume."""
+    """Normalizza il volume dell'audio. Non rimuove silenzi per non tagliare l'audio."""
     import subprocess
     try:
         proc = subprocess.run(
             [_ffmpeg_path(), "-y", "-f", "wav", "-i", "pipe:0",
-             "-af", "silenceremove=start_periods=1:start_silence=0.2:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_silence=0.2:start_threshold=-50dB,areverse,loudnorm=I=-16:TP=-1.5:LRA=11",
+             "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
              "-f", "wav", "pipe:1"],
             input=wav_bytes, capture_output=True
         )
@@ -2286,19 +2308,32 @@ async def salva_voce_riferimento(update: Update, context: ContextTypes.DEFAULT_T
         return
     f = await voce.get_file()
     raw = bytes(await f.download_as_bytearray())
-    # Converti qualsiasi formato in WAV mono 16kHz, normalizza e taglia a 25 secondi (limite Fish Audio)
+    # Converti qualsiasi formato in WAV mono 16kHz
+    wav = None
     try:
         wav = _qualsiasi_audio_a_wav(raw)
-        wav = _normalizza_audio(wav)
-        durata = _durata_audio_wav(wav)
-        if durata > 25:
-            wav = _taglia_audio(wav, durata_sec=25)
-            durata = 25.0
-        st["voce_riferimento"] = wav
     except Exception as e:
         logger.warning(f"Conversione audio riferimento fallita: {e}")
+    # Normalizza il volume (non rimuove silenzi)
+    if wav:
+        try:
+            wav_norm = _normalizza_audio(wav)
+            if len(wav_norm) > 44:
+                wav = wav_norm
+        except Exception as e:
+            logger.warning(f"Normalizzazione audio fallita: {e}")
+    durata = _durata_audio_wav(wav) if wav else 0.0
+    # Taglia a 25 secondi (limite Fish Audio)
+    if wav and durata > 25:
+        try:
+            wav = _taglia_audio(wav, durata_sec=25)
+            durata = 25.0
+        except Exception:
+            pass
+    if wav:
+        st["voce_riferimento"] = wav
+    else:
         st["voce_riferimento"] = raw
-        durata = 0.0
     # Usa il testo fornito dall'utente con /salvavoce, altrimenti trascrivi (se disponibile)
     testo_rif = st.pop("testo_riferimento_da_usare", None)
     if not testo_rif:
