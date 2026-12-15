@@ -1986,25 +1986,88 @@ def _fish_audio_key() -> str:
 
 async def _tts_fish_audio(testo: str, audio_riferimento: bytes, testo_riferimento: str) -> bytes:
     """Voice cloning VELOCE via Fish Audio API (~1-2s).
-    Restituisce byte WAV. Richiede FISH_AUDIO_API_KEY."""
+    Restituisce byte WAV. Richiede FISH_AUDIO_API_KEY.
+    Fish Audio accetta solo application/json o application/msgpack (non multipart).
+    Per passare l'audio binario serve msgpack."""
     import httpx
+
+    # --- Serializer msgpack minimo (nessuna dipendenza) ---
+    def _mp_str(s: str) -> bytes:
+        b = s.encode("utf-8")
+        n = len(b)
+        if n <= 31:
+            return bytes([0xa0 | n]) + b
+        elif n <= 255:
+            return bytes([0xd9, n]) + b
+        elif n <= 65535:
+            return bytes([0xda]) + n.to_bytes(2, "big") + b
+        else:
+            return bytes([0xdb]) + n.to_bytes(4, "big") + b
+
+    def _mp_bin(b: bytes) -> bytes:
+        n = len(b)
+        if n <= 255:
+            return bytes([0xc4, n]) + b
+        elif n <= 65535:
+            return bytes([0xc5]) + n.to_bytes(2, "big") + b
+        else:
+            return bytes([0xc6]) + n.to_bytes(4, "big") + b
+
+    def _mp_int(i: int) -> bytes:
+        if 0 <= i <= 127:
+            return bytes([i])
+        elif 128 <= i <= 255:
+            return bytes([0xcc, i])
+        elif -32 <= i < 0:
+            return bytes([0xe0 | (i + 32)])
+        elif -128 <= i < -32:
+            return bytes([0xd0, i & 0xff])
+        else:
+            return bytes([0xd1]) + i.to_bytes(2, "big", signed=True)
+
+    def _mp_obj(o) -> bytes:
+        if isinstance(o, str):
+            return _mp_str(o)
+        elif isinstance(o, bytes):
+            return _mp_bin(o)
+        elif isinstance(o, bool):
+            return bytes([0xc3 if o else 0xc2])
+        elif isinstance(o, int):
+            return _mp_int(o)
+        elif isinstance(o, list):
+            n = len(o)
+            head = bytes([0x90 | n]) if n <= 15 else (bytes([0xdc]) + n.to_bytes(2, "big"))
+            return head + b"".join(_mp_obj(x) for x in o)
+        elif isinstance(o, dict):
+            n = len(o)
+            head = bytes([0x80 | n]) if n <= 15 else (bytes([0xde]) + n.to_bytes(2, "big"))
+            body = b""
+            for k, v in o.items():
+                body += _mp_obj(k) + _mp_obj(v)
+            return head + body
+        else:
+            raise TypeError(f"Tipo msgpack non supportato: {type(o)}")
+
     api_key = _fish_audio_key()
     if not api_key:
         raise RuntimeError("Fish Audio API key non impostata")
+
+    payload = {
+        "text": testo,
+        "references": [{"audio": audio_riferimento, "text": testo_riferimento}],
+        "latency": "low",
+        "chunk_length": 200,
+    }
+    body = _mp_obj(payload)
+
     url = "https://api.fish.audio/v1/tts"
     headers = {
         "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/msgpack",
         "model": "s2.1-pro-free",
     }
-    form_data = {
-        "text": testo,
-        "reference_audio_text": testo_riferimento,
-        "latency": "low",
-        "chunk_length": "200",
-    }
-    files = {"reference_audio": ("ref.wav", audio_riferimento, "audio/wav")}
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.post(url, headers=headers, data=form_data, files=files)
+        r = await client.post(url, headers=headers, content=body)
         if r.status_code != 200:
             raise RuntimeError(f"Fish Audio errore {r.status_code}: {r.text[:200]}")
         return r.content
