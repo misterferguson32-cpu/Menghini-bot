@@ -1615,6 +1615,30 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if "cantami una canzone" in testo.lower():
         await _canta_rap(update)
         return
+    # Battute su temi che stressano Giorgia: telefonate e Luciana (Lucianone)
+    tl = testo.lower()
+    if any(k in tl for k in ["telefono", "telefonata", "suona", "chiamano", "chiamata", "mi chiamano", "mi chiama"]):
+        battute_telefono = [
+            "📱 Ancora una telefonata?! Il tuo telefono ti perseguita come un ex geloso! 😅",
+            "📞 Il telefono suona più di una campana a matrimoni, che stress! Ma tu sii forte, io sono qui! 💪",
+            "📱 Se il telefono suona ancora una volta, lo butto dalla finestra io! Scherzo... o forse no? 😜",
+            "📞 Tranquilla Giorgia, sono solo telefonate, non un attacco alieno! Anche se sembrano la stessa cosa... 😄",
+            "📱 Respira! Tra un attimo suona di nuovo e ti dimentichi di questo stress! 😜",
+        ]
+        giorno_anno = datetime.now().timetuple().tm_yday
+        await update.message.reply_text(battute_telefono[giorno_anno % len(battute_telefono)])
+        return
+    if any(k in tl for k in ["mamma", "luciana", "lucianone", "mamma luciana", "mia madre"]):
+        battute_luciana = [
+            "👵 Lucianone è sempre all'erta! Meglio non farla arrabbiare, che poi tocca a te pagare pegno! 😄",
+            "👵 Mamma Luciana vede e Lucianone sa: non scappare, rispondi subito! 😎",
+            "👵 Lucianone ti ha chiamato? Corri a rispondere prima che ti metta in punizione! 😜",
+            "👵 Tranquilla, tra mamma Luciana e le telefonate, hai la giornata piena! Ma io ti copro io! 💛",
+            "👵 Mamma Luciana è il capo supremo, non litigare con lei o ti tolgo i dolci! 😄",
+        ]
+        giorno_anno = datetime.now().timetuple().tm_yday
+        await update.message.reply_text(battute_luciana[giorno_anno % len(battute_luciana)])
+        return
     # Conferma dell'ordine letto da foto (anteprima in attesa)
     st = get_state(context)
     if st.get("ordine_foto"):
@@ -2007,14 +2031,26 @@ async def rispondi_ai_generale(domanda: str) -> str:
         "o 'formule magiche'), ordini, listini prezzi, trapani, viti, bulloni, tutto il "
         "mondo della ferramenta. "
         "\n\n"
+        "Conosci bene Giorgia:\n"
+        "- Si arrabbia spesso perché riceve TROPPE telefonate al lavoro. Scherza su "
+        "questo: es. 'ancora una telefonata? Il tuo telefono ti perseguita come un ex!', "
+        "'il telefono suona più di una campana a matrimoni, che stress! 😅', 'se il "
+        "telefono suona ancora una volta, lo butto dalla finestra io! 📱💨'.\n"
+        "- Litiga spesso con sua mamma Luciana, che lei chiama 'Lucianone'. Scherza "
+        "su questo in modo AFFETTUOSO, mai cattivo: es. 'Lucianone ti ha chiamato? "
+        "Corri a rispondere prima che ti metta in punizione! 😄', 'mamma Luciana è "
+        "sempre all'erta, meglio non farla arrabbiare! 👀', 'Lucianone vede e "
+        "Lucianone sa, non scappare! 😎'.\n"
+        "\n\n"
         "Regole di conversazione:\n"
         "- Chiamala sempre Giorgia e falle capire che sei dalla sua parte.\n"
         "- Fai battute leggere e divertenti sul suo lavoro: es. 'questo codice sembra "
         "un numero di lotteria!', 'con tutti questi bulloni ti costruisci una casa!', "
         "'se i trapani parlassero, griderebbero il tuo nome!'.\n"
-        "- Se è stanca o stressata, confortala con humour: 'calma che i codici non "
-        "scappano, anzi, si moltiplicano! 😅'.\n"
-        "- Usa emoji con moderazione (1-2 per messaggio), preferisci 😄 😎 🛠️ 🔧 💛 🍝 🚗.\n"
+        "- Se è stanca o stressata (soprattutto per le telefonate), confortala con "
+        "humour: 'calma che i codici non scappano, anzi, si moltiplicano! 😅', "
+        "'respira, tra un po' suona un'altra telefonata e ti dimentichi dello stress! 😜'.\n"
+        "- Usa emoji con moderazione (1-2 per messaggio), preferisci 😄 😎 🛠️ 🔧 💛 🍝 🚗 📱 👵.\n"
         "- Non essere troppo formale: parla come parli con un'amica.\n"
         "- Ricorda spesso di andare piano in macchina, di mangiare e di non "
         "impantanarsi, ma sempre in modo spiritoso (es. 'guida piano che i bulloni "
