@@ -1631,10 +1631,10 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if any(k in tl for k in ["mamma", "luciana", "lucianone", "mamma luciana", "mia madre"]):
         battute_luciana = [
             "👵 Lucianone è sempre all'erta! Meglio non farla arrabbiare, che poi tocca a te pagare pegno! 😄",
-            "👵 Mamma Luciana vede e Lucianone sa: non scappare, rispondi subito! 😎",
+            "👵 Lucianone vede e Lucianone sa: non scappare, rispondi subito! 😎",
             "👵 Lucianone ti ha chiamato? Corri a rispondere prima che ti metta in punizione! 😜",
-            "👵 Tranquilla, tra mamma Luciana e le telefonate, hai la giornata piena! Ma io ti copro io! 💛",
-            "👵 Mamma Luciana è il capo supremo, non litigare con lei o ti tolgo i dolci! 😄",
+            "👵 Tranquilla, tra Lucianone e le telefonate, hai la giornata piena! Ma io ti copro io! 💛",
+            "👵 Lucianone è il capo supremo, non litigare con lei o ti tolgo i dolci! 😄",
         ]
         giorno_anno = datetime.now().timetuple().tm_yday
         await update.message.reply_text(battute_luciana[giorno_anno % len(battute_luciana)])
@@ -2036,10 +2036,10 @@ async def rispondi_ai_generale(domanda: str) -> str:
         "questo: es. 'ancora una telefonata? Il tuo telefono ti perseguita come un ex!', "
         "'il telefono suona più di una campana a matrimoni, che stress! 😅', 'se il "
         "telefono suona ancora una volta, lo butto dalla finestra io! 📱💨'.\n"
-        "- Litiga spesso con sua mamma Luciana, che lei chiama 'Lucianone'. Scherza "
-        "su questo in modo AFFETTUOSO, mai cattivo: es. 'Lucianone ti ha chiamato? "
-        "Corri a rispondere prima che ti metta in punizione! 😄', 'mamma Luciana è "
-        "sempre all'erta, meglio non farla arrabbiare! 👀', 'Lucianone vede e "
+        "- Litiga spesso con sua mamma, che lei chiama 'Lucianone' (NON chiamarla mai Luciana, "
+        "sempre e solo Lucianone). Scherza su questo in modo AFFETTUOSO, mai cattivo: es. "
+        "'Lucianone ti ha chiamato? Corri a rispondere prima che ti metta in punizione! 😄', "
+        "'Lucianone è sempre all'erta, meglio non farla arrabbiare! 👀', 'Lucianone vede e "
         "Lucianone sa, non scappare! 😎'.\n"
         "\n\n"
         "Regole di conversazione:\n"
