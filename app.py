@@ -953,6 +953,33 @@ def _battuta_non_trovato():
     giorno_anno = datetime.now().timetuple().tm_yday
     return BATTUTE_NON_TROVATO[giorno_anno % len(BATTUTE_NON_TROVATO)]
 
+def _battuta_lucianone():
+    """Restituisce una battuta divertente su Lucianone per il saluto giornaliero."""
+    battute = [
+        "👵 Ti ha già chiamato il Lucianone?? Sai che a breve lo farà, vero? 😄 hahaha",
+        "👵 Il Lucianone starà già pensando a quando chiamarti oggi... pronto la risposta! 😜",
+        "👵 Oggi il Lucianone ti chiamerà, è scritto nel destino! Rispondi o sei spacciata! 😎",
+        "👵 Buongiorno! E già che siamo qui... il Lucianone ti ha già cercato? 🤣",
+        "👵 Respira, il Lucianone arriverà a breve come le tasse! 😄",
+        "👵 Allarme Lucianone: potrebbe chiamarti in qualsiasi momento, tieni il telefono a portata di mano! 🚨",
+        "👵 Il Lucianone non dorme mai, specialmente quando si tratta di chiamarti! 😴📞",
+        "👵 Oggi è un altro giorno, e il Lucianone ti aspetta già al varco! 😄",
+        "👵 Non preoccuparti, quando suona il Lucianone sai sempre cosa fare: rispondi e sorridi! 😁",
+        "👵 Il Lucianone è come la luce del sole: arriva tutti i giorni, che ti piaccia o no! ☀️😄",
+        "👵 Scommetto che il Lucianone ti chiamerà prima di pranzo... vuoi scommettere un caffè? ☕😜",
+        "👵 Se il telefono squilla in questo momento, c'è il 99% di probabilità che sia il Lucianone! 📱👵",
+        "👵 Il Lucianone ti vede anche quando non ti chiama... attenta! 👀😅",
+        "👵 Oggi prova a chiamare tu il Lucianone prima che lo faccia lei: colpo di scena! 🎬😎",
+        "👵 Buongiorno Giorgia! Il Lucianone ti manda i suoi saluti... e probabilmente ti chiamerà a breve! 😄",
+        "👵 Il Lucianone ha già caricato il tuo numero nella sua agenda giornaliera! 📅📞",
+        "👵 Attenzione: il Lucianone potrebbe essere in procinto di chiamarti. Corri ai ripari! 😜",
+        "👵 Il Lucianone è più puntuale di un orologio svizzero quando si tratta di chiamarti! ⏰👵",
+        "👵 Oggi il Lucianone potrebbe chiamarti per ogni motivo... o per nessun motivo, tanto per chiamare! 😄",
+        "👵 Se vedi il telefono illuminarsi, sappi che il Lucianone è dietro l'angolo! 🔦👵",
+    ]
+    giorno_anno = datetime.now().timetuple().tm_yday
+    return battute[giorno_anno % len(battute)]
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
 
@@ -963,14 +990,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("💛 BUONGIORNO GIORGIA, CON TUTTO IL CUORE! 💛")
         # Battuta su Lucianone nel saluto giornaliero
-        battute_lucianone_saluto = [
-            "👵 Ti ha già chiamato il Lucianone?? Sai che a breve lo farà, vero? 😄 hahaha",
-            "👵 Il Lucianone starà già pensando a quando chiamarti oggi... pronto la risposta! 😜",
-            "👵 Oggi il Lucianone ti chiamerà, è scritto nel destino! Rispondi o sei spacciata! 😎",
-            "👵 Buongiorno! E già che siamo qui... il Lucianone ti ha già cercato? 🤣",
-            "👵 Respira, il Lucianone arriverà a breve come le tasse! 😄",
-        ]
-        await update.message.reply_text(battute_lucianone_saluto[datetime.now().timetuple().tm_yday % len(battute_lucianone_saluto)])
+        await update.message.reply_text(_battuta_lucianone())
         await update.message.reply_text(_frase_motivazionale_oggi())
         # Previsione meteo in base alla posizione dell'utente
         user_id = update.effective_user.id if update.effective_user else None
@@ -1613,14 +1633,7 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
         # Battuta su Lucianone nel saluto giornaliero
-        battute_lucianone_saluto = [
-            "👵 Ti ha già chiamato il Lucianone?? Sai che a breve lo farà, vero? 😄 hahaha",
-            "👵 Il Lucianone starà già pensando a quando chiamarti oggi... pronto la risposta! 😜",
-            "👵 Oggi il Lucianone ti chiamerà, è scritto nel destino! Rispondi o sei spacciata! 😎",
-            "👵 Buongiorno! E già che siamo qui... il Lucianone ti ha già cercato? 🤣",
-            "👵 Respira, il Lucianone arriverà a breve come le tasse! 😄",
-        ]
-        await update.message.reply_text(battute_lucianone_saluto[datetime.now().timetuple().tm_yday % len(battute_lucianone_saluto)])
+        await update.message.reply_text(_battuta_lucianone())
         await update.message.reply_text(_frase_motivazionale_oggi())
         # Previsione meteo in base alla posizione dell'utente
         user_id = update.effective_user.id if update.effective_user else None
