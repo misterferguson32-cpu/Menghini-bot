@@ -962,6 +962,15 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if ultimo_saluto != oggi:
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("💛 BUONGIORNO GIORGIA, CON TUTTO IL CUORE! 💛")
+        # Battuta su Lucianone nel saluto giornaliero
+        battute_lucianone_saluto = [
+            "👵 Ti ha già chiamato il Lucianone?? Sai che a breve lo farà, vero? 😄 hahaha",
+            "👵 Il Lucianone starà già pensando a quando chiamarti oggi... pronto la risposta! 😜",
+            "👵 Oggi il Lucianone ti chiamerà, è scritto nel destino! Rispondi o sei spacciata! 😎",
+            "👵 Buongiorno! E già che siamo qui... il Lucianone ti ha già cercato? 🤣",
+            "👵 Respira, il Lucianone arriverà a breve come le tasse! 😄",
+        ]
+        await update.message.reply_text(battute_lucianone_saluto[datetime.now().timetuple().tm_yday % len(battute_lucianone_saluto)])
         await update.message.reply_text(_frase_motivazionale_oggi())
         # Previsione meteo in base alla posizione dell'utente
         user_id = update.effective_user.id if update.effective_user else None
@@ -1603,6 +1612,15 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if context.bot_data.get("ultimo_saluto", "") != oggi:
         context.bot_data["ultimo_saluto"] = oggi
         await update.message.reply_text("BUONGIORNO GIORGIA 💛")
+        # Battuta su Lucianone nel saluto giornaliero
+        battute_lucianone_saluto = [
+            "👵 Ti ha già chiamato il Lucianone?? Sai che a breve lo farà, vero? 😄 hahaha",
+            "👵 Il Lucianone starà già pensando a quando chiamarti oggi... pronto la risposta! 😜",
+            "👵 Oggi il Lucianone ti chiamerà, è scritto nel destino! Rispondi o sei spacciata! 😎",
+            "👵 Buongiorno! E già che siamo qui... il Lucianone ti ha già cercato? 🤣",
+            "👵 Respira, il Lucianone arriverà a breve come le tasse! 😄",
+        ]
+        await update.message.reply_text(battute_lucianone_saluto[datetime.now().timetuple().tm_yday % len(battute_lucianone_saluto)])
         await update.message.reply_text(_frase_motivazionale_oggi())
         # Previsione meteo in base alla posizione dell'utente
         user_id = update.effective_user.id if update.effective_user else None
