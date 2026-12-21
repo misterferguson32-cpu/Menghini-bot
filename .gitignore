@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+_libs/
+*.pdf
+voce_riferimento.wav
+posizioni_utenti.json
