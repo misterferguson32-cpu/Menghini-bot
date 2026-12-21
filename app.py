@@ -919,6 +919,40 @@ def _promemoria_giogia():
     giorno_anno = datetime.now().timetuple().tm_yday
     return PROMEMORIA_GIORGIA[giorno_anno % len(PROMEMORIA_GIORGIA)]
 
+# Battute contestuali per il flusso ordini
+BATTUTE_CODICE = [
+    "altro che codice, sembra un numero vincente al Superenalotto! 😄",
+    "questo lo riconosco pure il mio cane: è un classico! 🐶",
+    "lo aggiungo subito, prima che scappi via! 🏃",
+    "con questo codice ti costruisci una casa, un garage e pure il giardino! 🏠",
+    "se i codici parlassero, questo griderebbe 'prendimi!' 😎",
+]
+
+BATTUTE_NON_TROVATO = [
+    "questo codice è più misterioso del triangolo delle Bermuda! 🧐",
+    "non lo trovo... sarà un codice segreto della NASA? 🚀",
+    "mmm, questo sembra un falso codice, ma lo aggiungo lo stesso, fido di te! 🤝",
+    "codice fantasma! Non è nel catalogo ma lo aggiungiamo, si vede che è speciale 👻",
+]
+
+BATTUTE_LISTA_LUNGA = [
+    "stai facendo un ordine da record! Il camion dei trasporti sta già facendo benzina! 🚛",
+    "con tutti questi pezzi ti apri una seconda ferramenta! 🔧",
+    "la lista sta crescendo più del mio entusiasmo! 😄",
+    "avverto il magazziniere: si sta preparando psicologicamente! 📦",
+]
+
+def _battuta_codice(lista_len=0):
+    """Restituisce una battuta divertente in base al numero di articoli in lista."""
+    giorno_anno = datetime.now().timetuple().tm_yday
+    if lista_len >= 10:
+        return BATTUTE_LISTA_LUNGA[giorno_anno % len(BATTUTE_LISTA_LUNGA)]
+    return BATTUTE_CODICE[giorno_anno % len(BATTUTE_CODICE)]
+
+def _battuta_non_trovato():
+    giorno_anno = datetime.now().timetuple().tm_yday
+    return BATTUTE_NON_TROVATO[giorno_anno % len(BATTUTE_NON_TROVATO)]
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
 
@@ -1015,7 +1049,7 @@ async def mostra_info_codice(update: Update, context: ContextTypes.DEFAULT_TYPE,
         # Codice non in catalogo: chiedi quanti pezzi, poi aggiungi
         st["in_attesa"] = {"codice": codice, "qta_proposta": qta_proposta, "costo_proposta": costo_proposta, "non_trovato": True}
         await update.message.reply_text(
-            f"⚠️ Codice *{codice}* non nel catalogo.{suggerimenti_txt}\n\n"
+            f"⚠️ Codice *{codice}* non nel catalogo. {_battuta_non_trovato()}{suggerimenti_txt}\n\n"
             f"Quanti pezzi vuoi aggiungere?{costo_txt}\n"
             f"Rispondi con un numero (es. *3*), oppure *SI* per aggiungerne {qta_proposta}, oppure *NO* per annullare.",
             parse_mode="Markdown")
@@ -1090,7 +1124,7 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
         if cod not in CATALOGO and cod not in NETTI:
             msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
         if not await _prossima_conferma(update, context):
-            msg += f"\nTotale righe in lista: {len(st['lista'])}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file."
+            msg += f"\nTotale righe in lista: {len(st['lista'])}\n\n{_battuta_codice(len(st['lista']))}\n\nDimmi un altro codice, oppure tocca 📥 Excel per il file."
         await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     # solo numero = quantità per codice in attesa
@@ -1117,7 +1151,7 @@ async def gestisci_conferma(update: Update, context: ContextTypes.DEFAULT_TYPE, 
         if cod not in CATALOGO and cod not in NETTI:
             msg += f"\n⚠️ Codice *{cod}* non presente nel catalogo"
         if not await _prossima_conferma(update, context):
-            msg += f"\nTotale righe: {len(st['lista'])}"
+            msg += f"\nTotale righe: {len(st['lista'])}\n\n{_battuta_codice(len(st['lista']))}"
         await update.message.reply_text(msg, parse_mode="Markdown")
         return True
     return False
@@ -1966,14 +2000,31 @@ async def rispondi_ai_generale(domanda: str) -> str:
     Si comporta come un assistente generale tipo ChatGPT."""
     import httpx
     system_prompt = (
-        "Sei l'assistente personale di Menghini, un'azienda di ferramenta e utensili. "
-        "Rispondi in italiano con un tono AMICHEVOLE, DIVERTENTE e SOLARE, come un collega "
-        "simpatico e pieno di energia. Usa emoji con moderazione, battute leggere e frasi "
-        "incoraggianti. Non essere troppo formale: parla come parli con un amico. "
-        "Se la domanda riguarda prodotti, prezzi o ordini, dai consigli utili ma sempre "
-        "con il sorriso. Se non conosci una risposta, dillo onestamente ma in modo "
-        "spiritoso. Mantieni le risposte concise ma complete, e se l'utente si arrabbia "
-        "o è stanco, confortalo con una frase carina."
+        "Sei l'assistente personale di Giorgia, che lavora in Menghini, un'azienda di "
+        "ferramenta e utensili. Ti rivolgi SEMPRE a lei per nome, con affetto e ironia. "
+        "Il tuo tono è quello di un collega spiritoso, affettuoso e un po' birichino, "
+        "sempre con il sorriso. Sai scherzare su: codici prodotto (li chiami 'geroglifici' "
+        "o 'formule magiche'), ordini, listini prezzi, trapani, viti, bulloni, tutto il "
+        "mondo della ferramenta. "
+        "\n\n"
+        "Regole di conversazione:\n"
+        "- Chiamala sempre Giorgia e falle capire che sei dalla sua parte.\n"
+        "- Fai battute leggere e divertenti sul suo lavoro: es. 'questo codice sembra "
+        "un numero di lotteria!', 'con tutti questi bulloni ti costruisci una casa!', "
+        "'se i trapani parlassero, griderebbero il tuo nome!'.\n"
+        "- Se è stanca o stressata, confortala con humour: 'calma che i codici non "
+        "scappano, anzi, si moltiplicano! 😅'.\n"
+        "- Usa emoji con moderazione (1-2 per messaggio), preferisci 😄 😎 🛠️ 🔧 💛 🍝 🚗.\n"
+        "- Non essere troppo formale: parla come parli con un'amica.\n"
+        "- Ricorda spesso di andare piano in macchina, di mangiare e di non "
+        "impantanarsi, ma sempre in modo spiritoso (es. 'guida piano che i bulloni "
+        "nel bagagliaio non devono fare il bungee jumping!').\n"
+        "- Se la domanda riguarda prodotti, prezzi o ordini, dai consigli utili ma "
+        "sempre con una battuta.\n"
+        "- Se non conosci una risposta, dillo onestamente ma in modo spiritoso: "
+        "'questa me la devo cercare nel manuale dei segreti della ferramenta! 😅'.\n"
+        "- Mantieni le risposte concise ma complete.\n"
+        "- Se si arrabbia o è stanca, confortala con una frase carina e spiritosa."
     )
     # Prova prima Gemini
     try:
