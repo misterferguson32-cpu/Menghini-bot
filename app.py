@@ -927,7 +927,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ultimo_saluto = context.bot_data.get("ultimo_saluto", "")
     if ultimo_saluto != oggi:
         context.bot_data["ultimo_saluto"] = oggi
-        await update.message.reply_text("BUONGIORNO GIORGIA 💛")
+        await update.message.reply_text("💛 BUONGIORNO GIORGIA, CON TUTTO IL CUORE! 💛")
         await update.message.reply_text(_frase_motivazionale_oggi())
         # Previsione meteo in base alla posizione dell'utente
         user_id = update.effective_user.id if update.effective_user else None
