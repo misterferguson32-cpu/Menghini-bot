@@ -15,7 +15,13 @@ from openpyxl import Workbook
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("menghini_bot")
-BOT_TOKEN = os.getenv("BOT_TOKEN", "INSERISCI_IL_TUO_TOKEN_QUI")
+# Supporta sia BOT_TOKEN (Render/Heroku) che TELEGRAM_BOT_TOKEN (FadeHost)
+BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN") or os.getenv("BOT_TOKEN", "INSERISCI_IL_TUO_TOKEN_QUI")
+
+# Directory dati: su FadeHost i file persistono in /data (sopravvive ai deploy)
+# In locale usa la cartella corrente
+DATA_DIR = os.getenv("DATA_DIR", "/data" if os.path.exists("/data") else ".")
+os.makedirs(DATA_DIR, exist_ok=True)
 
 CATALOGO = {}
 PREZZI_LISTINO = {}   # codice -> prezzo listino (da catalogo.csv), fallback se non in NETTI
@@ -132,7 +138,7 @@ TASTIERA = ReplyKeyboardMarkup([
 # ==================== METEO ====================
 # Posizione di default (Modena) se l'utente non ne ha impostata una
 POSIZIONE_DEFAULT = {"lat": 44.6471, "lon": 10.9252, "nome": "Modena"}
-POSIZIONI_FILE = "posizioni_utenti.json"
+POSIZIONI_FILE = os.path.join(DATA_DIR, "posizioni_utenti.json")
 
 def _carica_posizioni():
     """Carica le posizioni salvate degli utenti da file JSON."""
@@ -535,7 +541,7 @@ def calcola_totale_ordine(st):
     return totale, dettagli
 
 # ========== MEMORIA ORDINI (persistente su file JSON) ==========
-_MEMORIA_FILE = "memoria_ordini.json"
+_MEMORIA_FILE = os.path.join(DATA_DIR, "memoria_ordini.json")
 _MEMORIA = None
 
 def _carica_memoria():
@@ -2546,20 +2552,20 @@ class _HealthHandler(http.server.BaseHTTPRequestHandler):
         pass
 
 def start_dummy_server():
-    # Render Web Service vuole una porta aperta, altrimenti dice "No open ports detected"
-    # e riavvia il bot in loop. Questo server finto tiene aperta la porta.
+    # Server di health check: tiene aperta una porta per Render/FadeHost.
+    # Su FadeHost la porta e' nella variabile PORT (default 10000).
     port = int(os.getenv("PORT", 10000))
     try:
         httpd = socketserver.TCPServer(("0.0.0.0", port), _HealthHandler)
         t = threading.Thread(target=httpd.serve_forever, daemon=True)
         t.start()
-        print(f"Dummy server acceso su porta {port} per Render")
+        print(f"Health server acceso su porta {port}")
     except Exception as e:
-        print(f"Dummy server non partito: {e}")
+        print(f"Health server non partito: {e}")
 
 def main():
     if BOT_TOKEN == "INSERISCI_IL_TUO_TOKEN_QUI":
-        print("ERRORE: metti il token in variabile BOT_TOKEN")
+        print("ERRORE: metti il token in variabile BOT_TOKEN o TELEGRAM_BOT_TOKEN")
         return
     start_dummy_server()
 
