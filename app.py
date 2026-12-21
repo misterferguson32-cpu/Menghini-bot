@@ -900,6 +900,25 @@ def _frase_motivazionale_oggi():
     giorno_anno = datetime.now().timetuple().tm_yday
     return FRASI_MOTIVAZIONALI[giorno_anno % len(FRASI_MOTIVAZIONALI)]
 
+# Promemoria divertenti per Giorgia: andare piano in macchina, non impantanarsi, mangiare
+PROMEMORIA_GIORGIA = [
+    "🚗 Ricorda: guida piano che la strada non scappa mica! 😄",
+    "🍝 Non dimenticare di mangiare: il lavoro si fa a stomaco pieno! 😋",
+    "🌧️ Attenta a non impantanarti: le ruote che girano sono meglio delle ruote che affondano! 🚜💨",
+    "🚦 Guida con calma: meglio arrivare tardi che arrivare... in ritardo di brutto! 😅",
+    "🥪 Mangia qualcosa! Un panino ti ricarica le batterie più di qualunque caffè! ☕🥪",
+    "🚙 Guida piano, che il tuo sedile non è tuo amico, non un ring di boxe! 🥊",
+    "🍕 Ricorda: mangia come se domani si ricominci! (perché domani si ricomincia davvero! 😄",
+    "🌨️ Se piove o nevica, non impantanarti: la strada scivolosa = dritto dritto! 🛣️",
+    "🚗 Guida piano che i pedoni ti guardano tutti: sii furba, non fare il rally! 🏁",
+    "🥘 Mangiato? Bene! A stomaco vuoto non si lavora bene, fidati! 😎",
+]
+
+def _promemoria_giogia():
+    """Restituisce un promemoria divertente per Giorgia."""
+    giorno_anno = datetime.now().timetuple().tm_yday
+    return PROMEMORIA_GIORGIA[giorno_anno % len(PROMEMORIA_GIORGIA)]
+
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     st = get_state(context)
 
@@ -915,6 +934,8 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         msg_meteo = _messaggio_meteo(user_id)
         if msg_meteo:
             await update.message.reply_text(msg_meteo, parse_mode="Markdown")
+        # Promemoria divertenti per Giorgia
+        await update.message.reply_text(_promemoria_giogia())
 
     # Auto-riconoscimento cliente: se l'utente ha già scelto un cliente in passato,
     # lo pre-selezioniamo automaticamente
@@ -1554,6 +1575,8 @@ async def gestisci_testo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         msg_meteo = _messaggio_meteo(user_id)
         if msg_meteo:
             await update.message.reply_text(msg_meteo, parse_mode="Markdown")
+        # Promemoria divertenti per Giorgia
+        await update.message.reply_text(_promemoria_giogia())
     # Cantami una canzone: rap sulla ferramenta
     if "cantami una canzone" in testo.lower():
         await _canta_rap(update)
